@@ -1,0 +1,54 @@
+# Smart Expense Tracker (Python)
+
+A command-line app to record daily expenses, see spending by category and month,
+and get warnings when the monthly budget is nearly used up.
+Built with **pure Python (standard library only)** to show core language skills.
+
+## Features
+- Add, list, search and delete expenses (with input validation)
+- Filter by category and month
+- Monthly summary with percentage bar chart, top expenses, month-by-month totals
+- Monthly budget with OK / WARNING (80%) / OVER BUDGET status
+- Data saved to JSON automatically; export to CSV for Excel
+- Every action logged to `tracker.log`
+- Web dashboard in the browser (FastAPI + HTML/JavaScript)
+- 21 automated tests with pytest
+
+## Run in the browser (web dashboard)
+```bash
+pip3 install -r requirements.txt
+python3 -m uvicorn web:app --reload
+```
+Open http://127.0.0.1:8000 (dashboard) or http://127.0.0.1:8000/docs (API docs).
+The web version reuses the same `tracker.py`, `models.py` and `storage.py` - only the interface is new.
+
+## Run in the terminal
+```bash
+python main.py --demo      # start with sample data (best for a demo)
+python main.py             # start with your own data
+pytest -v                  # run tests (pip install pytest first)
+```
+
+## Project structure
+| File | Responsibility |
+|------|----------------|
+| `main.py` | Terminal user interface: menu, input and output |
+| `web.py` | Web API (FastAPI) using the same logic |
+| `index.html` | Browser dashboard that calls the API |
+| `tracker.py` | Business logic (filters, totals, budget) |
+| `models.py` | `Expense` dataclass and `Category` enum with validation |
+| `storage.py` | Save/load JSON, export CSV |
+| `exceptions.py` | Custom exception classes |
+| `utils.py` | Logging decorator, currency formatting |
+| `test_tracker.py` | Unit tests for the logic |
+| `test_web.py` | Tests for the web API |
+
+## Python concepts used
+OOP, dataclasses, enums, type hints, list/dict comprehensions, lambda + sorted,
+generators (`yield`), decorators, custom exceptions, context managers (`with`),
+JSON/CSV file handling, `collections.defaultdict`, `datetime`, `argparse`, `logging`, pytest fixtures and parametrize.
+
+## Ideas for next version
+- SQLite database instead of JSON
+- Rebuild the dashboard in Angular
+- Charts with matplotlib, recurring expenses, multiple users
