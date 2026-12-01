@@ -44,9 +44,9 @@ pytest -v                  # run tests (pip install pytest first)
 | `test_web.py` | Tests for the web API |
 
 ## Python concepts used
-OOP, dataclasses, enums, type hints, list/dict comprehensions, lambda + sorted,
-generators (`yield`), decorators, custom exceptions, context managers (`with`),
-JSON/CSV file handling, `collections.defaultdict`, `datetime`, `argparse`, `logging`, pytest fixtures and parametrize.
+OOP, dataclasses, enums, type hints, list/dict comprehensions,
+generators, decorators, custom exceptions, context managers (`with`),
+JSON/CSV file handling, `collections.defaultdict`, `datetime`, `logging`, pytest fixtures and parametrize.
 
 ## Ideas for next version
 - SQLite database instead of JSON
