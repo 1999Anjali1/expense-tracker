@@ -7,6 +7,7 @@ Run:   python3 -m uvicorn web:app --reload
 Open:  http://127.0.0.1:8000        (dashboard)
        http://127.0.0.1:8000/docs   (interactive API docs)
 """
+import os
 from datetime import date
 from pathlib import Path
 
@@ -19,7 +20,7 @@ from main import load_demo_data          # safe to import thanks to if __name__ 
 from models import Category
 from storage import load, save
 
-DATA_FILE = "expenses.db"
+DATA_FILE = os.environ.get("DATA_FILE", "expenses.db")   # can be changed with an environment variable
 MONTH_PATTERN = r"^\d{4}-\d{2}$"
 
 app = FastAPI(title="Smart Expense Tracker API", version="1.0.0")

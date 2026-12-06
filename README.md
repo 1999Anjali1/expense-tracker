@@ -14,6 +14,7 @@ The core logic is pure Python; data is stored in a **SQLite database using SQLAl
 - Data saved in a SQLite database with SQLAlchemy (ORM); export to CSV for Excel
 - Every action logged to `tracker.log`
 - Web dashboard in the browser (FastAPI + HTML/JavaScript)
+- Docker image, built and checked automatically in GitHub Actions
 - 26 automated tests with pytest, run automatically on every push with GitHub Actions
 
 ## Run in the browser (web dashboard)
@@ -35,6 +36,14 @@ The web version reuses the same `tracker.py`, `models.py` and `storage.py` - onl
 | PUT | `/api/budget` | Set the monthly budget |
 | GET | `/api/categories` | List of categories |
 
+## Run with Docker
+```bash
+docker build -t expense-tracker .
+docker run -p 8000:8000 -v expense-data:/data expense-tracker
+```
+Open http://localhost:8000. The `-v expense-data:/data` part keeps the database
+in a Docker volume, so the data is not lost when the container is removed.
+
 ## Run in the terminal
 ```bash
 python3 main.py --demo     # start with sample data (best for a demo)
@@ -55,6 +64,7 @@ pytest -v                  # run tests (pip3 install pytest first)
 | `utils.py` | Logging decorator, currency formatting |
 | `test_tracker.py` | Unit tests for the logic |
 | `test_web.py` | Tests for the web API |
+| `Dockerfile` | Instructions to build the Docker image |
 
 ## Python concepts used
 OOP, dataclasses, enums, type hints, list/dict comprehensions, lambda + sorted,

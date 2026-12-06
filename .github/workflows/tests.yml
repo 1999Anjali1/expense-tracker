@@ -26,3 +26,27 @@ jobs:
 
       - name: Run tests
         run: pytest -v
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: test          # only runs if all the tests passed
+
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Build the Docker image
+        run: docker build -t expense-tracker .
+
+      - name: Start the container
+        run: docker run -d -p 8000:8000 --name app expense-tracker
+
+      - name: Check the app answers
+        run: |
+          sleep 5
+          curl --fail http://localhost:8000/api/categories
+          curl --fail --output /dev/null http://localhost:8000/
+
+      - name: Show container logs (helps if something failed)
+        if: always()
+        run: docker logs app

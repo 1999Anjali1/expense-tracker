@@ -1,0 +1,9 @@
+.git
+.github
+__pycache__
+.pytest_cache
+venv
+expenses.json
+expenses.db
+expenses.csv
+tracker.log
