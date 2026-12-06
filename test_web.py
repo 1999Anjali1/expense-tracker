@@ -13,7 +13,7 @@ def fresh_tracker(tmp_path, monkeypatch):
     t = ExpenseTracker(monthly_budget=1000)
     t.add(500, Category.BILLS, "Rent share")
     monkeypatch.setattr(web, "tracker", t)
-    monkeypatch.setattr(web, "DATA_FILE", str(tmp_path / "test.json"))
+    monkeypatch.setattr(web, "DATA_FILE", str(tmp_path / "test.db"))
 
 
 client = TestClient(web.app)

@@ -80,7 +80,7 @@ def test_budget_status(tracker, budget, expected):
 
 
 def test_save_and_load_round_trip(tracker, tmp_path):
-    path = tmp_path / "data.json"
+    path = tmp_path / "data.db"
     save(tracker, path)
     loaded = load(path)
     assert loaded.monthly_budget == 1000
@@ -88,14 +88,22 @@ def test_save_and_load_round_trip(tracker, tmp_path):
 
 
 def test_load_missing_file_gives_empty_tracker(tmp_path):
-    assert len(load(tmp_path / "missing.json")) == 0
+    assert len(load(tmp_path / "missing.db")) == 0
 
 
 def test_load_corrupted_file_raises(tmp_path):
-    path = tmp_path / "bad.json"
-    path.write_text("{not json")
+    path = tmp_path / "bad.db"
+    path.write_text("this is not a database")
     with pytest.raises(StorageError):
         load(path)
+
+
+def test_saving_twice_does_not_duplicate(tracker, tmp_path):
+    path = tmp_path / "data.db"
+    save(tracker, path)
+    tracker.remove(1)
+    save(tracker, path)
+    assert [e.id for e in load(path)] == [2, 3]
 
 
 def test_export_csv(tracker, tmp_path):

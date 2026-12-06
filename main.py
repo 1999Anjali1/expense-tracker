@@ -217,7 +217,7 @@ def load_demo_data(tracker: ExpenseTracker) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Smart Expense Tracker")
-    parser.add_argument("--file", default="expenses.json", help="data file to use")
+    parser.add_argument("--file", default="expenses.db", help="database file to use")
     parser.add_argument("--demo", action="store_true", help="start with sample data")
     args = parser.parse_args()
 

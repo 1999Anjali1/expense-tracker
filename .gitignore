@@ -1,5 +1,6 @@
 __pycache__/
 .pytest_cache/
 expenses.json
+expenses.db
 expenses.csv
 tracker.log

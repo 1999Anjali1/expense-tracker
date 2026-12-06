@@ -4,17 +4,17 @@
 
 A command-line app to record daily expenses, see spending by category and month,
 and get warnings when the monthly budget is nearly used up.
-Built with **pure Python (standard library only)** to show core language skills.
+The core logic is pure Python; data is stored in a **SQLite database using SQLAlchemy**.
 
 ## Features
 - Add, list, search, **edit** and delete expenses (full CRUD, with input validation)
 - Filter by category and month
 - Monthly summary with percentage bar chart, top expenses, month-by-month totals
 - Monthly budget with OK / WARNING (80%) / OVER BUDGET status
-- Data saved to JSON automatically; export to CSV for Excel
+- Data saved in a SQLite database with SQLAlchemy (ORM); export to CSV for Excel
 - Every action logged to `tracker.log`
 - Web dashboard in the browser (FastAPI + HTML/JavaScript)
-- 25 automated tests with pytest, run automatically on every push with GitHub Actions
+- 26 automated tests with pytest, run automatically on every push with GitHub Actions
 
 ## Run in the browser (web dashboard)
 ```bash
@@ -50,7 +50,7 @@ pytest -v                  # run tests (pip3 install pytest first)
 | `index.html` | Browser dashboard that calls the API |
 | `tracker.py` | Business logic (filters, totals, budget) |
 | `models.py` | `Expense` dataclass and `Category` enum with validation |
-| `storage.py` | Save/load JSON, export CSV |
+| `storage.py` | Save/load with SQLite + SQLAlchemy, export CSV |
 | `exceptions.py` | Custom exception classes |
 | `utils.py` | Logging decorator, currency formatting |
 | `test_tracker.py` | Unit tests for the logic |
@@ -59,9 +59,8 @@ pytest -v                  # run tests (pip3 install pytest first)
 ## Python concepts used
 OOP, dataclasses, enums, type hints, list/dict comprehensions, lambda + sorted,
 generators, decorators, custom exceptions, context managers (`with`),
-JSON/CSV file handling, `collections.defaultdict`, `datetime`, `argparse`, `logging`, pytest fixtures and parametrize.
+SQLAlchemy ORM + SQLite, CSV file handling, `collections.defaultdict`, `datetime`, `argparse`, `logging`, pytest fixtures and parametrize.
 
 ## Ideas for next version
-- SQLite database instead of JSON
 - Rebuild the dashboard in Angular
 - Charts with matplotlib, recurring expenses, multiple users
