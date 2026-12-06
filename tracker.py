@@ -46,6 +46,16 @@ class ExpenseTracker:
         self._expenses.remove(expense)
         return expense
 
+    @log_action
+    def update(self, expense_id: int, amount: float, category: Category, description: str,
+               spent_on: date | None = None) -> Expense:
+        """Replace an expense's details. The new data is validated before anything changes."""
+        old = self.get(expense_id)                      # raises ExpenseNotFoundError if missing
+        updated = Expense(amount=amount, category=category, description=description,
+                          spent_on=spent_on or old.spent_on, id=expense_id)
+        self._expenses[self._expenses.index(old)] = updated
+        return updated
+
     # ----- queries and reports -----
     def filter(self, category: Category | None = None, month: str | None = None) -> list[Expense]:
         """Filter by category and/or month ('YYYY-MM'). Result is sorted by date."""

@@ -52,15 +52,16 @@ def ask_category(allow_all: bool = False) -> Category | None:
         print("Invalid choice.")
 
 
-def ask_date() -> date:
-    text = input("Date (YYYY-MM-DD, press Enter for today): ").strip()
+def ask_date(default: date | None = None) -> date:
+    default = default or date.today()
+    text = input(f"Date (YYYY-MM-DD, press Enter for {default}): ").strip()
     if not text:
-        return date.today()
+        return default
     try:
         return date.fromisoformat(text)
     except ValueError:
-        print("Invalid date - using today.")
-        return date.today()
+        print(f"Invalid date - using {default}.")
+        return default
 
 
 def ask_month() -> str:
@@ -154,6 +155,18 @@ def delete_expense(tracker: ExpenseTracker) -> None:
     print(f"Deleted: {removed.description}")
 
 
+def edit_expense(tracker: ExpenseTracker) -> None:
+    expense = tracker.get(ask_int("ID to edit: "))
+    print(f"Editing #{expense.id}: {expense.description} - {format_currency(expense.amount)}, "
+          f"{expense.category.value}, {expense.spent_on}")
+    print("Enter the new values:")
+    amount = ask_float("Amount: ")
+    category = ask_category()
+    description = input("Description: ")
+    updated = tracker.update(expense.id, amount, category, description, ask_date(expense.spent_on))
+    print(f"Updated expense #{updated.id}.")
+
+
 def search_expenses(tracker: ExpenseTracker) -> None:
     print_table(tracker.search(input("Search word: ")))
 
@@ -179,6 +192,7 @@ MENU = {
     "7": ("Search by description", search_expenses),
     "8": ("Set monthly budget", set_budget),
     "9": ("Export to CSV", export_expenses),
+    "10": ("Edit expense", edit_expense),
 }
 
 

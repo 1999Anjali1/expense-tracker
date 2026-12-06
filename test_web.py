@@ -37,6 +37,14 @@ def test_invalid_input_rejected():
     assert client.get("/api/summary", params={"month": "January"}).status_code == 422
 
 
+def test_update_expense():
+    res = client.put("/api/expenses/1", json={"amount": 450, "category": "Bills", "description": "Rent"})
+    assert res.status_code == 200
+    assert res.json()["expense"]["amount"] == 450
+    assert client.put("/api/expenses/99", json={"amount": 1, "category": "Food", "description": "x"}).status_code == 404
+    assert client.put("/api/expenses/1", json={"amount": -1, "category": "Food", "description": "x"}).status_code == 422
+
+
 def test_delete_missing_expense_gives_404():
     assert client.delete("/api/expenses/99").status_code == 404
 

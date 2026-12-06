@@ -5,14 +5,14 @@ and get warnings when the monthly budget is nearly used up.
 Built with **pure Python (standard library only)** to show core language skills.
 
 ## Features
-- Add, list, search and delete expenses (with input validation)
+- Add, list, search, **edit** and delete expenses (full CRUD, with input validation)
 - Filter by category and month
 - Monthly summary with percentage bar chart, top expenses, month-by-month totals
 - Monthly budget with OK / WARNING (80%) / OVER BUDGET status
 - Data saved to JSON automatically; export to CSV for Excel
 - Every action logged to `tracker.log`
 - Web dashboard in the browser (FastAPI + HTML/JavaScript)
-- 21 automated tests with pytest
+- 25 automated tests with pytest
 
 ## Run in the browser (web dashboard)
 ```bash
@@ -22,11 +22,22 @@ python3 -m uvicorn web:app --reload
 Open http://127.0.0.1:8000 (dashboard) or http://127.0.0.1:8000/docs (API docs).
 The web version reuses the same `tracker.py`, `models.py` and `storage.py` - only the interface is new.
 
+## API endpoints
+| Method | Path | Description |
+|--------|------|-------------|
+| GET | `/api/expenses?category=&month=` | List expenses (optional filters) |
+| POST | `/api/expenses` | Add an expense |
+| PUT | `/api/expenses/{id}` | Edit an expense |
+| DELETE | `/api/expenses/{id}` | Delete an expense |
+| GET | `/api/summary?month=` | Totals by category and month, top 3, budget status |
+| PUT | `/api/budget` | Set the monthly budget |
+| GET | `/api/categories` | List of categories |
+
 ## Run in the terminal
 ```bash
-python main.py --demo      # start with sample data (best for a demo)
-python main.py             # start with your own data
-pytest -v                  # run tests (pip install pytest first)
+python3 main.py --demo     # start with sample data (best for a demo)
+python3 main.py            # start with your own data
+pytest -v                  # run tests (pip3 install pytest first)
 ```
 
 ## Project structure
@@ -44,9 +55,9 @@ pytest -v                  # run tests (pip install pytest first)
 | `test_web.py` | Tests for the web API |
 
 ## Python concepts used
-OOP, dataclasses, enums, type hints, list/dict comprehensions,
+OOP, dataclasses, enums, type hints, list/dict comprehensions, lambda + sorted,
 generators, decorators, custom exceptions, context managers (`with`),
-JSON/CSV file handling, `collections.defaultdict`, `datetime`, `logging`, pytest fixtures and parametrize.
+JSON/CSV file handling, `collections.defaultdict`, `datetime`, `argparse`, `logging`, pytest fixtures and parametrize.
 
 ## Ideas for next version
 - SQLite database instead of JSON

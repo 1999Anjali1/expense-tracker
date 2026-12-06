@@ -74,6 +74,20 @@ def add_expense(data: ExpenseIn):
     return {"expense": expense.to_dict(), "budget": tracker.budget_status(month)}
 
 
+@app.put("/api/expenses/{expense_id}")
+def update_expense(expense_id: int, data: ExpenseIn):
+    try:
+        expense = tracker.update(expense_id, data.amount, data.category,
+                                 data.description, data.spent_on)
+    except ExpenseNotFoundError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    except InvalidExpenseError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    save(tracker, DATA_FILE)
+    month = expense.spent_on.strftime("%Y-%m")
+    return {"expense": expense.to_dict(), "budget": tracker.budget_status(month)}
+
+
 @app.delete("/api/expenses/{expense_id}", status_code=204)
 def delete_expense(expense_id: int):
     try:

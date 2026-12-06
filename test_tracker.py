@@ -37,6 +37,25 @@ def test_remove_and_not_found(tracker):
         tracker.get(1)
 
 
+def test_update_changes_details_and_keeps_id(tracker):
+    updated = tracker.update(2, 150, Category.FOOD, "Big groceries")
+    assert updated.id == 2
+    assert tracker.get(2).amount == 150
+    assert tracker.get(2).spent_on == date(2026, 11, 5)   # date kept when not given
+    assert len(tracker) == 3
+
+
+def test_update_with_invalid_data_changes_nothing(tracker):
+    with pytest.raises(InvalidExpenseError):
+        tracker.update(2, -10, Category.FOOD, "Groceries")
+    assert tracker.get(2).amount == 120.5
+
+
+def test_update_missing_expense_raises(tracker):
+    with pytest.raises(ExpenseNotFoundError):
+        tracker.update(99, 10, Category.FOOD, "x")
+
+
 def test_filter_by_category_and_month(tracker):
     result = tracker.filter(category=Category.FOOD, month="2026-11")
     assert [e.description for e in result] == ["Groceries"]

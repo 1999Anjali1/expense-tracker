@@ -36,7 +36,9 @@
   th { text-align:left; background: var(--light); padding:9px; color: var(--blue); }
   td { padding:9px; border-bottom:1px solid var(--border); }
   td.num, th.num { text-align:right; font-variant-numeric: tabular-nums; }
-  .del { background:none; color: var(--over); font-size:13px; padding:2px 6px; }
+  .del, .edit { background:none; color: var(--over); font-size:13px; padding:2px 6px; }
+  .edit { color: var(--blue); }
+  .secondary { background:#8a94a3; }
   .filters { display:flex; gap:10px; align-items:center; margin-bottom:10px; flex-wrap:wrap; }
   @media (max-width: 800px) { main { grid-template-columns: 1fr; } }
 </style>
@@ -64,13 +66,14 @@
   </section>
 
   <section class="card">
-    <h2>Add expense</h2>
+    <h2 id="formTitle">Add expense</h2>
     <form id="addForm">
       <input type="number" id="amount" min="0.01" step="0.01" placeholder="Amount (QAR)" required>
       <select id="category"></select>
       <input class="full" id="description" maxlength="100" placeholder="Description" required>
       <input type="date" id="spentOn">
-      <button>Add</button>
+      <button id="submitBtn">Add</button>
+      <button type="button" id="cancelBtn" class="secondary full" hidden>Cancel editing</button>
     </form>
     <div class="msg" id="addMsg"></div>
   </section>
@@ -169,6 +172,9 @@ async function loadExpenses() {
     });
     const amt = document.createElement("td"); amt.className = "num"; amt.textContent = money(e.amount); tr.appendChild(amt);
     const del = document.createElement("td");
+    const edit = document.createElement("button"); edit.className = "edit"; edit.textContent = "Edit";
+    edit.onclick = () => startEdit(e);
+    del.appendChild(edit);
     const btn = document.createElement("button"); btn.className = "del"; btn.textContent = "Delete";
     btn.onclick = async () => { if (confirm(`Delete "${e.description}"?`)) { await api(`/api/expenses/${e.id}`, { method: "DELETE" }); refresh(); } };
     del.appendChild(btn); tr.appendChild(del);
@@ -177,6 +183,33 @@ async function loadExpenses() {
 }
 
 function refresh() { return Promise.all([loadSummary(), loadExpenses()]); }
+
+// ----- Edit mode: the same form is used for adding and editing -----
+let editingId = null;
+
+function startEdit(e) {
+  editingId = e.id;
+  $("amount").value = e.amount;
+  $("category").value = e.category;
+  $("description").value = e.description;
+  $("spentOn").value = e.spent_on;
+  $("formTitle").textContent = `Edit expense #${e.id}`;
+  $("submitBtn").textContent = "Save changes";
+  $("cancelBtn").hidden = false;
+  $("addMsg").textContent = "";
+  $("amount").focus();
+}
+
+function stopEdit() {
+  editingId = null;
+  $("addForm").reset();
+  $("spentOn").value = localISO().slice(0, 10);
+  $("formTitle").textContent = "Add expense";
+  $("submitBtn").textContent = "Add";
+  $("cancelBtn").hidden = true;
+}
+
+$("cancelBtn").onclick = stopEdit;
 
 $("addForm").onsubmit = async ev => {
   ev.preventDefault();
@@ -187,13 +220,15 @@ $("addForm").onsubmit = async ev => {
     spent_on: $("spentOn").value || null,
   };
   try {
-    const result = await api("/api/expenses", { method: "POST", body: JSON.stringify(body) });
+    const result = editingId
+      ? await api(`/api/expenses/${editingId}`, { method: "PUT", body: JSON.stringify(body) })
+      : await api("/api/expenses", { method: "POST", body: JSON.stringify(body) });
     const b = result.budget;
+    const action = editingId ? "Updated" : "Added";
     $("addMsg").style.color = b.status === "OK" || b.status === "NO BUDGET SET" ? "var(--ok)" : "var(--over)";
-    $("addMsg").textContent = `Added expense #${result.expense.id}.` +
+    $("addMsg").textContent = `${action} expense #${result.expense.id}.` +
       (b.status === "WARNING" || b.status === "OVER BUDGET" ? ` ${b.status}: ${b.percent}% of budget used.` : "");
-    $("addForm").reset();
-    $("spentOn").value = localISO().slice(0, 10);
+    stopEdit();
     refresh();
   } catch (err) {
     $("addMsg").style.color = "var(--over)";
