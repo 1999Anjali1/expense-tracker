@@ -2,7 +2,7 @@
 
 ![Tests](https://github.com/1999Anjali1/expense-tracker/actions/workflows/tests.yml/badge.svg)
 
-**Live demo:** YOUR-RENDER-LINK (free server: the first visit after a while takes about a minute to wake up, and demo data resets on restart)
+**Live demo:** https://expense-tracker-nksc.onrender.com (free server: the first visit after a while takes about a minute to wake up, and demo data resets on restart)
 
 A command-line app to record daily expenses, see spending by category and month,
 and get warnings when the monthly budget is nearly used up.
