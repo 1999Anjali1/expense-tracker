@@ -1,5 +1,7 @@
 # Smart Expense Tracker (Python)
 
+![Tests](https://github.com/1999Anjali1/expense-tracker/actions/workflows/tests.yml/badge.svg)
+
 A command-line app to record daily expenses, see spending by category and month,
 and get warnings when the monthly budget is nearly used up.
 Built with **pure Python (standard library only)** to show core language skills.
@@ -12,7 +14,7 @@ Built with **pure Python (standard library only)** to show core language skills.
 - Data saved to JSON automatically; export to CSV for Excel
 - Every action logged to `tracker.log`
 - Web dashboard in the browser (FastAPI + HTML/JavaScript)
-- 25 automated tests with pytest
+- 25 automated tests with pytest, run automatically on every push with GitHub Actions
 
 ## Run in the browser (web dashboard)
 ```bash
