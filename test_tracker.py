@@ -106,6 +106,14 @@ def test_saving_twice_does_not_duplicate(tracker, tmp_path):
     assert [e.id for e in load(path)] == [2, 3]
 
 
+def test_saving_twice_does_not_duplicate(tracker, tmp_path):
+    path = tmp_path / "data.db"
+    save(tracker, path)
+    tracker.remove(1)
+    save(tracker, path)
+    assert [e.id for e in load(path)] == [2, 3]
+
+
 def test_export_csv(tracker, tmp_path):
     path = tmp_path / "out.csv"
     assert export_csv(tracker.filter(), path) == 3
