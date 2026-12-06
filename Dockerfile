@@ -18,5 +18,5 @@ RUN mkdir -p /data
 # 6. The app listens on port 8000
 EXPOSE 8000
 
-# 7. Start the web server (0.0.0.0 = accept connections from outside the container)
-CMD ["uvicorn", "web:app", "--host", "0.0.0.0", "--port", "8000"]
+# 7. Start the web server on the port given by the PORT variable (8000 if not set)
+CMD ["sh", "-c", "uvicorn web:app --host 0.0.0.0 --port ${PORT:-8000}"]
