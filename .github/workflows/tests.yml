@@ -6,6 +6,35 @@ on:
   pull_request:
 
 jobs:
+  # ---------- v2: the new backend (backend/ folder) ----------
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install packages
+        run: pip install -r requirements-dev.txt
+
+      - name: Lint with ruff
+        run: ruff check .
+
+      - name: Type check with mypy
+        run: mypy app
+
+      - name: Run tests with coverage
+        run: pytest -v --cov=app --cov-report=term-missing
+
+  # ---------- v1: the original app (top-level files, still live on Render) ----------
   test:
     runs-on: ubuntu-latest
     strategy:
