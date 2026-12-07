@@ -1,4 +1,4 @@
-// Used by `ng build` (production). Changed in Phase 5 when the API is deployed.
+// Used by `ng build` (production). The API is served by the same server, so a relative URL works.
 export const environment = {
-  apiUrl: 'http://127.0.0.1:8000/api',
+  apiUrl: '/api',
 };

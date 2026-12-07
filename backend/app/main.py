@@ -7,6 +7,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
+from app.frontend import STATIC_DIR, SinglePageApp
 from app.routers import auth, budget, expenses, summary
 
 app = FastAPI(title=settings.app_name, version="2.0.0")
@@ -27,3 +28,8 @@ app.include_router(summary.router)
 @app.get("/api/health", tags=["health"])
 def health() -> dict[str, str]:
     return {"status": "ok"}
+
+
+# In production the Angular app is served from here too (mounted last, after the API)
+if STATIC_DIR.is_dir():
+    app.mount("/", SinglePageApp(directory=STATIC_DIR, html=True), name="frontend")

@@ -6,7 +6,4 @@ __pycache__/
 .env
 .coverage
 htmlcov/
-expenses.json
-expenses.db
-expenses.csv
-tracker.log
+*.db

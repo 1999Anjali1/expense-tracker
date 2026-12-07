@@ -1,22 +1,26 @@
-# 1. Start from an official, small Python image
-FROM python:3.13-slim
+# ---------- Stage 1: build the Angular app ----------
+FROM node:24-slim AS frontend
+WORKDIR /frontend
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci
+COPY frontend/ ./
+RUN npx ng build
 
-# 2. Work inside the /app folder in the container
+# ---------- Stage 2: the Python API, which also serves the Angular files ----------
+FROM python:3.13-slim
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 WORKDIR /app
 
-# 3. Install the packages first (Docker caches this step if requirements.txt has not changed)
-COPY requirements.txt .
+# Install the packages first (cached unless requirements.txt changes)
+COPY backend/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# 4. Copy the project code
-COPY . .
+# Run as a normal user, not root (safer)
+RUN useradd --create-home appuser
+COPY --chown=appuser:appuser backend/ ./
+COPY --chown=appuser:appuser --from=frontend /frontend/dist/frontend/browser ./static
+USER appuser
 
-# 5. Keep the database in /data, so it can be stored outside the container (a volume)
-ENV DATA_FILE=/data/expenses.db
-RUN mkdir -p /data
-
-# 6. The app listens on port 8000
 EXPOSE 8000
-
-# 7. Start the web server on the port given by the PORT variable (8000 if not set)
-CMD ["sh", "-c", "uvicorn web:app --host 0.0.0.0 --port ${PORT:-8000}"]
+# Update the database to the latest migration, then start the server on $PORT (Render) or 8000
+CMD ["sh", "-c", "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]

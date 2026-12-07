@@ -1,4 +1,9 @@
-"""Shared test setup: a fresh in-memory database for every test, and logged-in clients."""
+"""Shared test setup: a fresh database for every test, and logged-in clients.
+
+By default the tests use an in-memory SQLite database.
+Set TEST_DATABASE_URL to run them on PostgreSQL instead (CI does both).
+"""
+import os
 from collections.abc import Callable, Iterator
 
 import pytest
@@ -15,12 +20,17 @@ PASSWORD = "secret-pass-123"
 
 @pytest.fixture
 def anon_client() -> Iterator[TestClient]:
-    """A client that is NOT logged in, using a fresh in-memory database."""
-    engine = create_engine(
-        "sqlite://",                                # in memory: nothing is written to disk
-        connect_args={"check_same_thread": False},
-        poolclass=StaticPool,                       # keep one connection so the data stays
-    )
+    """A client that is NOT logged in, using a fresh, empty database."""
+    test_url = os.environ.get("TEST_DATABASE_URL")
+    if test_url:
+        engine = create_engine(test_url)               # e.g. PostgreSQL in CI
+        Base.metadata.drop_all(engine)
+    else:
+        engine = create_engine(
+            "sqlite://",                                # in memory: nothing is written to disk
+            connect_args={"check_same_thread": False},
+            poolclass=StaticPool,                       # keep one connection so the data stays
+        )
     TestingSession = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
     Base.metadata.create_all(engine)
 
@@ -34,6 +44,7 @@ def anon_client() -> Iterator[TestClient]:
     app.dependency_overrides[get_db] = override_get_db   # use the test database instead
     yield TestClient(app)
     app.dependency_overrides.clear()
+    Base.metadata.drop_all(engine)
     engine.dispose()                                     # close the test database
 
 
