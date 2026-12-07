@@ -31,3 +31,4 @@ tr.editing { background: #fff8e1; }
   .grid { grid-template-columns: 1fr; }
 }
 .see-all { float: right; font-size: 13px; font-weight: 400; }
+.hint { float: right; font-size: 12px; font-weight: 400; color: var(--over); }

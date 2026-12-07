@@ -54,32 +54,20 @@
     }
   </section>
 
-  <!-- By category -->
+  <!-- By category (doughnut chart) -->
   <section class="card">
     <h2>Spending by category</h2>
-    @for (item of summary()?.by_category ?? []; track item.category) {
-      <div class="bar-row">
-        <span class="name">{{ item.category }}</span>
-        <span class="bar"><span [style.width.%]="item.percent"></span></span>
-        <span class="amount">{{ item.total | currency: 'QAR' : 'QAR ' }}</span>
-      </div>
-    } @empty {
+    @if (categoryChart(); as chart) {
+      <app-chart-view [config]="chart" label="Spending by category" />
+    } @else {
       <p class="muted">No expenses this month.</p>
     }
   </section>
 
-  <!-- Month by month + top 3 -->
+  <!-- Last 12 months (bar chart) + top 3 -->
   <section class="card">
-    <h2>Month by month</h2>
-    @for (item of summary()?.monthly_totals ?? []; track item.month) {
-      <div class="bar-row">
-        <span class="name">{{ item.month }}</span>
-        <span class="bar"><span [style.width.%]="(item.total / biggestMonth()) * 100"></span></span>
-        <span class="amount">{{ item.total | currency: 'QAR' : 'QAR ' }}</span>
-      </div>
-    } @empty {
-      <p class="muted">No data yet.</p>
-    }
+    <h2>Last 12 months <span class="hint">red = over budget</span></h2>
+    <app-chart-view [config]="trendChart()" label="Spending in the last 12 months" />
     <h2 class="spaced">Top 3 expenses (all time)</h2>
     @for (expense of summary()?.top_expenses ?? []; track expense.id) {
       <div class="top-row">

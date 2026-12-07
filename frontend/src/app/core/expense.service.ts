@@ -8,6 +8,7 @@ import {
   Expense,
   ExpenseInput,
   ExpensePage,
+  MonthTotal,
   SearchParams,
   Summary,
 } from './models';
@@ -51,6 +52,13 @@ export class ExpenseService {
 
   summary(month: string): Observable<Summary> {
     return this.http.get<Summary>(`${this.api}/summary`, { params: { month } });
+  }
+
+  /** Spending per month for the last 12 months, ending with `end` ("2026-12"). */
+  trend(end: string, months = 12): Observable<MonthTotal[]> {
+    return this.http.get<MonthTotal[]>(`${this.api}/reports/trend`, {
+      params: { end, months },
+    });
   }
 
   categories(): Observable<Category[]> {

@@ -4,10 +4,19 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 
+import { ChartView } from '../../components/chart-view/chart-view';
 import { ExpenseForm } from '../../components/expense-form/expense-form';
 import { errorMessage } from '../../core/api-error';
+import { categoryChartConfig, trendChartConfig } from '../../core/charts';
 import { ExpenseService } from '../../core/expense.service';
-import { BudgetLevel, Category, Expense, ExpenseInput, Summary } from '../../core/models';
+import {
+  BudgetLevel,
+  Category,
+  Expense,
+  ExpenseInput,
+  MonthTotal,
+  Summary,
+} from '../../core/models';
 
 function currentMonth(): string {
   const now = new Date();
@@ -23,7 +32,7 @@ const LEVEL_COLORS: Record<BudgetLevel, string> = {
 
 @Component({
   selector: 'app-dashboard',
-  imports: [CurrencyPipe, FormsModule, RouterLink, ExpenseForm],
+  imports: [CurrencyPipe, FormsModule, RouterLink, ChartView, ExpenseForm],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css',
 })
@@ -36,6 +45,7 @@ export class DashboardPage implements OnInit {
   protected readonly categories = signal<Category[]>([]);
   protected readonly summary = signal<Summary | null>(null);
   protected readonly expenses = signal<Expense[]>([]);
+  protected readonly trend = signal<MonthTotal[]>([]);
   protected readonly editing = signal<Expense | null>(null);
   protected readonly loading = signal(true);
   protected readonly saving = signal(false);
@@ -50,8 +60,13 @@ export class DashboardPage implements OnInit {
   protected readonly filteredTotal = computed(() =>
     this.expenses().reduce((sum, expense) => sum + expense.amount, 0),
   );
-  protected readonly biggestMonth = computed(() =>
-    Math.max(1, ...(this.summary()?.monthly_totals ?? []).map((m) => m.total)),
+  // Chart settings are computed from the data: new data -> new chart
+  protected readonly categoryChart = computed(() => {
+    const items = this.summary()?.by_category ?? [];
+    return items.length ? categoryChartConfig(items) : null;
+  });
+  protected readonly trendChart = computed(() =>
+    trendChartConfig(this.trend(), this.budget()?.budget ?? null),
   );
 
   ngOnInit(): void {
@@ -65,10 +80,12 @@ export class DashboardPage implements OnInit {
     forkJoin({
       summary: this.api.summary(this.month()),
       expenses: this.api.list(this.month(), this.categoryFilter()),
+      trend: this.api.trend(this.month()),
     }).subscribe({
-      next: ({ summary, expenses }) => {
+      next: ({ summary, expenses, trend }) => {
         this.summary.set(summary);
         this.expenses.set(expenses);
+        this.trend.set(trend);
         this.error.set('');
         this.loading.set(false);
       },
