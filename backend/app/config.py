@@ -7,6 +7,10 @@ class Settings(BaseSettings):
     database_url: str = "sqlite:///./expenses.db"
     cors_origins: list[str] = ["http://localhost:4200"]   # the Angular dev server
 
+    # Used to sign login tokens. MUST be changed in production (set SECRET_KEY).
+    secret_key: str = "dev-only-secret-key-change-me-in-production-0123456789"
+    access_token_expire_minutes: int = 60
+
     model_config = SettingsConfigDict(env_file=".env")
 
 

@@ -1,4 +1,4 @@
-"""Business logic for expenses. Routers call these functions; they never touch HTTP."""
+"""Business logic for expenses. Every function works only on ONE user's expenses."""
 from datetime import date
 
 from sqlalchemy import select
@@ -16,23 +16,24 @@ def month_range(month: str) -> tuple[date, date]:
     return start, end
 
 
-def list_expenses(db: Session, category: Category | None = None,
+def list_expenses(db: Session, user_id: int, category: Category | None = None,
                   month: str | None = None) -> list[Expense]:
-    query = select(Expense).order_by(Expense.spent_on, Expense.id)
+    query = select(Expense).where(Expense.user_id == user_id)
     if category is not None:
         query = query.where(Expense.category == category)
     if month is not None:
         start, end = month_range(month)
         query = query.where(Expense.spent_on >= start, Expense.spent_on < end)
-    return list(db.scalars(query))
+    return list(db.scalars(query.order_by(Expense.spent_on, Expense.id)))
 
 
-def get_expense(db: Session, expense_id: int) -> Expense | None:
-    return db.get(Expense, expense_id)
+def get_expense(db: Session, user_id: int, expense_id: int) -> Expense | None:
+    """Returns None if the expense does not exist OR belongs to someone else."""
+    return db.scalar(select(Expense).where(Expense.id == expense_id, Expense.user_id == user_id))
 
 
-def create_expense(db: Session, data: ExpenseCreate) -> Expense:
-    expense = Expense(**data.model_dump())
+def create_expense(db: Session, user_id: int, data: ExpenseCreate) -> Expense:
+    expense = Expense(user_id=user_id, **data.model_dump())
     db.add(expense)
     db.commit()
     db.refresh(expense)

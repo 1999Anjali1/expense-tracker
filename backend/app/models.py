@@ -2,7 +2,7 @@
 from datetime import date, datetime
 from enum import StrEnum
 
-from sqlalchemy import Date, DateTime, Numeric, String, func
+from sqlalchemy import Date, DateTime, ForeignKey, Numeric, String, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database import Base
@@ -17,10 +17,20 @@ class Category(StrEnum):
     OTHER = "Other"
 
 
+class User(Base):
+    __tablename__ = "users"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    email: Mapped[str] = mapped_column(String(255), unique=True, index=True)
+    hashed_password: Mapped[str] = mapped_column(String(255))   # never the real password
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
 class Expense(Base):
     __tablename__ = "expenses"
 
     id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     amount: Mapped[float] = mapped_column(Numeric(10, 2, asdecimal=False))
     category: Mapped[str] = mapped_column(String(20))
     description: Mapped[str] = mapped_column(String(100))
@@ -29,8 +39,11 @@ class Expense(Base):
 
 
 class Budget(Base):
-    """The monthly budget. For now there is one row; in Phase 3 each user gets their own."""
+    """Each user has at most one monthly budget."""
     __tablename__ = "budgets"
 
     id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), unique=True
+    )
     monthly_amount: Mapped[float] = mapped_column(Numeric(10, 2, asdecimal=False))

@@ -1,17 +1,20 @@
-"""Fill the database with demo data.
+"""Create a demo user with demo data.
 
 Run the migrations first:  alembic upgrade head
 Then:                      python -m app.seed
+Log in with:               demo@example.com / demo12345
 """
 from datetime import date, timedelta
 
-from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.database import SessionLocal
-from app.models import Category, Expense
-from app.schemas import ExpenseCreate
-from app.services import budget_service, expense_service
+from app.models import Category
+from app.schemas import ExpenseCreate, UserCreate
+from app.services import budget_service, expense_service, user_service
+
+DEMO_EMAIL = "demo@example.com"
+DEMO_PASSWORD = "demo12345"
 
 SAMPLES = [
     (1200, Category.BILLS, "Apartment electricity & water", 2),
@@ -24,23 +27,25 @@ SAMPLES = [
 ]
 
 
-def add(db: Session, amount: float, category: Category, text: str, when: date) -> None:
+def add(db: Session, user_id: int, amount: float, category: Category, text: str,
+        when: date) -> None:
     data = ExpenseCreate(amount=amount, category=category, description=text, spent_on=when)
-    expense_service.create_expense(db, data)
+    expense_service.create_expense(db, user_id, data)
 
 
 def seed() -> None:
     with SessionLocal() as db:
-        if db.scalar(select(func.count()).select_from(Expense)):
-            print("The database already has expenses - nothing added.")
+        if user_service.get_user_by_email(db, DEMO_EMAIL):
+            print(f"The demo user already exists - log in with {DEMO_EMAIL} / {DEMO_PASSWORD}")
             return
+        user = user_service.create_user(db, UserCreate(email=DEMO_EMAIL, password=DEMO_PASSWORD))
         today = date.today()
         last_month = today.replace(day=1) - timedelta(days=1)
         for amount, category, text, day in SAMPLES:
-            add(db, amount, category, text, last_month.replace(day=day))
-            add(db, amount * 1.1, category, text, today.replace(day=min(day, today.day)))
-        budget_service.set_budget(db, 2500)
-        print(f"Added {len(SAMPLES) * 2} demo expenses and a monthly budget of 2500.")
+            add(db, user.id, amount, category, text, last_month.replace(day=day))
+            add(db, user.id, amount * 1.1, category, text, today.replace(day=min(day, today.day)))
+        budget_service.set_budget(db, user.id, 2500)
+        print(f"Created {DEMO_EMAIL} / {DEMO_PASSWORD} with {len(SAMPLES) * 2} demo expenses.")
 
 
 if __name__ == "__main__":
