@@ -26,3 +26,11 @@ class Expense(Base):
     description: Mapped[str] = mapped_column(String(100))
     spent_on: Mapped[date] = mapped_column(Date, index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class Budget(Base):
+    """The monthly budget. For now there is one row; in Phase 3 each user gets their own."""
+    __tablename__ = "budgets"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    monthly_amount: Mapped[float] = mapped_column(Numeric(10, 2, asdecimal=False))

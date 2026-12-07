@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
 from app.database import Base, engine
-from app.routers import expenses
+from app.routers import budget, expenses, summary
 
 
 @asynccontextmanager
@@ -27,6 +27,8 @@ app.add_middleware(
 )
 
 app.include_router(expenses.router)
+app.include_router(budget.router)
+app.include_router(summary.router)
 
 
 @app.get("/api/health", tags=["health"])

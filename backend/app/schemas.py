@@ -1,5 +1,6 @@
 """API data shapes (Pydantic schemas): what the API accepts and returns."""
 from datetime import date
+from enum import StrEnum
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -40,3 +41,48 @@ class ExpenseRead(ExpenseBase):
     model_config = ConfigDict(from_attributes=True)   # allows building it from a database object
 
     id: int
+
+
+# ---------- Budget ----------
+class BudgetIn(BaseModel):
+    monthly_amount: float = Field(gt=0, le=10_000_000)
+
+
+class BudgetOut(BaseModel):
+    monthly_amount: float | None   # None = no budget set yet
+
+
+class BudgetLevel(StrEnum):
+    OK = "OK"
+    WARNING = "WARNING"           # 80% or more of the budget used
+    OVER_BUDGET = "OVER_BUDGET"   # more than 100% used
+    NO_BUDGET = "NO_BUDGET"
+
+
+class BudgetStatus(BaseModel):
+    budget: float | None
+    spent: float
+    remaining: float | None
+    percent: float | None
+    level: BudgetLevel
+
+
+# ---------- Summary report ----------
+class CategoryTotal(BaseModel):
+    category: Category
+    total: float
+    percent: float
+
+
+class MonthTotal(BaseModel):
+    month: str   # "2026-12"
+    total: float
+
+
+class Summary(BaseModel):
+    month: str
+    total: float
+    by_category: list[CategoryTotal]
+    monthly_totals: list[MonthTotal]
+    top_expenses: list[ExpenseRead]
+    budget: BudgetStatus

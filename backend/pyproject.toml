@@ -15,3 +15,6 @@ select = ["E", "F", "I", "UP", "B"]   # errors, unused code, import order, moder
 python_version = "3.12"
 plugins = ["pydantic.mypy"]
 ignore_missing_imports = true
+
+[tool.coverage.run]
+omit = ["app/seed.py"]   # a developer script, not part of the API
