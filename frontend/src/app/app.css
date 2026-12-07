@@ -1,0 +1,23 @@
+.topbar {
+  background: var(--blue);
+  color: white;
+  padding: 14px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.topbar h1 {
+  margin: 0;
+  font-size: 22px;
+}
+.user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+}
+main {
+  max-width: 1150px;
+  margin: 24px auto;
+  padding: 0 16px;
+}

@@ -1,0 +1,13 @@
+<header class="topbar">
+  <h1>Smart Expense Tracker</h1>
+  @if (auth.isLoggedIn()) {
+    <div class="user">
+      <span>{{ auth.user()?.email }}</span>
+      <button type="button" class="secondary" (click)="auth.logout()">Log out</button>
+    </div>
+  }
+</header>
+
+<main>
+  <router-outlet />
+</main>

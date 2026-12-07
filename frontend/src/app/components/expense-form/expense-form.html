@@ -1,0 +1,19 @@
+<form [formGroup]="form" (ngSubmit)="submit()">
+  <input type="number" formControlName="amount" min="0.01" step="0.01" aria-label="Amount" />
+  <select formControlName="category" aria-label="Category">
+    @for (category of categories(); track category) {
+      <option [value]="category">{{ category }}</option>
+    }
+  </select>
+  <input class="full" formControlName="description" placeholder="Description" maxlength="100" />
+  <input type="date" formControlName="spent_on" aria-label="Date" />
+  <button type="submit" [disabled]="saving()">
+    {{ expense() ? 'Save changes' : 'Add' }}
+  </button>
+  @if (expense()) {
+    <button type="button" class="secondary full" (click)="cancelled.emit()">Cancel editing</button>
+  }
+  @if (form.touched && form.invalid) {
+    <p class="error full">Amount must be above 0 and a description is required.</p>
+  }
+</form>

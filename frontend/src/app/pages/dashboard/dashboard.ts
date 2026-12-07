@@ -1,0 +1,132 @@
+import { CurrencyPipe } from '@angular/common';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { forkJoin } from 'rxjs';
+
+import { ExpenseForm } from '../../components/expense-form/expense-form';
+import { errorMessage } from '../../core/api-error';
+import { ExpenseService } from '../../core/expense.service';
+import { BudgetLevel, Category, Expense, ExpenseInput, Summary } from '../../core/models';
+
+function currentMonth(): string {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+}
+
+const LEVEL_COLORS: Record<BudgetLevel, string> = {
+  OK: 'var(--ok)',
+  WARNING: 'var(--warn)',
+  OVER_BUDGET: 'var(--over)',
+  NO_BUDGET: '#888',
+};
+
+@Component({
+  selector: 'app-dashboard',
+  imports: [CurrencyPipe, FormsModule, ExpenseForm],
+  templateUrl: './dashboard.html',
+  styleUrl: './dashboard.css',
+})
+export class DashboardPage implements OnInit {
+  private readonly api = inject(ExpenseService);
+
+  // ----- State (signals): when one changes, the page updates automatically -----
+  protected readonly month = signal(currentMonth());
+  protected readonly categoryFilter = signal<Category | ''>('');
+  protected readonly categories = signal<Category[]>([]);
+  protected readonly summary = signal<Summary | null>(null);
+  protected readonly expenses = signal<Expense[]>([]);
+  protected readonly editing = signal<Expense | null>(null);
+  protected readonly loading = signal(true);
+  protected readonly saving = signal(false);
+  protected readonly error = signal('');
+  protected readonly message = signal('');
+  protected budgetInput: number | null = null;
+
+  // ----- Derived values (computed): recalculated only when their signals change -----
+  protected readonly budget = computed(() => this.summary()?.budget ?? null);
+  protected readonly budgetBarWidth = computed(() => Math.min(this.budget()?.percent ?? 0, 100));
+  protected readonly levelColor = computed(() => LEVEL_COLORS[this.budget()?.level ?? 'NO_BUDGET']);
+  protected readonly filteredTotal = computed(() =>
+    this.expenses().reduce((sum, expense) => sum + expense.amount, 0),
+  );
+  protected readonly biggestMonth = computed(() =>
+    Math.max(1, ...(this.summary()?.monthly_totals ?? []).map((m) => m.total)),
+  );
+
+  ngOnInit(): void {
+    this.api.categories().subscribe((categories) => this.categories.set(categories));
+    this.refresh();
+  }
+
+  /** Load the summary and the expense list together. */
+  refresh(): void {
+    this.loading.set(true);
+    forkJoin({
+      summary: this.api.summary(this.month()),
+      expenses: this.api.list(this.month(), this.categoryFilter()),
+    }).subscribe({
+      next: ({ summary, expenses }) => {
+        this.summary.set(summary);
+        this.expenses.set(expenses);
+        this.error.set('');
+        this.loading.set(false);
+      },
+      error: (err) => {
+        this.error.set(errorMessage(err));
+        this.loading.set(false);
+      },
+    });
+  }
+
+  changeMonth(month: string): void {
+    this.month.set(month || currentMonth()); // an empty box goes back to this month
+    this.refresh();
+  }
+
+  changeCategory(category: Category | ''): void {
+    this.categoryFilter.set(category);
+    this.refresh();
+  }
+
+  save(data: ExpenseInput): void {
+    const editing = this.editing();
+    const request = editing ? this.api.update(editing.id, data) : this.api.create(data);
+    this.saving.set(true);
+    request.subscribe({
+      next: (expense) => {
+        this.message.set(`${editing ? 'Updated' : 'Added'} expense #${expense.id}.`);
+        this.saving.set(false);
+        this.editing.set(null);
+        this.refresh();
+      },
+      error: (err) => {
+        this.message.set('');
+        this.error.set(errorMessage(err));
+        this.saving.set(false);
+      },
+    });
+  }
+
+  remove(expense: Expense): void {
+    if (!confirm(`Delete "${expense.description}"?`)) {
+      return;
+    }
+    this.api.delete(expense.id).subscribe({
+      next: () => this.refresh(),
+      error: (err) => this.error.set(errorMessage(err)),
+    });
+  }
+
+  saveBudget(): void {
+    if (!this.budgetInput || this.budgetInput <= 0) {
+      return;
+    }
+    this.api.setBudget(this.budgetInput).subscribe({
+      next: () => {
+        this.budgetInput = null;
+        this.refresh();
+      },
+      error: (err) => this.error.set(errorMessage(err)),
+    });
+  }
+}

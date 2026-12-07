@@ -1,0 +1,47 @@
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable } from 'rxjs';
+
+import { environment } from '../../environments/environment';
+import { Category, Expense, ExpenseInput, Summary } from './models';
+
+/** All calls to the expense, budget and summary endpoints. */
+@Injectable({ providedIn: 'root' })
+export class ExpenseService {
+  private readonly http = inject(HttpClient);
+  private readonly api = environment.apiUrl;
+
+  list(month: string, category?: Category | ''): Observable<Expense[]> {
+    let params = new HttpParams().set('month', month);
+    if (category) {
+      params = params.set('category', category);
+    }
+    return this.http.get<Expense[]>(`${this.api}/expenses`, { params });
+  }
+
+  create(data: ExpenseInput): Observable<Expense> {
+    return this.http.post<Expense>(`${this.api}/expenses`, data);
+  }
+
+  update(id: number, data: ExpenseInput): Observable<Expense> {
+    return this.http.put<Expense>(`${this.api}/expenses/${id}`, data);
+  }
+
+  delete(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.api}/expenses/${id}`);
+  }
+
+  summary(month: string): Observable<Summary> {
+    return this.http.get<Summary>(`${this.api}/summary`, { params: { month } });
+  }
+
+  categories(): Observable<Category[]> {
+    return this.http.get<Category[]>(`${this.api}/categories`);
+  }
+
+  setBudget(monthlyAmount: number): Observable<{ monthly_amount: number }> {
+    return this.http.put<{ monthly_amount: number }>(`${this.api}/budget`, {
+      monthly_amount: monthlyAmount,
+    });
+  }
+}
