@@ -1,0 +1,80 @@
+<div class="heading">
+  <h2>Income</h2>
+  <label class="month">
+    Month
+    <input type="month" [ngModel]="month()" (ngModelChange)="changeMonth($event)" />
+  </label>
+</div>
+
+<div class="grid">
+  <!-- Total for the month -->
+  <section class="card">
+    <h3>Received this month</h3>
+    <div class="big">{{ total() | currency: 'QAR' : 'QAR ' }}</div>
+    @for (row of bySource(); track row.source) {
+      <div class="source-row">
+        <span>{{ row.source }}</span>
+        <span>{{ row.amount | currency: 'QAR' : 'QAR ' }}</span>
+      </div>
+    } @empty {
+      <p class="muted">No income recorded for this month.</p>
+    }
+  </section>
+
+  <!-- Add / edit -->
+  <section class="card">
+    <h3>{{ editing() ? 'Edit income #' + editing()?.id : 'Add income' }}</h3>
+    <form [formGroup]="form" (ngSubmit)="save()">
+      <input type="number" formControlName="amount" min="0.01" step="0.01" aria-label="Amount" />
+      <select formControlName="source" aria-label="Source">
+        @for (source of sources(); track source) {
+          <option [value]="source">{{ source }}</option>
+        }
+      </select>
+      <input class="full" formControlName="description" placeholder="Description (optional)" maxlength="100" />
+      <input type="date" formControlName="received_on" aria-label="Date" />
+      <button type="submit" [disabled]="saving()">{{ editing() ? 'Save changes' : 'Add' }}</button>
+      @if (editing()) {
+        <button type="button" class="secondary full" (click)="cancelEdit()">Cancel editing</button>
+      }
+      @if (form.touched && form.invalid) {
+        <p class="error full">The amount must be above 0.</p>
+      }
+    </form>
+    @if (message()) {
+      <p class="ok-message">{{ message() }}</p>
+    }
+  </section>
+</div>
+
+@if (error()) {
+  <p class="error banner">{{ error() }}</p>
+}
+
+<!-- List -->
+<section class="card">
+  <h3>Income in {{ month() }}</h3>
+  <table>
+    <thead>
+      <tr><th>Date</th><th>Source</th><th>Description</th><th class="num">Amount</th><th></th></tr>
+    </thead>
+    <tbody>
+      @for (item of items(); track item.id) {
+        <tr [class.editing]="editing()?.id === item.id">
+          <td>{{ item.received_on }}</td>
+          <td><span class="chip">{{ item.source }}</span></td>
+          <td>{{ item.description || '—' }}</td>
+          <td class="num">{{ item.amount | currency: 'QAR' : 'QAR ' }}</td>
+          <td class="actions">
+            <button type="button" class="link" (click)="edit(item)">Edit</button>
+            <button type="button" class="danger" (click)="remove(item)">Delete</button>
+          </td>
+        </tr>
+      } @empty {
+        @if (!loading()) {
+          <tr><td colspan="5" class="muted empty">Nothing yet. Add your salary above.</td></tr>
+        }
+      }
+    </tbody>
+  </table>
+</section>

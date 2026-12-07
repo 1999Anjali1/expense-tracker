@@ -12,6 +12,29 @@
   <p class="error banner">{{ error() }}</p>
 }
 
+<!-- Money in, money out, money left -->
+<div class="kpis">
+  <a class="kpi" routerLink="/income">
+    <span class="label">💵 Income</span>
+    <span class="value income">{{ summary()?.income ?? 0 | currency: 'QAR' : 'QAR ' }}</span>
+  </a>
+  <a class="kpi" routerLink="/expenses">
+    <span class="label">📋 Spent</span>
+    <span class="value">{{ summary()?.total ?? 0 | currency: 'QAR' : 'QAR ' }}</span>
+  </a>
+  <div class="kpi">
+    <span class="label">💰 Savings</span>
+    <span class="value" [class.negative]="savingsNegative()" [class.income]="!savingsNegative()">
+      {{ summary()?.savings ?? 0 | currency: 'QAR' : 'QAR ' }}
+    </span>
+    @if (summary()?.savings_rate !== null && summary()?.savings_rate !== undefined) {
+      <span class="muted">{{ summary()?.savings_rate }}% of income saved</span>
+    } @else {
+      <span class="muted">Add income to see your savings rate</span>
+    }
+  </div>
+</div>
+
 <div class="grid">
   <!-- Budget -->
   <section class="card">
@@ -66,7 +89,7 @@
 
   <!-- Last 12 months (bar chart) + top 3 -->
   <section class="card">
-    <h2>Last 12 months <span class="hint">red = over budget</span></h2>
+    <h2>Last 12 months <span class="hint">red = spent over budget</span></h2>
     <app-chart-view [config]="trendChart()" label="Spending in the last 12 months" />
     <h2 class="spaced">Top 3 expenses (all time)</h2>
     @for (expense of summary()?.top_expenses ?? []; track expense.id) {

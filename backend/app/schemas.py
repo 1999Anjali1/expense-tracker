@@ -4,7 +4,7 @@ from enum import StrEnum
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
-from app.models import Category
+from app.models import Category, IncomeSource
 
 
 class ExpenseBase(BaseModel):
@@ -81,7 +81,10 @@ class MonthTotal(BaseModel):
 
 class Summary(BaseModel):
     month: str
-    total: float
+    total: float                  # spent this month
+    income: float                 # received this month
+    savings: float                # income - spent (can be negative)
+    savings_rate: float | None    # savings as % of income (None if there was no income)
     by_category: list[CategoryTotal]
     monthly_totals: list[MonthTotal]
     top_expenses: list[ExpenseRead]
@@ -118,3 +121,44 @@ class ExpensePage(BaseModel):
     page: int
     page_size: int
     pages: int        # how many pages there are
+
+
+
+# ---------- Income ----------
+class IncomeBase(BaseModel):
+    amount: float = Field(gt=0, le=10_000_000)
+    source: IncomeSource
+    description: str = Field(default="", max_length=100)
+    received_on: date
+
+    @field_validator("amount")
+    @classmethod
+    def round_amount(cls, value: float) -> float:
+        return round(value, 2)
+
+    @field_validator("description")
+    @classmethod
+    def strip_description(cls, value: str) -> str:
+        return value.strip()
+
+
+class IncomeCreate(IncomeBase):
+    """The date is optional (default: today)."""
+    received_on: date = Field(default_factory=date.today)
+
+
+class IncomeUpdate(IncomeBase):
+    """PUT sends all fields."""
+
+
+class IncomeRead(IncomeBase):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+
+
+# ---------- Trend (chart): money in and out per month ----------
+class TrendMonth(BaseModel):
+    month: str
+    total: float     # spent
+    income: float    # received

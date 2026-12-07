@@ -2,10 +2,11 @@
 from sqlalchemy import extract, func, select
 from sqlalchemy.orm import Session
 
-from app.models import Category, Expense
-from app.schemas import CategoryTotal, ExpenseRead, MonthTotal, Summary
+from app.models import Category, Expense, Income
+from app.schemas import CategoryTotal, ExpenseRead, MonthTotal, Summary, TrendMonth
 from app.services.budget_service import budget_status, get_budget
 from app.services.expense_service import month_range
+from app.services.income_service import total_income
 
 
 def totals_by_category(db: Session, user_id: int, month: str) -> list[CategoryTotal]:
@@ -49,20 +50,27 @@ def last_months(end_month: str, count: int) -> list[str]:
     return list(reversed(months))
 
 
-def monthly_trend(db: Session, user_id: int, end_month: str, count: int = 12) -> list[MonthTotal]:
-    """Total per month for the last `count` months, including months with no spending (0)."""
+def _totals_per_month(db: Session, model: type[Expense] | type[Income], date_column, amount_column,
+                      user_id: int, start, end) -> dict[str, float]:
+    """{"2026-12": 123.45, ...} for one table (expenses or incomes)."""
+    year = extract("year", date_column)
+    month = extract("month", date_column)
+    rows = db.execute(
+        select(year, month, func.sum(amount_column))
+        .where(model.user_id == user_id, date_column >= start, date_column < end)
+        .group_by(year, month)
+    ).all()
+    return {f"{int(y):04d}-{int(m):02d}": round(t, 2) for y, m, t in rows}
+
+
+def monthly_trend(db: Session, user_id: int, end_month: str, count: int = 12) -> list[TrendMonth]:
+    """Spent and received per month for the last `count` months (empty months are 0)."""
     months = last_months(end_month, count)
     start, _ = month_range(months[0])
     _, end = month_range(months[-1])
-    year = extract("year", Expense.spent_on)
-    month = extract("month", Expense.spent_on)
-    rows = db.execute(
-        select(year, month, func.sum(Expense.amount))
-        .where(Expense.user_id == user_id, Expense.spent_on >= start, Expense.spent_on < end)
-        .group_by(year, month)
-    ).all()
-    totals = {f"{int(y):04d}-{int(m):02d}": round(t, 2) for y, m, t in rows}
-    return [MonthTotal(month=m, total=totals.get(m, 0)) for m in months]
+    spent = _totals_per_month(db, Expense, Expense.spent_on, Expense.amount, user_id, start, end)
+    received = _totals_per_month(db, Income, Income.received_on, Income.amount, user_id, start, end)
+    return [TrendMonth(month=m, total=spent.get(m, 0), income=received.get(m, 0)) for m in months]
 
 
 def top_expenses(db: Session, user_id: int, limit: int = 3) -> list[Expense]:
@@ -74,9 +82,14 @@ def top_expenses(db: Session, user_id: int, limit: int = 3) -> list[Expense]:
 def build_summary(db: Session, user_id: int, month: str) -> Summary:
     by_category = totals_by_category(db, user_id, month)
     total = round(sum(item.total for item in by_category), 2)
+    income = total_income(db, user_id, month)
+    savings = round(income - total, 2)
     return Summary(
         month=month,
         total=total,
+        income=income,
+        savings=savings,
+        savings_rate=round(savings / income * 100, 1) if income else None,
         by_category=by_category,
         monthly_totals=monthly_totals(db, user_id),
         top_expenses=[ExpenseRead.model_validate(e) for e in top_expenses(db, user_id)],

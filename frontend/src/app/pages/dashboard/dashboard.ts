@@ -14,8 +14,8 @@ import {
   Category,
   Expense,
   ExpenseInput,
-  MonthTotal,
   Summary,
+  TrendMonth,
 } from '../../core/models';
 
 function currentMonth(): string {
@@ -45,7 +45,7 @@ export class DashboardPage implements OnInit {
   protected readonly categories = signal<Category[]>([]);
   protected readonly summary = signal<Summary | null>(null);
   protected readonly expenses = signal<Expense[]>([]);
-  protected readonly trend = signal<MonthTotal[]>([]);
+  protected readonly trend = signal<TrendMonth[]>([]);
   protected readonly editing = signal<Expense | null>(null);
   protected readonly loading = signal(true);
   protected readonly saving = signal(false);
@@ -60,6 +60,8 @@ export class DashboardPage implements OnInit {
   protected readonly filteredTotal = computed(() =>
     this.expenses().reduce((sum, expense) => sum + expense.amount, 0),
   );
+  protected readonly savingsNegative = computed(() => (this.summary()?.savings ?? 0) < 0);
+
   // Chart settings are computed from the data: new data -> new chart
   protected readonly categoryChart = computed(() => {
     const items = this.summary()?.by_category ?? [];

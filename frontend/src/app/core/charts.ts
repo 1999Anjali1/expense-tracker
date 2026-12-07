@@ -1,6 +1,6 @@
 import { ChartConfiguration } from 'chart.js';
 
-import { Category, CategoryTotal, MonthTotal } from './models';
+import { Category, CategoryTotal, TrendMonth } from './models';
 
 /** One fixed colour per category, so a category looks the same in every chart. */
 export const CATEGORY_COLORS: Record<Category, string> = {
@@ -14,6 +14,7 @@ export const CATEGORY_COLORS: Record<Category, string> = {
 
 const BLUE = '#1f4e79';
 const RED = '#c62828';
+const GREEN = '#2e7d32';
 
 export function qar(amount: number): string {
   return 'QAR ' + amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -51,9 +52,9 @@ export function categoryChartConfig(items: CategoryTotal[]): ChartConfiguration<
   };
 }
 
-/** Bar chart: spending per month. Months above the budget are red. */
+/** Bar chart per month: spending (red when above the budget) next to income (green). */
 export function trendChartConfig(
-  trend: MonthTotal[],
+  trend: TrendMonth[],
   budget: number | null,
 ): ChartConfiguration<'bar'> {
   return {
@@ -67,13 +68,21 @@ export function trendChartConfig(
           backgroundColor: trend.map((item) => (budget && item.total > budget ? RED : BLUE)),
           borderRadius: 4,
         },
+        {
+          label: 'Income',
+          data: trend.map((item) => item.income),
+          backgroundColor: GREEN,
+          borderRadius: 4,
+        },
       ],
     },
     options: {
       maintainAspectRatio: false,
       plugins: {
-        legend: { display: false },
-        tooltip: { callbacks: { label: (ctx) => ` ${qar(ctx.parsed.y ?? 0)}` } },
+        legend: { position: 'bottom' },
+        tooltip: {
+          callbacks: { label: (ctx) => ` ${ctx.dataset.label}: ${qar(ctx.parsed.y ?? 0)}` },
+        },
       },
       scales: {
         y: { beginAtZero: true, ticks: { callback: (value) => Number(value).toLocaleString('en-US') } },

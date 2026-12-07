@@ -7,7 +7,7 @@ from fastapi import APIRouter, Query
 from app.dependencies import CurrentUser, DbSession
 from app.models import Category
 from app.routers.expenses import MONTH_PATTERN
-from app.schemas import MonthTotal, Summary
+from app.schemas import Summary, TrendMonth
 from app.services import summary_service
 
 router = APIRouter(prefix="/api", tags=["reports"])
@@ -29,13 +29,13 @@ def read_summary(
     return summary_service.build_summary(db, user.id, month or date.today().strftime("%Y-%m"))
 
 
-@router.get("/reports/trend", response_model=list[MonthTotal])
+@router.get("/reports/trend", response_model=list[TrendMonth])
 def read_trend(
     user: CurrentUser,
     db: DbSession,
     end: Annotated[str | None, Query(pattern=MONTH_PATTERN, description="Last month")] = None,
     months: Annotated[int, Query(ge=1, le=24)] = 12,
 ):
-    """Spending per month for the last N months (default 12), including empty months as 0."""
+    """Spent and received per month for the last N months (default 12); empty months are 0."""
     end_month = end or date.today().strftime("%Y-%m")
     return summary_service.monthly_trend(db, user.id, end_month, months)

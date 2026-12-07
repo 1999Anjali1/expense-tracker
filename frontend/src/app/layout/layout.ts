@@ -12,5 +12,6 @@ export class Layout {
   protected readonly links = [
     { path: '/dashboard', label: 'Dashboard', icon: '🏠' },
     { path: '/expenses', label: 'Expenses', icon: '📋' },
+    { path: '/income', label: 'Income', icon: '💵' },
   ];
 }

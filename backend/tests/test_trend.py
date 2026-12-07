@@ -22,10 +22,10 @@ def test_trend_has_every_month_including_empty_ones(client):
     trend = client.get("/api/reports/trend", params={"end": "2026-12"}).json()
 
     assert len(trend) == 12
-    assert trend[0] == {"month": "2026-01", "total": 0}
-    assert trend[-1] == {"month": "2026-12", "total": 150}
-    assert {"month": "2026-10", "total": 30} in trend
-    assert {"month": "2026-11", "total": 0} in trend
+    assert trend[0] == {"month": "2026-01", "total": 0, "income": 0}
+    assert trend[-1] == {"month": "2026-12", "total": 150, "income": 0}
+    assert {"month": "2026-10", "total": 30, "income": 0} in trend
+    assert {"month": "2026-11", "total": 0, "income": 0} in trend
 
 
 def test_trend_length_and_default_end_month(client):

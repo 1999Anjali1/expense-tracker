@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
 from app.frontend import STATIC_DIR, SinglePageApp
-from app.routers import auth, budget, expenses, summary
+from app.routers import auth, budget, expenses, income, summary
 
 app = FastAPI(title=settings.app_name, version="2.0.0")
 
@@ -21,6 +21,7 @@ app.add_middleware(
 
 app.include_router(auth.router)
 app.include_router(expenses.router)
+app.include_router(income.router)
 app.include_router(budget.router)
 app.include_router(summary.router)
 

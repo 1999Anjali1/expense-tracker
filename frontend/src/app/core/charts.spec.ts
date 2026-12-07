@@ -22,8 +22,8 @@ describe('chart helpers', () => {
 
   it('colours months above the budget red', () => {
     const trend = [
-      { month: '2026-11', total: 900 },
-      { month: '2026-12', total: 1200 },
+      { month: '2026-11', total: 900, income: 4000 },
+      { month: '2026-12', total: 1200, income: 4500 },
     ];
     const colors = trendChartConfig(trend, 1000).data.datasets[0].backgroundColor as string[];
     expect(colors[0]).not.toBe(colors[1]);
@@ -31,5 +31,11 @@ describe('chart helpers', () => {
       '#1f4e79',
       '#1f4e79',
     ]);
+  });
+
+  it('shows income as a second, green set of bars', () => {
+    const config = trendChartConfig([{ month: '2026-12', total: 100, income: 4500 }], null);
+    expect(config.data.datasets.map((d) => d.label)).toEqual(['Spent', 'Income']);
+    expect(config.data.datasets[1].data).toEqual([4500]);
   });
 });

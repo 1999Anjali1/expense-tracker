@@ -35,7 +35,10 @@ export interface MonthTotal {
 
 export interface Summary {
   month: string;
-  total: number;
+  total: number; // spent
+  income: number;
+  savings: number; // income - spent
+  savings_rate: number | null; // % of income saved
   by_category: CategoryTotal[];
   monthly_totals: MonthTotal[];
   top_expenses: Expense[];
@@ -72,4 +75,24 @@ export interface ExpensePage {
   page: number;
   page_size: number;
   pages: number;
+}
+
+// ---------- Income ----------
+export type IncomeSource = 'Salary' | 'Freelance' | 'Business' | 'Investment' | 'Gift' | 'Other';
+
+export interface Income {
+  id: number;
+  amount: number;
+  source: IncomeSource;
+  description: string;
+  received_on: string;
+}
+
+export type IncomeInput = Omit<Income, 'id'>;
+
+/** One month in the trend chart: money out and money in. */
+export interface TrendMonth {
+  month: string;
+  total: number; // spent
+  income: number;
 }

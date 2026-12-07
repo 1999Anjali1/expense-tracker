@@ -32,6 +32,11 @@ export const routes: Routes = [
         title: 'Expenses · Expense Tracker',
         loadComponent: () => import('./pages/expenses/expenses').then((m) => m.ExpensesPage),
       },
+      {
+        path: 'income',
+        title: 'Income · Expense Tracker',
+        loadComponent: () => import('./pages/income/income').then((m) => m.IncomePage),
+      },
     ],
   },
   { path: '**', redirectTo: '' },

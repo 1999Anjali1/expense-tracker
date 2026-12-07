@@ -1,0 +1,131 @@
+import { CurrencyPipe } from '@angular/common';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+
+import { errorMessage } from '../../core/api-error';
+import { IncomeService } from '../../core/income.service';
+import { Income, IncomeSource } from '../../core/models';
+
+function currentMonth(): string {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+}
+
+function today(): string {
+  const now = new Date();
+  return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+}
+
+@Component({
+  selector: 'app-income',
+  imports: [CurrencyPipe, FormsModule, ReactiveFormsModule],
+  templateUrl: './income.html',
+  styleUrl: './income.css',
+})
+export class IncomePage implements OnInit {
+  private readonly api = inject(IncomeService);
+
+  protected readonly month = signal(currentMonth());
+  protected readonly sources = signal<IncomeSource[]>([]);
+  protected readonly items = signal<Income[]>([]);
+  protected readonly editing = signal<Income | null>(null);
+  protected readonly loading = signal(true);
+  protected readonly saving = signal(false);
+  protected readonly error = signal('');
+  protected readonly message = signal('');
+
+  protected readonly total = computed(() => this.items().reduce((sum, item) => sum + item.amount, 0));
+
+  /** Total per source this month, e.g. Salary 4500, Freelance 600 */
+  protected readonly bySource = computed(() => {
+    const totals = new Map<string, number>();
+    for (const item of this.items()) {
+      totals.set(item.source, (totals.get(item.source) ?? 0) + item.amount);
+    }
+    return [...totals.entries()].map(([source, amount]) => ({ source, amount }));
+  });
+
+  protected readonly form = inject(FormBuilder).nonNullable.group({
+    amount: [0, [Validators.required, Validators.min(0.01)]],
+    source: ['Salary' as IncomeSource, Validators.required],
+    description: ['', Validators.maxLength(100)],
+    received_on: [today(), Validators.required],
+  });
+
+  ngOnInit(): void {
+    this.api.sources().subscribe((sources) => this.sources.set(sources));
+    this.load();
+  }
+
+  load(): void {
+    this.loading.set(true);
+    this.api.list(this.month()).subscribe({
+      next: (items) => {
+        this.items.set(items);
+        this.error.set('');
+        this.loading.set(false);
+      },
+      error: (err) => {
+        this.error.set(errorMessage(err));
+        this.loading.set(false);
+      },
+    });
+  }
+
+  changeMonth(month: string): void {
+    this.month.set(month || currentMonth());
+    this.load();
+  }
+
+  edit(item: Income): void {
+    this.editing.set(item);
+    this.message.set('');
+    this.form.setValue({
+      amount: item.amount,
+      source: item.source,
+      description: item.description,
+      received_on: item.received_on,
+    });
+  }
+
+  cancelEdit(): void {
+    this.editing.set(null);
+    this.form.reset({ amount: 0, source: 'Salary', description: '', received_on: today() });
+  }
+
+  save(): void {
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
+    const editing = this.editing();
+    const data = this.form.getRawValue();
+    const request = editing ? this.api.update(editing.id, data) : this.api.create(data);
+    this.saving.set(true);
+    request.subscribe({
+      next: (saved) => {
+        this.message.set(`${editing ? 'Updated' : 'Added'} income #${saved.id}.`);
+        this.saving.set(false);
+        this.cancelEdit();
+        this.load();
+      },
+      error: (err) => {
+        this.error.set(errorMessage(err));
+        this.saving.set(false);
+      },
+    });
+  }
+
+  remove(item: Income): void {
+    if (!confirm(`Delete this ${item.source.toLowerCase()} income?`)) {
+      return;
+    }
+    this.api.delete(item.id).subscribe({
+      next: () => {
+        this.message.set('Income deleted.');
+        this.load();
+      },
+      error: (err) => this.error.set(errorMessage(err)),
+    });
+  }
+}

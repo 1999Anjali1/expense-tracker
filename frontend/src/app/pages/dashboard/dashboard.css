@@ -32,3 +32,12 @@ tr.editing { background: #fff8e1; }
 }
 .see-all { float: right; font-size: 13px; font-weight: 400; }
 .hint { float: right; font-size: 12px; font-weight: 400; color: var(--over); }
+.kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 18px; }
+.kpi { background: white; border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px;
+  display: flex; flex-direction: column; gap: 4px; color: inherit; text-decoration: none; }
+a.kpi:hover { border-color: var(--blue); }
+.kpi .label { font-size: 13px; color: #555; font-weight: 600; }
+.kpi .value { font-size: 24px; font-weight: 700; }
+.kpi .value.income { color: var(--ok); }
+.kpi .value.negative { color: var(--over); }
+@media (max-width: 800px) { .kpis { grid-template-columns: 1fr; } }
