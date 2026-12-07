@@ -91,7 +91,7 @@
 
   <!-- Table -->
   <section class="card wide">
-    <h2>Expenses</h2>
+    <h2>Expenses this month <a class="see-all" routerLink="/expenses">See all, search and sort →</a></h2>
     <div class="toolbar">
       <select [ngModel]="categoryFilter()" (ngModelChange)="changeCategory($event)">
         <option value="">All categories</option>

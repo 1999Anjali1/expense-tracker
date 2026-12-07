@@ -1,0 +1,12 @@
+<div class="shell">
+  <nav class="sidebar" aria-label="Main menu">
+    @for (link of links; track link.path) {
+      <a [routerLink]="link.path" routerLinkActive="active">
+        <span class="icon" aria-hidden="true">{{ link.icon }}</span> {{ link.label }}
+      </a>
+    }
+  </nav>
+  <section class="page">
+    <router-outlet />
+  </section>
+</div>

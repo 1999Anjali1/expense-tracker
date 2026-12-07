@@ -1,0 +1,49 @@
+.shell {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  gap: 24px;
+  align-items: start;
+}
+.sidebar {
+  position: sticky;
+  top: 16px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.sidebar a {
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: #333;
+  text-decoration: none;
+  font-size: 15px;
+}
+.sidebar a:hover {
+  background: var(--light);
+}
+.sidebar a.active {
+  background: var(--blue);
+  color: white;
+  font-weight: 600;
+}
+.icon {
+  display: inline-block;
+  width: 22px;
+}
+.page {
+  min-width: 0; /* lets wide tables scroll instead of stretching the page */
+}
+@media (max-width: 800px) {
+  .shell {
+    grid-template-columns: 1fr;
+  }
+  .sidebar {
+    position: static;
+    flex-direction: row;
+    overflow-x: auto;
+  }
+}

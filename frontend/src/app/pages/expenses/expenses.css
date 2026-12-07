@@ -1,0 +1,111 @@
+.heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.heading h2 {
+  margin: 0;
+  color: var(--blue);
+}
+.card {
+  margin-bottom: 16px;
+}
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.filters input[type='search'] {
+  flex: 1;
+  min-width: 200px;
+}
+.filters label {
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.form-card h3 {
+  margin: 0 0 12px;
+  color: var(--blue);
+  font-size: 16px;
+}
+.close {
+  margin-top: 10px;
+}
+.ok-message {
+  color: var(--ok);
+  font-size: 14px;
+}
+.banner {
+  background: #fdecea;
+  padding: 10px;
+  border-radius: 8px;
+}
+.summary-line {
+  min-height: 22px;
+  margin-bottom: 8px;
+}
+.table-wrap {
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+th {
+  text-align: left;
+  background: var(--light);
+  padding: 4px;
+}
+td {
+  padding: 9px;
+  border-bottom: 1px solid var(--border);
+}
+.sort {
+  background: none;
+  color: var(--blue);
+  padding: 6px;
+  font-weight: 700;
+}
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+th.num .sort {
+  width: 100%;
+  text-align: right;
+}
+.actions {
+  white-space: nowrap;
+  text-align: right;
+}
+.chip {
+  background: var(--light);
+  color: var(--blue);
+  border-radius: 10px;
+  padding: 2px 8px;
+  font-size: 12px;
+}
+tr.editing {
+  background: #fff8e1;
+}
+tbody.faded {
+  opacity: 0.5;
+}
+.empty {
+  text-align: center;
+  padding: 24px;
+}
+.pager {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  margin-top: 14px;
+  font-size: 14px;
+}

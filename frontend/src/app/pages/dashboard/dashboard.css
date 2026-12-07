@@ -30,3 +30,4 @@ tr.editing { background: #fff8e1; }
 @media (max-width: 800px) {
   .grid { grid-template-columns: 1fr; }
 }
+.see-all { float: right; font-size: 13px; font-weight: 400; }

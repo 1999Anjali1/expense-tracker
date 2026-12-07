@@ -3,21 +3,36 @@ import { Routes } from '@angular/router';
 import { authGuard, guestGuard } from './core/auth.guards';
 
 export const routes: Routes = [
-  { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
   {
     path: 'login',
+    title: 'Log in · Expense Tracker',
     canActivate: [guestGuard],
     loadComponent: () => import('./pages/login/login').then((m) => m.LoginPage),
   },
   {
     path: 'register',
+    title: 'Create account · Expense Tracker',
     canActivate: [guestGuard],
     loadComponent: () => import('./pages/register/register').then((m) => m.RegisterPage),
   },
   {
-    path: 'dashboard',
+    // Every page in "children" is shown inside the layout (sidebar + page)
+    path: '',
     canActivate: [authGuard],
-    loadComponent: () => import('./pages/dashboard/dashboard').then((m) => m.DashboardPage),
+    loadComponent: () => import('./layout/layout').then((m) => m.Layout),
+    children: [
+      { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+      {
+        path: 'dashboard',
+        title: 'Dashboard · Expense Tracker',
+        loadComponent: () => import('./pages/dashboard/dashboard').then((m) => m.DashboardPage),
+      },
+      {
+        path: 'expenses',
+        title: 'Expenses · Expense Tracker',
+        loadComponent: () => import('./pages/expenses/expenses').then((m) => m.ExpensesPage),
+      },
+    ],
   },
-  { path: '**', redirectTo: 'dashboard' },
+  { path: '**', redirectTo: '' },
 ];

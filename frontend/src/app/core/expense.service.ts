@@ -3,7 +3,14 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { environment } from '../../environments/environment';
-import { Category, Expense, ExpenseInput, Summary } from './models';
+import {
+  Category,
+  Expense,
+  ExpenseInput,
+  ExpensePage,
+  SearchParams,
+  Summary,
+} from './models';
 
 /** All calls to the expense, budget and summary endpoints. */
 @Injectable({ providedIn: 'root' })
@@ -17,6 +24,17 @@ export class ExpenseService {
       params = params.set('category', category);
     }
     return this.http.get<Expense[]>(`${this.api}/expenses`, { params });
+  }
+
+  /** Search, filter, sort and page. Empty filters are not sent. */
+  search(params: SearchParams): Observable<ExpensePage> {
+    let httpParams = new HttpParams();
+    for (const [key, value] of Object.entries(params)) {
+      if (value !== '' && value !== null && value !== undefined) {
+        httpParams = httpParams.set(key, String(value));
+      }
+    }
+    return this.http.get<ExpensePage>(`${this.api}/expenses/search`, { params: httpParams });
   }
 
   create(data: ExpenseInput): Observable<Expense> {

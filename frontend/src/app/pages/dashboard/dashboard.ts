@@ -1,6 +1,7 @@
 import { CurrencyPipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 
 import { ExpenseForm } from '../../components/expense-form/expense-form';
@@ -22,7 +23,7 @@ const LEVEL_COLORS: Record<BudgetLevel, string> = {
 
 @Component({
   selector: 'app-dashboard',
-  imports: [CurrencyPipe, FormsModule, ExpenseForm],
+  imports: [CurrencyPipe, FormsModule, RouterLink, ExpenseForm],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css',
 })

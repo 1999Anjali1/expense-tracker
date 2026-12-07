@@ -1,0 +1,115 @@
+<div class="heading">
+  <h2>Expenses</h2>
+  <button type="button" (click)="openAdd()">+ Add expense</button>
+</div>
+
+<!-- Filters -->
+<section class="card filters">
+  <input
+    type="search"
+    placeholder="Search description..."
+    aria-label="Search"
+    [ngModel]="query()"
+    (ngModelChange)="setQuery($event)"
+  />
+  <select aria-label="Category" [ngModel]="category()" (ngModelChange)="setCategory($event)">
+    <option value="">All categories</option>
+    @for (item of categories(); track item) {
+      <option [value]="item">{{ item }}</option>
+    }
+  </select>
+  <label>From <input type="date" [ngModel]="dateFrom()" (ngModelChange)="setDateFrom($event)" /></label>
+  <label>To <input type="date" [ngModel]="dateTo()" (ngModelChange)="setDateTo($event)" /></label>
+  @if (hasFilters()) {
+    <button type="button" class="secondary" (click)="clearFilters()">Clear filters</button>
+  }
+</section>
+
+<!-- Add / edit form (the same component as on the dashboard) -->
+@if (formOpen()) {
+  <section class="card form-card">
+    <h3>{{ editing() ? 'Edit expense #' + editing()?.id : 'Add expense' }}</h3>
+    <app-expense-form
+      [categories]="categories()"
+      [expense]="editing()"
+      [saving]="saving()"
+      (saved)="save($event)"
+      (cancelled)="closeForm()"
+    />
+    @if (!editing()) {
+      <button type="button" class="secondary close" (click)="closeForm()">Close</button>
+    }
+  </section>
+}
+
+@if (message()) {
+  <p class="ok-message">{{ message() }}</p>
+}
+@if (error()) {
+  <p class="error banner">{{ error() }}</p>
+}
+
+<!-- Results -->
+<section class="card">
+  <div class="summary-line">
+    @if (loading()) {
+      <span class="muted">Loading...</span>
+    } @else if (showing()) {
+      <span class="muted">Showing {{ showing() }} · this page {{ pageTotal() | currency: 'QAR' : 'QAR ' }}</span>
+    }
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th><button type="button" class="sort" (click)="sortBy('date')">Date {{ arrow('date') }}</button></th>
+          <th><button type="button" class="sort" (click)="sortBy('category')">Category {{ arrow('category') }}</button></th>
+          <th><button type="button" class="sort" (click)="sortBy('description')">Description {{ arrow('description') }}</button></th>
+          <th class="num"><button type="button" class="sort" (click)="sortBy('amount')">Amount {{ arrow('amount') }}</button></th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody [class.faded]="loading()">
+        @for (expense of result()?.items ?? []; track expense.id) {
+          <tr [class.editing]="editing()?.id === expense.id">
+            <td>{{ expense.spent_on }}</td>
+            <td><span class="chip">{{ expense.category }}</span></td>
+            <td>{{ expense.description }}</td>
+            <td class="num">{{ expense.amount | currency: 'QAR' : 'QAR ' }}</td>
+            <td class="actions">
+              <button type="button" class="link" (click)="edit(expense)">Edit</button>
+              <button type="button" class="danger" (click)="remove(expense)">Delete</button>
+            </td>
+          </tr>
+        } @empty {
+          @if (!loading()) {
+            <tr>
+              <td colspan="5" class="muted empty">
+                {{ hasFilters() ? 'No expenses match these filters.' : 'No expenses yet. Add your first one!' }}
+              </td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pages -->
+  @if ((result()?.pages ?? 1) > 1) {
+    <nav class="pager" aria-label="Pages">
+      <button type="button" class="secondary" [disabled]="page() === 1" (click)="goTo(page() - 1)">
+        ‹ Previous
+      </button>
+      <span>Page {{ page() }} of {{ result()?.pages }}</span>
+      <button
+        type="button"
+        class="secondary"
+        [disabled]="page() === result()?.pages"
+        (click)="goTo(page() + 1)"
+      >
+        Next ›
+      </button>
+    </nav>
+  }
+</section>

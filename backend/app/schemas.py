@@ -109,3 +109,12 @@ class UserRead(BaseModel):
 class Token(BaseModel):
     access_token: str
     token_type: str = "bearer"
+
+
+# ---------- Search results (one page at a time) ----------
+class ExpensePage(BaseModel):
+    items: list[ExpenseRead]
+    total: int        # how many expenses match, on all pages
+    page: int
+    page_size: int
+    pages: int        # how many pages there are

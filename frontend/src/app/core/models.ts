@@ -51,3 +51,25 @@ export interface TokenResponse {
   access_token: string;
   token_type: string;
 }
+
+// ---------- Search (Expenses page) ----------
+export type SortColumn = 'date' | 'amount' | 'category' | 'description';
+export type SortOption = SortColumn | `-${SortColumn}`; // "-" = largest / newest first
+
+export interface SearchParams {
+  q: string;
+  category: Category | '';
+  date_from: string;
+  date_to: string;
+  sort: SortOption;
+  page: number;
+  page_size: number;
+}
+
+export interface ExpensePage {
+  items: Expense[];
+  total: number;
+  page: number;
+  page_size: number;
+  pages: number;
+}

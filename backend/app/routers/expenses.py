@@ -1,16 +1,22 @@
 """HTTP endpoints for expenses. Every endpoint needs a logged-in user."""
-from typing import Annotated
+import math
+from datetime import date
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 from app.dependencies import CurrentUser, DbSession
 from app.models import Category, Expense
-from app.schemas import ExpenseCreate, ExpenseRead, ExpenseUpdate
+from app.schemas import ExpenseCreate, ExpensePage, ExpenseRead, ExpenseUpdate
 from app.services import expense_service
 
 router = APIRouter(prefix="/api/expenses", tags=["expenses"])
 
 MONTH_PATTERN = r"^\d{4}-(0[1-9]|1[0-2])$"   # YYYY-MM with a real month 01-12
+
+SortOption = Literal[
+    "date", "-date", "amount", "-amount", "category", "-category", "description", "-description"
+]
 
 
 def get_expense_or_404(expense_id: int, user: CurrentUser, db: DbSession) -> Expense:
@@ -32,6 +38,35 @@ def list_expenses(
     month: Annotated[str | None, Query(pattern=MONTH_PATTERN)] = None,
 ):
     return expense_service.list_expenses(db, user.id, category, month)
+
+
+# Must come BEFORE "/{expense_id}", otherwise "search" would be read as an expense id
+@router.get("/search", response_model=ExpensePage)
+def search_expenses(
+    user: CurrentUser,
+    db: DbSession,
+    q: Annotated[str | None, Query(max_length=100, description="Text in the description")] = None,
+    category: Category | None = None,
+    date_from: date | None = None,
+    date_to: date | None = None,
+    sort: SortOption = "-date",
+    page: Annotated[int, Query(ge=1)] = 1,
+    page_size: Annotated[int, Query(ge=1, le=100)] = 20,
+):
+    """Search, filter, sort and page through the user's expenses."""
+    if date_from and date_to and date_from > date_to:
+        raise HTTPException(status_code=422, detail="date_from must be before date_to")
+    items, total = expense_service.search_expenses(
+        db, user.id, q=q, category=category, date_from=date_from, date_to=date_to,
+        sort=sort, page=page, page_size=page_size,
+    )
+    return ExpensePage(
+        items=[ExpenseRead.model_validate(e) for e in items],
+        total=total,
+        page=page,
+        page_size=page_size,
+        pages=max(1, math.ceil(total / page_size)),
+    )
 
 
 @router.get("/{expense_id}", response_model=ExpenseRead)

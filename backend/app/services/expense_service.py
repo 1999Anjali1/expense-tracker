@@ -1,7 +1,7 @@
 """Business logic for expenses. Every function works only on ONE user's expenses."""
 from datetime import date
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.models import Category, Expense
@@ -25,6 +25,50 @@ def list_expenses(db: Session, user_id: int, category: Category | None = None,
         start, end = month_range(month)
         query = query.where(Expense.spent_on >= start, Expense.spent_on < end)
     return list(db.scalars(query.order_by(Expense.spent_on, Expense.id)))
+
+
+# The columns the user may sort by ("-" in front means largest/newest first)
+SORT_COLUMNS = {
+    "date": Expense.spent_on,
+    "amount": Expense.amount,
+    "category": Expense.category,
+    "description": Expense.description,
+}
+
+
+def search_expenses(
+    db: Session,
+    user_id: int,
+    *,
+    q: str | None = None,
+    category: Category | None = None,
+    date_from: date | None = None,
+    date_to: date | None = None,
+    sort: str = "-date",
+    page: int = 1,
+    page_size: int = 20,
+) -> tuple[list[Expense], int]:
+    """Search one user's expenses. Returns (the expenses on this page, total number of matches)."""
+    query = select(Expense).where(Expense.user_id == user_id)
+    if q and q.strip():
+        # case-insensitive "contains"; autoescape makes % and _ normal characters
+        query = query.where(func.lower(Expense.description).contains(q.strip().lower(),
+                                                                     autoescape=True))
+    if category is not None:
+        query = query.where(Expense.category == category)
+    if date_from is not None:
+        query = query.where(Expense.spent_on >= date_from)
+    if date_to is not None:
+        query = query.where(Expense.spent_on <= date_to)
+
+    total = db.scalar(select(func.count()).select_from(query.subquery())) or 0
+
+    descending = sort.startswith("-")
+    column = SORT_COLUMNS[sort.lstrip("-")]
+    order = column.desc() if descending else column.asc()
+    tie_breaker = Expense.id.desc() if descending else Expense.id.asc()   # stable page order
+    query = query.order_by(order, tie_breaker).offset((page - 1) * page_size).limit(page_size)
+    return list(db.scalars(query)), total
 
 
 def get_expense(db: Session, user_id: int, expense_id: int) -> Expense | None:
