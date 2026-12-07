@@ -1,10 +1,14 @@
-"""Fill the database with demo data.   Run:  python -m app.seed"""
+"""Fill the database with demo data.
+
+Run the migrations first:  alembic upgrade head
+Then:                      python -m app.seed
+"""
 from datetime import date, timedelta
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.database import Base, SessionLocal, engine
+from app.database import SessionLocal
 from app.models import Category, Expense
 from app.schemas import ExpenseCreate
 from app.services import budget_service, expense_service
@@ -26,7 +30,6 @@ def add(db: Session, amount: float, category: Category, text: str, when: date) -
 
 
 def seed() -> None:
-    Base.metadata.create_all(bind=engine)
     with SessionLocal() as db:
         if db.scalar(select(func.count()).select_from(Expense)):
             print("The database already has expenses - nothing added.")

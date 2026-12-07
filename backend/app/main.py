@@ -1,23 +1,15 @@
-"""Creates the FastAPI application and connects all the parts."""
-from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
+"""Creates the FastAPI application and connects all the parts.
 
+The database tables are created and changed by Alembic migrations:
+    alembic upgrade head
+"""
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
-from app.database import Base, engine
 from app.routers import budget, expenses, summary
 
-
-@asynccontextmanager
-async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-    # Runs once when the server starts. Temporary: Alembic migrations replace this in Phase 2.
-    Base.metadata.create_all(bind=engine)
-    yield
-
-
-app = FastAPI(title=settings.app_name, version="2.0.0", lifespan=lifespan)
+app = FastAPI(title=settings.app_name, version="2.0.0")
 
 app.add_middleware(
     CORSMiddleware,

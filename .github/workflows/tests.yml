@@ -34,6 +34,11 @@ jobs:
       - name: Run tests with coverage
         run: pytest -v --cov=app --cov-report=term-missing
 
+      - name: Check database migrations
+        run: |
+          alembic upgrade head   # build a fresh database from the migrations
+          alembic check          # fail if the models changed without a new migration
+
   # ---------- v1: the original app (top-level files, still live on Render) ----------
   test:
     runs-on: ubuntu-latest
