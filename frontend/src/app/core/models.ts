@@ -122,3 +122,39 @@ export interface RecurringInput {
   spent_on: string;
   active?: boolean;
 }
+
+// ---------- Reports page ----------
+export interface YearMonth {
+  month: string;
+  spent: number;
+  income: number;
+  savings: number;
+}
+
+export interface YearReport {
+  year: number;
+  months: YearMonth[]; // always 12, January first
+  total_spent: number;
+  total_income: number;
+  total_savings: number;
+  savings_rate: number | null;
+  by_category: CategoryTotal[];
+}
+
+export interface CategoryChange {
+  category: Category;
+  this_month: number;
+  last_month: number;
+  change: number;
+  change_percent: number | null; // null = nothing last month to compare with
+}
+
+export interface MonthComparison {
+  month: string;
+  previous_month: string;
+  total_this_month: number;
+  total_last_month: number;
+  change: number;
+  change_percent: number | null;
+  categories: CategoryChange[];
+}

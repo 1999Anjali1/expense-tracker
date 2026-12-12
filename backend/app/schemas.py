@@ -204,3 +204,39 @@ class TrendMonth(BaseModel):
     month: str
     total: float     # spent
     income: float    # received
+
+
+# ---------- Reports page ----------
+class YearMonth(BaseModel):
+    month: str        # "2026-03"
+    spent: float
+    income: float
+    savings: float    # income - spent
+
+
+class YearReport(BaseModel):
+    year: int
+    months: list[YearMonth]            # always 12, January first (empty months are 0)
+    total_spent: float
+    total_income: float
+    total_savings: float
+    savings_rate: float | None         # % of the year's income saved; None without income
+    by_category: list[CategoryTotal]   # the whole year, biggest first
+
+
+class CategoryChange(BaseModel):
+    category: Category
+    this_month: float
+    last_month: float
+    change: float                      # this_month - last_month
+    change_percent: float | None       # None when last month was 0 (no base to compare with)
+
+
+class MonthComparison(BaseModel):
+    month: str
+    previous_month: str
+    total_this_month: float
+    total_last_month: float
+    change: float
+    change_percent: float | None
+    categories: list[CategoryChange]   # every category, biggest change first

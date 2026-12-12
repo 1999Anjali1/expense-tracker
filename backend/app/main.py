@@ -14,7 +14,16 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.config import settings
 from app.frontend import STATIC_DIR, SinglePageApp
 from app.jobs import recurring_loop
-from app.routers import auth, budget, category_budgets, expenses, income, recurring, summary
+from app.routers import (
+    auth,
+    budget,
+    category_budgets,
+    expenses,
+    income,
+    recurring,
+    reports,
+    summary,
+)
 
 
 @asynccontextmanager
@@ -46,6 +55,7 @@ app.include_router(recurring.router)
 app.include_router(budget.router)
 app.include_router(category_budgets.router)
 app.include_router(summary.router)
+app.include_router(reports.router)
 
 
 @app.get("/api/health", tags=["health"])
