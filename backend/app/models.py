@@ -2,7 +2,7 @@
 from datetime import date, datetime
 from enum import StrEnum
 
-from sqlalchemy import Date, DateTime, ForeignKey, Numeric, String, func
+from sqlalchemy import Date, DateTime, ForeignKey, Numeric, String, UniqueConstraint, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database import Base
@@ -69,3 +69,16 @@ class Income(Base):
     description: Mapped[str] = mapped_column(String(100), default="")
     received_on: Mapped[date] = mapped_column(Date, index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class CategoryBudget(Base):
+    """A monthly limit for one category (e.g. Food: 800). One per user and category."""
+    __tablename__ = "category_budgets"
+    __table_args__ = (
+        UniqueConstraint("user_id", "category", name="uq_category_budgets_user_category"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    category: Mapped[str] = mapped_column(String(20))
+    monthly_amount: Mapped[float] = mapped_column(Numeric(10, 2, asdecimal=False))

@@ -96,3 +96,9 @@ export interface TrendMonth {
   total: number; // spent
   income: number;
 }
+
+// ---------- Budget per category (Budgets page) ----------
+/** One category for one month: its limit (null = none), what was spent and how far along it is. */
+export interface CategoryBudgetStatus extends BudgetStatus {
+  category: Category;
+}

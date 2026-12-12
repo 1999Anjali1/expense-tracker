@@ -67,6 +67,21 @@ class BudgetStatus(BaseModel):
     level: BudgetLevel
 
 
+# ---------- Budget per category ----------
+class CategoryBudgetIn(BaseModel):
+    monthly_amount: float = Field(gt=0, le=10_000_000)
+
+
+class CategoryBudgetOut(BaseModel):
+    category: Category
+    monthly_amount: float
+
+
+class CategoryBudgetStatus(BudgetStatus):
+    """One row of the budgets page: the category, its limit and how much is used this month."""
+    category: Category
+
+
 # ---------- Summary report ----------
 class CategoryTotal(BaseModel):
     category: Category

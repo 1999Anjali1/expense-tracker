@@ -1,0 +1,72 @@
+<div class="heading">
+  <h2>Budgets per category</h2>
+  <label class="month">
+    Month
+    <input type="month" [ngModel]="month()" (ngModelChange)="changeMonth($event)" />
+  </label>
+</div>
+
+<p class="muted intro">
+  Set a monthly limit for each category. The bar shows how much of it is used this month.
+</p>
+
+<div class="summary">
+  <span>{{ limitsSet() }} of {{ rows().length }} categories have a limit</span>
+  @if (overCount()) {
+    <span class="over">{{ overCount() }} over budget</span>
+  }
+</div>
+
+@if (message()) {
+  <p class="ok-message">{{ message() }}</p>
+}
+@if (error()) {
+  <p class="error banner">{{ error() }}</p>
+}
+
+<div class="cards">
+  @for (row of rows(); track row.category) {
+    <section class="card budget" [attr.data-level]="row.level">
+      <header>
+        <h3>
+          <span class="dot" [style.background]="colorOf(row.category)" aria-hidden="true"></span>
+          {{ row.category }}
+        </h3>
+        <span class="chip" [attr.data-level]="row.level">{{ levelText[row.level] }}</span>
+      </header>
+
+      <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"
+           [attr.aria-valuenow]="fillWidth(row)" [attr.aria-label]="row.category + ' budget used'">
+        <div class="fill" [style.width.%]="fillWidth(row)"></div>
+      </div>
+
+      <p class="numbers">
+        <strong>{{ row.spent | currency: 'QAR' : 'QAR ' }}</strong> spent
+        @if (row.budget !== null) {
+          of {{ row.budget | currency: 'QAR' : 'QAR ' }}
+          @if (row.remaining !== null && row.remaining >= 0) {
+            · <span>{{ row.remaining | currency: 'QAR' : 'QAR ' }} left</span>
+          } @else if (row.remaining !== null) {
+            · <span class="over">{{ -row.remaining | currency: 'QAR' : 'QAR ' }} over</span>
+          }
+        }
+      </p>
+
+      <div class="limit-form">
+        <input #amount type="number" min="1" step="1" placeholder="Monthly limit"
+               [attr.aria-label]="'Monthly limit for ' + row.category"
+               [value]="row.budget ?? ''" />
+        <button type="button" (click)="save(row, amount)" [disabled]="saving() === row.category">
+          {{ row.budget === null ? 'Set limit' : 'Save' }}
+        </button>
+        @if (row.budget !== null) {
+          <button type="button" class="secondary" (click)="remove(row)">Remove</button>
+        }
+      </div>
+    </section>
+  } @empty {
+    @if (!loading()) {
+      <p class="muted">No categories to show.</p>
+    }
+  }
+</div>

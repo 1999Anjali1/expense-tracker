@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
 from app.frontend import STATIC_DIR, SinglePageApp
-from app.routers import auth, budget, expenses, income, summary
+from app.routers import auth, budget, category_budgets, expenses, income, summary
 
 app = FastAPI(title=settings.app_name, version="2.0.0")
 
@@ -23,6 +23,7 @@ app.include_router(auth.router)
 app.include_router(expenses.router)
 app.include_router(income.router)
 app.include_router(budget.router)
+app.include_router(category_budgets.router)
 app.include_router(summary.router)
 
 

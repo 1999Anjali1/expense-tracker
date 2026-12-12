@@ -1,0 +1,29 @@
+import { HttpClient } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable } from 'rxjs';
+
+import { environment } from '../../environments/environment';
+import { Category, CategoryBudgetStatus } from './models';
+
+/** All calls to the /api/category-budgets endpoints. */
+@Injectable({ providedIn: 'root' })
+export class CategoryBudgetService {
+  private readonly http = inject(HttpClient);
+  private readonly api = `${environment.apiUrl}/category-budgets`;
+
+  /** One row per category for the given month ("2026-12"). */
+  list(month: string): Observable<CategoryBudgetStatus[]> {
+    return this.http.get<CategoryBudgetStatus[]>(this.api, { params: { month } });
+  }
+
+  set(category: Category, monthlyAmount: number): Observable<{ category: Category; monthly_amount: number }> {
+    return this.http.put<{ category: Category; monthly_amount: number }>(
+      `${this.api}/${category}`,
+      { monthly_amount: monthlyAmount },
+    );
+  }
+
+  remove(category: Category): Observable<void> {
+    return this.http.delete<void>(`${this.api}/${category}`);
+  }
+}

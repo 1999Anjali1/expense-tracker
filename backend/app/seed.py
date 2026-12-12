@@ -8,12 +8,19 @@ Safe to run again: it only adds what is missing.
 """
 from datetime import date, timedelta
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.database import SessionLocal
-from app.models import Category, IncomeSource
+from app.models import Category, CategoryBudget, IncomeSource
 from app.schemas import ExpenseCreate, IncomeCreate, UserCreate
-from app.services import budget_service, expense_service, income_service, user_service
+from app.services import (
+    budget_service,
+    category_budget_service,
+    expense_service,
+    income_service,
+    user_service,
+)
 
 DEMO_EMAIL = "demo@example.com"
 DEMO_PASSWORD = "demo12345"
@@ -48,6 +55,12 @@ def add_income(db: Session, user_id: int, today: date, last_month: date) -> None
     income_service.create_income(db, user_id, freelance)
 
 
+def add_category_budgets(db: Session, user_id: int) -> None:
+    limits = [(Category.FOOD, 800), (Category.BILLS, 1500), (Category.SHOPPING, 400)]
+    for category, amount in limits:
+        category_budget_service.set_category_budget(db, user_id, category, amount)
+
+
 def seed() -> None:
     today = date.today()
     last_month = today.replace(day=1) - timedelta(days=1)
@@ -65,6 +78,11 @@ def seed() -> None:
         if not income_service.list_income(db, user.id):
             add_income(db, user.id, today, last_month)
             print("Added demo income (salary and freelance).")
+
+        has_limits = db.scalar(select(CategoryBudget.id).where(CategoryBudget.user_id == user.id))
+        if has_limits is None:
+            add_category_budgets(db, user.id)
+            print("Added demo budgets per category (Food, Bills, Shopping).")
 
 
 if __name__ == "__main__":
