@@ -2,7 +2,17 @@
 from datetime import date, datetime
 from enum import StrEnum
 
-from sqlalchemy import Date, DateTime, ForeignKey, Numeric, String, UniqueConstraint, func
+from sqlalchemy import (
+    Boolean,
+    Date,
+    DateTime,
+    ForeignKey,
+    Numeric,
+    SmallInteger,
+    String,
+    UniqueConstraint,
+    func,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database import Base
@@ -82,3 +92,22 @@ class CategoryBudget(Base):
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     category: Mapped[str] = mapped_column(String(20))
     monthly_amount: Mapped[float] = mapped_column(Numeric(10, 2, asdecimal=False))
+
+
+class RecurringExpense(Base):
+    """An expense that repeats every month (rent, a subscription...).
+
+    `next_due` is the date of the next expense to create. The background job creates every
+    expense whose date has arrived and moves `next_due` one month on, so nothing is added twice.
+    """
+    __tablename__ = "recurring_expenses"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    amount: Mapped[float] = mapped_column(Numeric(10, 2, asdecimal=False))
+    category: Mapped[str] = mapped_column(String(20))
+    description: Mapped[str] = mapped_column(String(100))
+    day_of_month: Mapped[int] = mapped_column(SmallInteger)   # 1-31 (short month: last day)
+    next_due: Mapped[date] = mapped_column(Date, index=True)
+    active: Mapped[bool] = mapped_column(Boolean, default=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

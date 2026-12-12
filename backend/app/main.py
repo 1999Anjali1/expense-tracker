@@ -3,14 +3,34 @@
 The database tables are created and changed by Alembic migrations:
     alembic upgrade head
 """
+import asyncio
+import contextlib
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
 from app.frontend import STATIC_DIR, SinglePageApp
-from app.routers import auth, budget, category_budgets, expenses, income, summary
+from app.jobs import recurring_loop
+from app.routers import auth, budget, category_budgets, expenses, income, recurring, summary
 
-app = FastAPI(title=settings.app_name, version="2.0.0")
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    """Start the recurring-expense job with the server, and stop it when the server stops."""
+    task = None
+    if settings.recurring_check_hours > 0:
+        task = asyncio.create_task(recurring_loop(settings.recurring_check_hours))
+    yield
+    if task is not None:
+        task.cancel()
+        with contextlib.suppress(asyncio.CancelledError):
+            await task
+
+
+app = FastAPI(title=settings.app_name, version="2.0.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -22,6 +42,7 @@ app.add_middleware(
 app.include_router(auth.router)
 app.include_router(expenses.router)
 app.include_router(income.router)
+app.include_router(recurring.router)
 app.include_router(budget.router)
 app.include_router(category_budgets.router)
 app.include_router(summary.router)

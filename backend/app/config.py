@@ -12,6 +12,9 @@ class Settings(BaseSettings):
     secret_key: str = "dev-only-secret-key-change-me-in-production-0123456789"
     access_token_expire_minutes: int = 60
 
+    # How often the background job adds due recurring expenses. 0 turns the job off.
+    recurring_check_hours: float = 6
+
     model_config = SettingsConfigDict(env_file=".env")
 
     @field_validator("database_url")

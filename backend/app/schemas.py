@@ -82,6 +82,33 @@ class CategoryBudgetStatus(BudgetStatus):
     category: Category
 
 
+# ---------- Recurring expenses ----------
+class RecurringCreate(ExpenseBase):
+    """A monthly expense. `spent_on` is the date of the FIRST one; it repeats on that day."""
+    spent_on: date = Field(default_factory=date.today)
+
+
+class RecurringUpdate(RecurringCreate):
+    """PUT sends all fields. Setting active=False pauses it; True resumes it (no back-filling)."""
+    active: bool = True
+
+
+class RecurringRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    amount: float
+    category: Category
+    description: str
+    day_of_month: int
+    next_due: date
+    active: bool
+
+
+class RecurringRun(BaseModel):
+    created: int   # how many expenses were added
+
+
 # ---------- Summary report ----------
 class CategoryTotal(BaseModel):
     category: Category

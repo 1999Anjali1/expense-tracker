@@ -1,0 +1,81 @@
+<div class="heading">
+  <h2>Recurring expenses</h2>
+  <button type="button" class="secondary" (click)="runNow()">Check for due expenses</button>
+</div>
+<p class="muted intro">
+  Add rent, subscriptions or anything you pay every month. The app adds the expense for you on
+  that day each month.
+</p>
+
+<div class="grid">
+  <section class="card">
+    <h3>Every month</h3>
+    <div class="big">{{ monthlyTotal() | currency: 'QAR' : 'QAR ' }}</div>
+    <p class="muted">{{ activeCount() }} active of {{ items().length }}</p>
+  </section>
+
+  <section class="card">
+    <h3>{{ editing() ? 'Edit "' + editing()?.description + '"' : 'Add a recurring expense' }}</h3>
+    <form [formGroup]="form" (ngSubmit)="save()">
+      <input type="number" formControlName="amount" min="0.01" step="0.01" aria-label="Amount" />
+      <select formControlName="category" aria-label="Category">
+        @for (category of categories(); track category) {
+          <option [value]="category">{{ category }}</option>
+        }
+      </select>
+      <input class="full" formControlName="description" placeholder="Description, e.g. Rent" maxlength="100" />
+      <label class="date">
+        {{ editing() ? 'Next date' : 'First date' }}
+        <input type="date" formControlName="spent_on" />
+      </label>
+      <button type="submit" [disabled]="saving()">{{ editing() ? 'Save changes' : 'Add' }}</button>
+      @if (editing()) {
+        <button type="button" class="secondary full" (click)="cancelEdit()">Cancel editing</button>
+      }
+      @if (form.touched && form.invalid) {
+        <p class="error full">Enter an amount above 0 and a description.</p>
+      }
+    </form>
+  </section>
+</div>
+
+@if (message()) {
+  <p class="ok-message">{{ message() }}</p>
+}
+@if (error()) {
+  <p class="error banner">{{ error() }}</p>
+}
+
+<section class="card">
+  <table>
+    <thead>
+      <tr>
+        <th>Description</th><th>Category</th><th class="num">Amount</th>
+        <th>Repeats</th><th>Next</th><th>Status</th><th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (item of items(); track item.id) {
+        <tr [class.paused]="!item.active" [class.editing]="editing()?.id === item.id">
+          <td>{{ item.description }}</td>
+          <td><span class="chip">{{ item.category }}</span></td>
+          <td class="num">{{ item.amount | currency: 'QAR' : 'QAR ' }}</td>
+          <td>Monthly on the {{ ordinal(item.day_of_month) }}</td>
+          <td>{{ item.active ? item.next_due : '—' }}</td>
+          <td>
+            <span class="status" [class.on]="item.active">{{ item.active ? 'Active' : 'Paused' }}</span>
+          </td>
+          <td class="actions">
+            <button type="button" class="link" (click)="edit(item)">Edit</button>
+            <button type="button" class="link" (click)="toggle(item)">{{ item.active ? 'Pause' : 'Resume' }}</button>
+            <button type="button" class="danger" (click)="remove(item)">Delete</button>
+          </td>
+        </tr>
+      } @empty {
+        @if (!loading()) {
+          <tr><td colspan="7" class="muted empty">Nothing yet. Add your rent or a subscription above.</td></tr>
+        }
+      }
+    </tbody>
+  </table>
+</section>

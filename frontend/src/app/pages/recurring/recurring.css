@@ -1,0 +1,25 @@
+.heading { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.heading h2 { margin: 0; color: var(--blue); }
+.intro { margin: 0 0 14px; }
+.grid { display: grid; grid-template-columns: 1fr 2fr; gap: 16px; margin-bottom: 16px; }
+.card h3 { margin: 0 0 12px; color: var(--blue); font-size: 16px; }
+.big { font-size: 28px; font-weight: 700; color: var(--blue); }
+form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.full { grid-column: 1 / -1; }
+.date { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; }
+form button[type='submit'] { align-self: end; }
+.ok-message { color: var(--ok); font-size: 13px; }
+.banner { background: #fdecea; padding: 10px; border-radius: 8px; }
+.card:has(table) { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: left; background: var(--light); padding: 9px; color: var(--blue); white-space: nowrap; }
+td { padding: 9px; border-bottom: 1px solid var(--border); }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.actions { white-space: nowrap; text-align: right; }
+.chip { background: var(--light); color: var(--blue); border-radius: 10px; padding: 2px 8px; font-size: 12px; }
+.status { font-size: 12px; border-radius: 10px; padding: 2px 8px; background: #eceff1; color: #455a64; }
+.status.on { background: #e8f5e9; color: var(--ok); }
+tr.paused td { color: #888; }
+tr.editing { background: #fff8e1; }
+.empty { text-align: center; padding: 24px; }
+@media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }

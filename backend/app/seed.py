@@ -12,13 +12,14 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.database import SessionLocal
-from app.models import Category, CategoryBudget, IncomeSource
-from app.schemas import ExpenseCreate, IncomeCreate, UserCreate
+from app.models import Category, CategoryBudget, IncomeSource, RecurringExpense
+from app.schemas import ExpenseCreate, IncomeCreate, RecurringCreate, UserCreate
 from app.services import (
     budget_service,
     category_budget_service,
     expense_service,
     income_service,
+    recurring_service,
     user_service,
 )
 
@@ -61,6 +62,17 @@ def add_category_budgets(db: Session, user_id: int) -> None:
         category_budget_service.set_category_budget(db, user_id, category, amount)
 
 
+def add_recurring(db: Session, user_id: int, today: date) -> None:
+    """Two monthly items that start next month, so they do not change this month's numbers."""
+    first_of_next = (today.replace(day=1) + timedelta(days=32)).replace(day=1)
+    items = [(45, Category.OTHER, "Netflix subscription", 5),
+             (250, Category.HEALTH, "Gym membership", 10)]
+    for amount, category, text, day in items:
+        data = RecurringCreate(amount=amount, category=category, description=text,
+                               spent_on=first_of_next.replace(day=day))
+        recurring_service.create_recurring(db, user_id, data)
+
+
 def seed() -> None:
     today = date.today()
     last_month = today.replace(day=1) - timedelta(days=1)
@@ -83,6 +95,12 @@ def seed() -> None:
         if has_limits is None:
             add_category_budgets(db, user.id)
             print("Added demo budgets per category (Food, Bills, Shopping).")
+
+        has_recurring = db.scalar(
+            select(RecurringExpense.id).where(RecurringExpense.user_id == user.id))
+        if has_recurring is None:
+            add_recurring(db, user.id, today)
+            print("Added demo recurring expenses (Netflix, gym).")
 
 
 if __name__ == "__main__":

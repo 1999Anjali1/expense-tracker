@@ -102,3 +102,23 @@ export interface TrendMonth {
 export interface CategoryBudgetStatus extends BudgetStatus {
   category: Category;
 }
+
+// ---------- Recurring (monthly) expenses ----------
+export interface Recurring {
+  id: number;
+  amount: number;
+  category: Category;
+  description: string;
+  day_of_month: number; // repeats on this day every month
+  next_due: string; // date of the next expense the app will add
+  active: boolean;
+}
+
+/** spent_on = the date of the first expense; it then repeats on that day each month. */
+export interface RecurringInput {
+  amount: number;
+  category: Category;
+  description: string;
+  spent_on: string;
+  active?: boolean;
+}

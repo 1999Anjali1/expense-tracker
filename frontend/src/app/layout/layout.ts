@@ -13,6 +13,7 @@ export class Layout {
     { path: '/dashboard', label: 'Dashboard', icon: '🏠' },
     { path: '/expenses', label: 'Expenses', icon: '📋' },
     { path: '/budgets', label: 'Budgets', icon: '🎯' },
+    { path: '/recurring', label: 'Recurring', icon: '🔁' },
     { path: '/income', label: 'Income', icon: '💵' },
   ];
 }
