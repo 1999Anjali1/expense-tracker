@@ -6,11 +6,12 @@ import {
   ValidationErrors,
   Validators,
 } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { switchMap } from 'rxjs';
 
 import { errorMessage } from '../../core/api-error';
 import { AuthService } from '../../core/auth.service';
+import { safeReturnUrl } from '../../core/return-url';
 
 /** Form-level check: both password fields must be the same. */
 function passwordsMatch(group: AbstractControl): ValidationErrors | null {
@@ -28,6 +29,7 @@ function passwordsMatch(group: AbstractControl): ValidationErrors | null {
 export class RegisterPage {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
   protected readonly form = inject(FormBuilder).nonNullable.group(
     {
@@ -52,7 +54,7 @@ export class RegisterPage {
       .register(email, password)
       .pipe(switchMap(() => this.auth.login(email, password))) // log in straight after registering
       .subscribe({
-        next: () => this.router.navigate(['/dashboard']),
+        next: () => this.router.navigateByUrl(safeReturnUrl(this.route.snapshot.queryParamMap.get('returnUrl'))),
         error: (err) => {
           this.error.set(errorMessage(err));
           this.loading.set(false);

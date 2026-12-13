@@ -18,6 +18,7 @@ from app.models import (
 )
 from app.schemas import UserCreate
 from app.security import hash_password, verify_password
+from app.services import household_service
 
 
 def get_user_by_email(db: Session, email: str) -> User | None:
@@ -69,6 +70,7 @@ USER_TABLES = (Expense, Income, Budget, CategoryBudget, RecurringExpense, Refres
 
 def delete_account(db: Session, user: User) -> None:
     """Delete the user and ALL their data, in one transaction (all or nothing)."""
+    household_service.forget_user(db, user.id)      # shared history stays, as "former member"
     for table in USER_TABLES:
         db.execute(delete(table).where(table.user_id == user.id))
     db.delete(user)

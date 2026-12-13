@@ -30,6 +30,8 @@ from app.schemas import (
     GoalCreate,
     IncomeCreate,
     RecurringCreate,
+    SettlementIn,
+    SharedExpenseIn,
     TransferIn,
     UserCreate,
 )
@@ -39,6 +41,7 @@ from app.services import (
     category_budget_service,
     expense_service,
     goal_service,
+    household_service,
     income_service,
     recurring_service,
     user_service,
@@ -46,6 +49,7 @@ from app.services import (
 
 DEMO_EMAIL = "demo@example.com"
 DEMO_PASSWORD = "demo12345"
+PARTNER_EMAIL = "partner@example.com"   # a second demo login, to show the shared household
 
 EXPENSES = [
     (1200, Category.BILLS, "Apartment electricity & water", 2),
@@ -129,6 +133,32 @@ def add_accounts(db: Session, user_id: int, today: date) -> None:
         note="ATM withdrawal"))
 
 
+def add_household(db: Session, user_id: int, today: date) -> None:
+    """'Demo home' shared with a second demo user (same password), with a few shared costs."""
+    partner = user_service.get_user_by_email(db, PARTNER_EMAIL)
+    if partner is None:
+        partner = user_service.create_user(db, UserCreate(email=PARTNER_EMAIL,
+                                                          password=DEMO_PASSWORD))
+    if household_service.membership(db, partner.id) is not None:
+        return
+    household_service.create(db, user_id, "Demo home")
+    member = household_service.membership(db, user_id)
+    assert member is not None
+    db.add(household_service.HouseholdMember(household_id=member.household_id,
+                                             user_id=partner.id, role="member"))
+    db.commit()
+    first = today.replace(day=1)
+    costs = [(3000, Category.BILLS, "Rent", user_id, 1), (420, Category.FOOD, "Groceries",
+             partner.id, min(3, today.day)), (180, Category.BILLS, "Internet", user_id,
+                                               min(5, today.day))]
+    for amount, category, text, payer, day in costs:
+        household_service.add_expense(db, user_id, SharedExpenseIn(
+            amount=amount, category=category, description=text, paid_by_id=payer,
+            spent_on=first.replace(day=day)))
+    household_service.settle(db, partner.id, SettlementIn(to_user_id=user_id, amount=1000,
+                                                          made_on=today))
+
+
 def seed() -> None:
     today = date.today()
     last_month = today.replace(day=1) - timedelta(days=1)
@@ -165,6 +195,10 @@ def seed() -> None:
         if db.scalar(select(Account.id).where(Account.user_id == user.id)) is None:
             add_accounts(db, user.id, today)
             print("Added demo accounts (Cash wallet, QNB current, Visa card) and a transfer.")
+
+        if household_service.membership(db, user.id) is None:
+            add_household(db, user.id, today)
+            print(f"Added 'Demo home' shared with {PARTNER_EMAIL} / {DEMO_PASSWORD}.")
 
 
 if __name__ == "__main__":

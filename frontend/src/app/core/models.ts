@@ -274,3 +274,69 @@ export interface Transfer {
 }
 
 export type TransferInput = Omit<Transfer, 'id'>;
+
+// ---------- Shared household ----------
+export type HouseholdRole = 'owner' | 'member';
+
+export interface HouseholdMember {
+  user_id: number;
+  email: string;
+  role: HouseholdRole;
+  balance: number; // + = the others owe them, - = they owe the others
+}
+
+export interface Debt {
+  from_user_id: number;
+  to_user_id: number;
+  amount: number;
+}
+
+export interface Invite {
+  id: number;
+  email: string;
+  expires_at: string;
+  link?: string;
+}
+
+export interface Household {
+  id: number;
+  name: string;
+  my_role: HouseholdRole;
+  members: HouseholdMember[];
+  debts: Debt[];
+  invites: Invite[];
+}
+
+export interface InvitePreview {
+  household_name: string;
+  invited_email: string;
+  expires_at: string;
+}
+
+export interface SharedExpense {
+  id: number;
+  amount: number;
+  category: Category;
+  description: string;
+  spent_on: string;
+  paid_by_id: number | null; // null = a former member
+  created_by_id: number | null;
+  shares: { user_id: number | null; amount: number }[];
+}
+
+export interface SharedExpenseInput {
+  amount: number;
+  category: Category;
+  description: string;
+  spent_on: string;
+  paid_by_id: number;
+  split_between: number[];
+}
+
+export interface Settlement {
+  id: number;
+  from_user_id: number | null;
+  to_user_id: number | null;
+  amount: number;
+  made_on: string;
+}

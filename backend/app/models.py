@@ -226,3 +226,87 @@ class Transfer(Base):
     amount: Mapped[float] = mapped_column(Numeric(12, 2, asdecimal=False))
     made_on: Mapped[date] = mapped_column(Date, index=True)
     note: Mapped[str] = mapped_column(String(100), default="")
+
+
+# ---------- Shared household ----------
+class Household(Base):
+    """A shared space (a couple, flatmates) for costs that are split between people.
+    Each person's own expenses, income and accounts stay private."""
+    __tablename__ = "households"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(60))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class HouseholdMember(Base):
+    __tablename__ = "household_members"
+    __table_args__ = (UniqueConstraint("user_id", name="uq_household_members_user_id"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    household_id: Mapped[int] = mapped_column(
+        ForeignKey("households.id", ondelete="CASCADE"), index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    role: Mapped[str] = mapped_column(String(10))           # "owner" or "member"
+    joined_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class HouseholdInvite(Base):
+    """A one-time invite link for ONE email address. Only a hash of the token is stored."""
+    __tablename__ = "household_invites"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    household_id: Mapped[int] = mapped_column(
+        ForeignKey("households.id", ondelete="CASCADE"), index=True)
+    email: Mapped[str] = mapped_column(String(255))
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    invited_by_id: Mapped[int | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class SharedExpense(Base):
+    """A cost paid by one member and split between some members (see SharedExpenseShare)."""
+    __tablename__ = "shared_expenses"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    household_id: Mapped[int] = mapped_column(
+        ForeignKey("households.id", ondelete="CASCADE"), index=True)
+    # SET NULL: if someone deletes their account, the history stays ("former member")
+    paid_by_id: Mapped[int | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    created_by_id: Mapped[int | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    amount: Mapped[float] = mapped_column(Numeric(10, 2, asdecimal=False))
+    category: Mapped[str] = mapped_column(String(20))
+    description: Mapped[str] = mapped_column(String(100))
+    spent_on: Mapped[date] = mapped_column(Date, index=True)
+
+
+class SharedExpenseShare(Base):
+    """How much of a shared expense one member owes. The shares add up to the amount."""
+    __tablename__ = "shared_expense_shares"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    expense_id: Mapped[int] = mapped_column(
+        ForeignKey("shared_expenses.id", ondelete="CASCADE"), index=True)
+    user_id: Mapped[int | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
+    amount: Mapped[float] = mapped_column(Numeric(10, 2, asdecimal=False))
+
+
+class Settlement(Base):
+    """A payment between two members to settle up ("Sudheesh paid Anjali 150")."""
+    __tablename__ = "settlements"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    household_id: Mapped[int] = mapped_column(
+        ForeignKey("households.id", ondelete="CASCADE"), index=True)
+    from_user_id: Mapped[int | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    to_user_id: Mapped[int | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    amount: Mapped[float] = mapped_column(Numeric(10, 2, asdecimal=False))
+    made_on: Mapped[date] = mapped_column(Date)

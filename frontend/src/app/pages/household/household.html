@@ -1,0 +1,172 @@
+@if (loading()) {
+  <p class="muted">Loading…</p>
+} @else if (!household()) {
+  <h2 class="title">Shared household</h2>
+  <p class="muted intro">
+    Share costs like rent and groceries with your partner or flatmates. You see who paid what and who owes whom.
+    Your own expenses, income and accounts stay private.
+  </p>
+  @if (error()) { <p class="error banner">{{ error() }}</p> }
+  <section class="card narrow">
+    <h3>Create a household</h3>
+    <form (ngSubmit)="create()" class="row">
+      <input name="name" [ngModel]="newName()" (ngModelChange)="newName.set($event)" placeholder="e.g. Our home" maxlength="60" />
+      <button type="submit">Create</button>
+    </form>
+    <p class="muted small">Got an invite? Open the link from the email.</p>
+  </section>
+} @else {
+  @let h = household()!;
+  <div class="heading">
+    <div>
+      <h2 class="title">{{ h.name }}</h2>
+      <span class="chip role">{{ h.my_role === 'owner' ? 'You are the owner' : 'Member' }}</span>
+    </div>
+    <label class="month">Month <input type="month" [ngModel]="month()" (ngModelChange)="changeMonth($event)" /></label>
+  </div>
+
+  @if (message()) { <p class="ok-message">{{ message() }}</p> }
+  @if (error()) { <p class="error banner">{{ error() }}</p> }
+
+  <div class="grid">
+    <section class="card">
+      <h3>Balances</h3>
+      <ul class="members">
+        @for (m of h.members; track m.user_id) {
+          <li>
+            <span>{{ m.user_id === myId() ? 'You' : m.email }} @if (m.role === 'owner') { <span class="chip">owner</span> }</span>
+            <span [class.pos]="m.balance > 0" [class.neg]="m.balance < 0">
+              @if (m.balance > 0) { {{ m.user_id === myId() ? 'are owed' : 'is owed' }} {{ m.balance | money }} }
+              @else if (m.balance < 0) { {{ m.user_id === myId() ? 'owe' : 'owes' }} {{ -m.balance | money }} }
+              @else { settled ✓ }
+            </span>
+          </li>
+        }
+      </ul>
+      <h4>Who pays whom</h4>
+      @for (d of h.debts; track d.from_user_id + '-' + d.to_user_id) {
+        <div class="debt">
+          <span><strong>{{ name(d.from_user_id) }}</strong> → <strong>{{ name(d.to_user_id) }}</strong> {{ d.amount | money }}</span>
+          @if (d.from_user_id === myId()) {
+            <button type="button" class="secondary" (click)="payDebt(d)">I paid this</button>
+          }
+        </div>
+      } @empty {
+        <p class="muted">Everyone is settled up. 🎉</p>
+      }
+    </section>
+
+    <section class="card">
+      <h3>Add a shared expense</h3>
+      <form (ngSubmit)="addExpense()" class="expense-form">
+        <input type="number" name="amount" min="0.01" step="0.01" placeholder="Amount" [ngModel]="amount()" (ngModelChange)="amount.set($event)" />
+        <select name="category" [ngModel]="category()" (ngModelChange)="category.set($event)">
+          @for (c of categories(); track c) { <option [value]="c">{{ c }}</option> }
+        </select>
+        <input class="wide" name="description" placeholder="e.g. Groceries at Lulu" maxlength="100" [ngModel]="description()" (ngModelChange)="description.set($event)" />
+        <label>Paid by
+          <select name="paidBy" [ngModel]="paidBy()" (ngModelChange)="paidBy.set(+$event)">
+            @for (m of h.members; track m.user_id) { <option [ngValue]="m.user_id">{{ name(m.user_id) }}</option> }
+          </select>
+        </label>
+        <label>Date <input type="date" name="spentOn" [ngModel]="spentOn()" (ngModelChange)="spentOn.set($event)" /></label>
+        <fieldset class="wide">
+          <legend>Split equally between</legend>
+          @for (m of h.members; track m.user_id) {
+            <label class="check"><input type="checkbox" [checked]="splitWith().has(m.user_id)" (change)="toggleSplit(m.user_id)" /> {{ name(m.user_id) }}</label>
+          }
+        </fieldset>
+        <button type="submit" class="wide">Add shared expense</button>
+      </form>
+    </section>
+  </div>
+
+  <section class="card">
+    <div class="list-head">
+      <h3>Shared expenses</h3>
+      <span class="muted">Total {{ monthTotal() | money }} · your share {{ myShare() | money }}</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Date</th><th>Description</th><th>Paid by</th><th class="num">Amount</th><th class="num">Your share</th><th></th></tr></thead>
+        <tbody>
+          @for (e of expenses(); track e.id) {
+            <tr>
+              <td class="nowrap">{{ e.spent_on | date: 'd MMM' }}</td>
+              <td>{{ e.description }} <span class="chip">{{ e.category }}</span> <span class="muted small">split {{ e.shares.length }} way{{ e.shares.length === 1 ? '' : 's' }}</span></td>
+              <td>{{ name(e.paid_by_id) }}</td>
+              <td class="num">{{ e.amount | money }}</td>
+              <td class="num">{{ shareOf(e) | money }}</td>
+              <td class="actions">
+                @if (canChange(e.created_by_id)) { <button type="button" class="link danger-link" (click)="deleteExpense(e)">Delete</button> }
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="6" class="muted empty">No shared expenses this month.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  @if (payments().length) {
+    <section class="card">
+      <h3>Payments between you</h3>
+      <ul class="payments">
+        @for (p of payments(); track p.id) {
+          <li>
+            <span class="muted small">{{ p.made_on | date: 'd MMM' }}</span>
+            <span>{{ name(p.from_user_id) }} paid {{ name(p.to_user_id) }}</span>
+            <strong>{{ p.amount | money }}</strong>
+            @if (canChange(p.from_user_id)) { <button type="button" class="link danger-link" (click)="deletePayment(p)">✕</button> }
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  <section class="card">
+    <h3>Household</h3>
+    @if (isOwner()) {
+      <form (ngSubmit)="invite()" class="row">
+        <input type="email" name="inviteEmail" placeholder="Invite by email" [ngModel]="inviteEmail()" (ngModelChange)="inviteEmail.set($event)" />
+        <button type="submit">Send invite</button>
+      </form>
+      @if (inviteLink()) {
+        <div class="invite-link">
+          <input readonly [value]="inviteLink()" aria-label="Invite link" />
+          <button type="button" class="secondary" (click)="copyLink()">Copy link</button>
+        </div>
+      }
+      @if (h.invites.length) {
+        <h4>Waiting for</h4>
+        <ul class="plain">
+          @for (i of h.invites; track i.id) {
+            <li>{{ i.email }} <span class="muted small">until {{ i.expires_at | date: 'd MMM' }}</span>
+              <button type="button" class="link" (click)="cancelInvite(i.id)">Cancel</button></li>
+          }
+        </ul>
+      }
+      @if (h.members.length > 1) {
+        <h4>Members</h4>
+        <ul class="plain">
+          @for (m of h.members; track m.user_id) {
+            @if (m.user_id !== myId()) {
+              <li>{{ m.email }}
+                <button type="button" class="link" (click)="makeOwner(m.user_id)">Make owner</button>
+                <button type="button" class="link danger-link" (click)="remove(m.user_id)">Remove</button></li>
+            }
+          }
+        </ul>
+      }
+    }
+    <div class="buttons">
+      @if (isOwner()) {
+        <button type="button" class="secondary" (click)="rename()">Rename</button>
+        <button type="button" class="delete" (click)="deleteHousehold()">Delete household</button>
+      }
+      <button type="button" class="secondary" (click)="leave()">Leave household</button>
+    </div>
+    <p class="muted small">You can leave once your balance is settled. The owner must hand over ownership first.</p>
+  </section>
+}

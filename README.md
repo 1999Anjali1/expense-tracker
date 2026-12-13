@@ -2,7 +2,7 @@
 
 ![Tests](https://github.com/1999Anjali1/expense-tracker/actions/workflows/tests.yml/badge.svg)
 
-**Live demo:** https://expense-tracker-nksc.onrender.com  (log in with `demo@example.com` / `demo12345`)
+**Live demo:** https://expense-tracker-nksc.onrender.com  (log in with `demo@example.com` / `demo12345`; a second login, `partner@example.com` / `demo12345`, shares the "Demo home" household)
 *Free server: the first visit after a quiet period can take about a minute to wake up.*
 
 A full-stack expense tracker: users register, log in, record expenses, set a monthly budget
@@ -25,6 +25,7 @@ and **PostgreSQL**, with automated tests and CI/CD.
 - Bank statement import (CSV): guesses the columns, learns categories from your past expenses, skips duplicates
 - Forgot password by email, and optional bill reminder emails
 - Accounts (cash, bank, credit card, savings) with live balances, transfers and net worth
+- Shared household: invite a partner or flatmates, split costs, see who owes whom and settle up (owner and member roles)
 - Interactive API documentation at `/docs`
 
 ## Architecture
@@ -151,6 +152,10 @@ docker-compose.yml  app + PostgreSQL
 - **Email:** sent through Brevo's HTTP API, because Render's free plan blocks the SMTP
   ports. Locally (`EMAIL_BACKEND=console`) emails are only printed in the terminal.
   "Forgot password" always gives the same answer, so it never reveals who has an account.
+- **Shared household:** a separate shared space, so personal data stays private. The
+  balance is "paid − own shares ± payments"; splits are exact to the cent and "who pays whom"
+  uses the fewest payments. Invites are single-use, hashed, expire in 7 days and work only for
+  the invited email. After login, only in-app return paths are allowed (no open redirect).
 - **Dev proxy:** `ng serve` forwards `/api` to the backend (`proxy.conf.json`), so the app and
   API share one origin in development too, exactly like production.
 

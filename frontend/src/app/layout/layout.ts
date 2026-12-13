@@ -19,6 +19,7 @@ export class Layout {
     { path: '/recurring', label: 'Recurring', icon: '🔁' },
     { path: '/income', label: 'Income', icon: '💵' },
     { path: '/reports', label: 'Reports', icon: '📊' },
+    { path: '/household', label: 'Household', icon: '👪' },
     { path: '/settings', label: 'Settings', icon: '⚙️' },
   ];
 }

@@ -80,6 +80,16 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/income/income').then((m) => m.IncomePage),
       },
       {
+        path: 'household',
+        title: 'Household · Expense Tracker',
+        loadComponent: () => import('./pages/household/household').then((m) => m.HouseholdPage),
+      },
+      {
+        path: 'household/join',
+        title: 'Join a household · Expense Tracker',
+        loadComponent: () => import('./pages/household-join/household-join').then((m) => m.HouseholdJoinPage),
+      },
+      {
         path: 'settings',
         title: 'Settings · Expense Tracker',
         loadComponent: () => import('./pages/settings/settings').then((m) => m.SettingsPage),

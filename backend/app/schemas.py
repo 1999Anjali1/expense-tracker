@@ -453,3 +453,132 @@ class TransferRead(BaseModel):
     amount: float
     made_on: date
     note: str
+
+
+# ---------- Shared household ----------
+HouseholdRole = Literal["owner", "member"]
+
+
+class HouseholdIn(BaseModel):
+    name: str = Field(min_length=1, max_length=60)
+
+    @field_validator("name")
+    @classmethod
+    def strip_name(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("The name cannot be empty")
+        return value
+
+
+class MemberRead(BaseModel):
+    user_id: int
+    email: str
+    role: HouseholdRole
+    balance: float          # + = the others owe them, - = they owe the others
+
+
+class Debt(BaseModel):
+    """One suggested payment to settle up."""
+    from_user_id: int
+    to_user_id: int
+    amount: float
+
+
+class InviteRead(BaseModel):
+    id: int
+    email: str
+    expires_at: datetime
+
+
+class InviteCreated(InviteRead):
+    link: str               # also emailed; the owner can copy it (e.g. to WhatsApp)
+
+
+class HouseholdView(BaseModel):
+    id: int
+    name: str
+    my_role: HouseholdRole
+    members: list[MemberRead]
+    debts: list[Debt]       # the fewest payments that settle everyone
+    invites: list[InviteRead]   # pending invites (shown to the owner only)
+
+
+class InviteIn(BaseModel):
+    email: EmailStr
+
+    @field_validator("email")
+    @classmethod
+    def lowercase(cls, value: str) -> str:
+        return value.lower()
+
+
+class InvitePreview(BaseModel):
+    household_name: str
+    invited_email: str
+    expires_at: datetime
+
+
+class JoinIn(BaseModel):
+    token: str = Field(min_length=10, max_length=200)
+
+
+class SharedExpenseIn(BaseModel):
+    """paid_by_id: who paid (default: you). split_between: who shares it (default: everyone).
+    The split is equal; cents are spread so the shares add up exactly."""
+    amount: float = Field(gt=0, le=1_000_000)
+    category: Category
+    description: str = Field(min_length=1, max_length=100)
+    spent_on: date = Field(default_factory=date.today)
+    paid_by_id: int | None = None
+    split_between: list[int] | None = Field(default=None, min_length=1, max_length=20)
+
+    @field_validator("amount")
+    @classmethod
+    def round_amount(cls, value: float) -> float:
+        return round(value, 2)
+
+    @field_validator("description")
+    @classmethod
+    def description_not_blank(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("Description cannot be empty")
+        return value
+
+
+class ShareRead(BaseModel):
+    user_id: int | None
+    amount: float
+
+
+class SharedExpenseRead(BaseModel):
+    id: int
+    amount: float
+    category: Category
+    description: str
+    spent_on: date
+    paid_by_id: int | None
+    created_by_id: int | None
+    shares: list[ShareRead]
+
+
+class SettlementIn(BaseModel):
+    to_user_id: int
+    amount: float = Field(gt=0, le=10_000_000)
+    made_on: date = Field(default_factory=date.today)
+
+    @field_validator("amount")
+    @classmethod
+    def round_amount(cls, value: float) -> float:
+        return round(value, 2)
+
+
+class SettlementRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    from_user_id: int | None
+    to_user_id: int | None
+    amount: float
+    made_on: date

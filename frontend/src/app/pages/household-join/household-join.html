@@ -1,0 +1,18 @@
+<section class="card narrow">
+  <h2 class="title">Join a household</h2>
+  @if (error()) {
+    <p class="error">{{ error() }}</p>
+    <p><a routerLink="/household">Go to Household</a></p>
+  } @else if (preview(); as p) {
+    <p>You are invited to share costs in <strong>{{ p.household_name }}</strong>.</p>
+    <p class="muted small">Invite for {{ p.invited_email }} · valid until {{ p.expires_at | date: 'd MMM y' }}</p>
+    @if (wrongAccount()) {
+      <p class="error">You are logged in as {{ auth.user()?.email }}. This invite is for {{ p.invited_email }}.</p>
+      <button type="button" (click)="switchAccount()">Log in as {{ p.invited_email }}</button>
+    } @else {
+      <button type="button" (click)="join()" [disabled]="joining()">{{ joining() ? 'Joining…' : 'Join ' + p.household_name }}</button>
+    }
+  } @else {
+    <p class="muted">Checking the invite…</p>
+  }
+</section>

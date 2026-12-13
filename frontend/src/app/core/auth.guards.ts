@@ -3,10 +3,15 @@ import { CanActivateFn, Router } from '@angular/router';
 
 import { AuthService } from './auth.service';
 
-/** Only logged-in users may open the page; others are sent to /login. */
-export const authGuard: CanActivateFn = () => {
+/**
+ * Only logged-in users may open the page. Others are sent to /login, which remembers
+ * where they wanted to go (e.g. an invite link) and goes there after logging in.
+ */
+export const authGuard: CanActivateFn = (_route, state) => {
   const auth = inject(AuthService);
-  return auth.isLoggedIn() ? true : inject(Router).createUrlTree(['/login']);
+  if (auth.isLoggedIn()) return true;
+  const returnUrl = state.url && state.url !== '/' && state.url !== '/dashboard' ? state.url : null;
+  return inject(Router).createUrlTree(['/login'], returnUrl ? { queryParams: { returnUrl } } : {});
 };
 
 /** Logged-in users don't need the login/register pages; send them to the dashboard. */
