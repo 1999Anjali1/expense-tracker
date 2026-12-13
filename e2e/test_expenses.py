@@ -8,6 +8,10 @@ def add_expense(page: Page, amount: str, description: str) -> None:
     form.get_by_label("Amount").fill(amount)
     form.get_by_placeholder("Description").fill(description)
     form.get_by_role("button", name="Add").click()
+    # Wait like a person would: the form closes when the save is done, and the row appears.
+    # (Without this the next "+ Add expense" could start while the save is still running.)
+    expect(form).to_be_hidden()
+    expect(page.get_by_role("row", name=description)).to_be_visible()
 
 
 def test_add_search_and_delete_an_expense(user_page: Page):
