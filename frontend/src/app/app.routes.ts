@@ -55,6 +55,11 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/recurring/recurring').then((m) => m.RecurringPage),
       },
       {
+        path: 'accounts',
+        title: 'Accounts · Expense Tracker',
+        loadComponent: () => import('./pages/accounts/accounts').then((m) => m.AccountsPage),
+      },
+      {
         path: 'import',
         title: 'Import · Expense Tracker',
         loadComponent: () => import('./pages/import/import').then((m) => m.ImportPage),

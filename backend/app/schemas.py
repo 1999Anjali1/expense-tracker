@@ -5,7 +5,7 @@ from typing import Literal, get_args
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
-from app.models import Category, IncomeSource
+from app.models import AccountKind, Category, IncomeSource
 
 
 class ExpenseBase(BaseModel):
@@ -13,6 +13,7 @@ class ExpenseBase(BaseModel):
     category: Category
     description: str = Field(min_length=1, max_length=100)
     spent_on: date
+    account_id: int | None = None   # the wallet it was paid from (optional)
 
     @field_validator("amount")
     @classmethod
@@ -104,6 +105,7 @@ class RecurringRead(BaseModel):
     day_of_month: int
     next_due: date
     active: bool
+    account_id: int | None
 
 
 class RecurringRun(BaseModel):
@@ -214,6 +216,7 @@ class IncomeBase(BaseModel):
     source: IncomeSource
     description: str = Field(default="", max_length=100)
     received_on: date
+    account_id: int | None = None   # the account it went into (optional)
 
     @field_validator("amount")
     @classmethod
@@ -394,3 +397,59 @@ class ImportCommit(BaseModel):
 
 class ImportResult(BaseModel):
     created: int
+
+
+# ---------- Accounts (wallets) and transfers ----------
+class AccountIn(BaseModel):
+    name: str = Field(min_length=1, max_length=40)
+    kind: AccountKind
+    # Can be negative, e.g. a credit card that already has a bill to pay
+    opening_balance: float = Field(default=0, ge=-100_000_000, le=100_000_000)
+
+    @field_validator("name")
+    @classmethod
+    def strip_name(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("The name cannot be empty")
+        return value
+
+
+class AccountRead(BaseModel):
+    id: int
+    name: str
+    kind: AccountKind
+    opening_balance: float
+    money_in: float         # income + transfers in
+    money_out: float        # expenses + transfers out
+    balance: float          # opening + in - out (negative = you owe, e.g. a credit card)
+    transactions: int       # how many expenses, incomes and transfers use it
+
+
+class AccountsOverview(BaseModel):
+    accounts: list[AccountRead]
+    net_worth: float        # all balances added together
+
+
+class TransferIn(BaseModel):
+    from_account_id: int
+    to_account_id: int
+    amount: float = Field(gt=0, le=100_000_000)
+    made_on: date = Field(default_factory=date.today)
+    note: str = Field(default="", max_length=100)
+
+    @field_validator("amount")
+    @classmethod
+    def round_amount(cls, value: float) -> float:
+        return round(value, 2)
+
+
+class TransferRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    from_account_id: int
+    to_account_id: int
+    amount: float
+    made_on: date
+    note: str

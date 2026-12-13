@@ -280,6 +280,7 @@ def preview(db: Session, user_id: int, raw: bytes,
 def commit(db: Session, user_id: int, items: list) -> int:
     """Save the rows the user ticked, all in one transaction."""
     db.add_all([Expense(user_id=user_id, amount=item.amount, category=item.category,
-                        description=item.description, spent_on=item.spent_on) for item in items])
+                        description=item.description, spent_on=item.spent_on,
+                        account_id=item.account_id) for item in items])
     db.commit()
     return len(items)

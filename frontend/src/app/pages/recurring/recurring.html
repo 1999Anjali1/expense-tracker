@@ -28,6 +28,15 @@
         {{ editing() ? 'Next date' : 'First date' }}
         <input type="date" formControlName="spent_on" />
       </label>
+      <label class="date">
+        Paid from
+        <select formControlName="account_id" aria-label="Account">
+          <option [ngValue]="null">No account</option>
+          @for (account of accounts.accounts(); track account.id) {
+            <option [ngValue]="account.id">{{ account.name }}</option>
+          }
+        </select>
+      </label>
       <button type="submit" [disabled]="saving()">{{ editing() ? 'Save changes' : 'Add' }}</button>
       @if (editing()) {
         <button type="button" class="secondary full" (click)="cancelEdit()">Cancel editing</button>
@@ -51,7 +60,7 @@
     <thead>
       <tr>
         <th>Description</th><th>Category</th><th class="num">Amount</th>
-        <th>Repeats</th><th>Next</th><th>Status</th><th></th>
+        <th>Repeats</th><th>Account</th><th>Next</th><th>Status</th><th></th>
       </tr>
     </thead>
     <tbody>
@@ -61,6 +70,7 @@
           <td><span class="chip">{{ item.category }}</span></td>
           <td class="num">{{ item.amount | money }}</td>
           <td>Monthly on the {{ ordinal(item.day_of_month) }}</td>
+          <td>{{ accounts.nameOf(item.account_id) || '—' }}</td>
           <td>{{ item.active ? item.next_due : '—' }}</td>
           <td>
             <span class="status" [class.on]="item.active">{{ item.active ? 'Active' : 'Paused' }}</span>
@@ -73,7 +83,7 @@
         </tr>
       } @empty {
         @if (!loading()) {
-          <tr><td colspan="7" class="muted empty">Nothing yet. Add your rent or a subscription above.</td></tr>
+          <tr><td colspan="8" class="muted empty">Nothing yet. Add your rent or a subscription above.</td></tr>
         }
       }
     </tbody>

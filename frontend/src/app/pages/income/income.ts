@@ -1,6 +1,7 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 
+import { AccountService } from '../../core/account.service';
 import { errorMessage } from '../../core/api-error';
 import { MoneyPipe } from '../../core/money.pipe';
 import { IncomeService } from '../../core/income.service';
@@ -24,6 +25,7 @@ function today(): string {
 })
 export class IncomePage implements OnInit {
   private readonly api = inject(IncomeService);
+  protected readonly accounts = inject(AccountService);
 
   protected readonly month = signal(currentMonth());
   protected readonly sources = signal<IncomeSource[]>([]);
@@ -50,9 +52,11 @@ export class IncomePage implements OnInit {
     source: ['Salary' as IncomeSource, Validators.required],
     description: ['', Validators.maxLength(100)],
     received_on: [today(), Validators.required],
+    account_id: [null as number | null],
   });
 
   ngOnInit(): void {
+    this.accounts.ensureLoaded();
     this.api.sources().subscribe((sources) => this.sources.set(sources));
     this.load();
   }
@@ -85,12 +89,13 @@ export class IncomePage implements OnInit {
       source: item.source,
       description: item.description,
       received_on: item.received_on,
+      account_id: item.account_id,
     });
   }
 
   cancelEdit(): void {
     this.editing.set(null);
-    this.form.reset({ amount: 0, source: 'Salary', description: '', received_on: today() });
+    this.form.reset({ amount: 0, source: 'Salary', description: '', received_on: today(), account_id: null });
   }
 
   save(): void {

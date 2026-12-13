@@ -24,7 +24,7 @@ describe('ImportService', () => {
     expect(JSON.parse(body.get('mapping') as string).date_format).toBe('%d/%m/%Y');
     preview.flush({});
 
-    service.commit([{ spent_on: '2026-12-01', amount: 5, description: 'x', category: 'Food' }]).subscribe();
+    service.commit([{ spent_on: '2026-12-01', amount: 5, description: 'x', category: 'Food', account_id: null }]).subscribe();
     const commit = backend.expectOne((r) => r.url.endsWith('/import/commit'));
     expect(commit.request.body.items.length).toBe(1);
     commit.flush({ created: 1 });

@@ -13,7 +13,8 @@ describe('ExpenseService.search', () => {
     const backend = TestBed.inject(HttpTestingController);
 
     service
-      .search({ q: 'lulu', category: '', date_from: '', date_to: '2026-12-31', sort: '-amount', page: 2, page_size: 10 })
+      .search({ q: 'lulu', category: '', date_from: '', date_to: '2026-12-31', account_id: '',
+        sort: '-amount', page: 2, page_size: 10 })
       .subscribe();
 
     const request = backend.expectOne((r) => r.url.endsWith('/expenses/search'));

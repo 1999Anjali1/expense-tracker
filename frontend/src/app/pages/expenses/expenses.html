@@ -18,6 +18,14 @@
       <option [value]="item">{{ item }}</option>
     }
   </select>
+  @if (accounts.accounts().length) {
+    <select aria-label="Account" [ngModel]="accountId()" (ngModelChange)="setAccount($event)">
+      <option value="">All accounts</option>
+      @for (account of accounts.accounts(); track account.id) {
+        <option [ngValue]="account.id">{{ account.name }}</option>
+      }
+    </select>
+  }
   <label>From <input type="date" [ngModel]="dateFrom()" (ngModelChange)="setDateFrom($event)" /></label>
   <label>To <input type="date" [ngModel]="dateTo()" (ngModelChange)="setDateTo($event)" /></label>
   @if (hasFilters()) {
@@ -75,7 +83,12 @@
           <tr [class.editing]="editing()?.id === expense.id">
             <td>{{ expense.spent_on }}</td>
             <td><span class="chip">{{ expense.category }}</span></td>
-            <td>{{ expense.description }}</td>
+            <td>
+            {{ expense.description }}
+            @if (accounts.nameOf(expense.account_id); as account) {
+              <span class="account-tag">{{ account }}</span>
+            }
+          </td>
             <td class="num">{{ expense.amount | money }}</td>
             <td class="actions">
               <button type="button" class="link" (click)="edit(expense)">Edit</button>

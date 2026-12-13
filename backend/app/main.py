@@ -15,6 +15,7 @@ from app.config import settings
 from app.frontend import STATIC_DIR, SinglePageApp
 from app.jobs import recurring_loop
 from app.routers import (
+    accounts,
     auth,
     budget,
     category_budgets,
@@ -52,6 +53,7 @@ app.add_middleware(
 
 app.include_router(auth.router)
 app.include_router(expenses.router)
+app.include_router(accounts.router)
 app.include_router(income.router)
 app.include_router(goals.router)
 app.include_router(imports.router)

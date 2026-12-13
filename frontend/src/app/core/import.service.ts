@@ -10,6 +10,7 @@ export interface ImportItem {
   amount: number;
   description: string;
   category: Category;
+  account_id: number | null;
 }
 
 /** Bank statement import: preview the file (nothing saved), then import chosen rows. */

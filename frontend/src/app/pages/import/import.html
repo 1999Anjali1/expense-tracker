@@ -115,6 +115,16 @@
         </table>
       </div>
       <div class="actions">
+        @if (accounts.accounts().length) {
+          <label class="into">Add to account
+            <select [ngModel]="accountId()" (ngModelChange)="accountId.set($event)" aria-label="Add to account">
+              <option [ngValue]="null">No account</option>
+              @for (account of accounts.accounts(); track account.id) {
+                <option [ngValue]="account.id">{{ account.name }}</option>
+              }
+            </select>
+          </label>
+        }
         <button type="button" (click)="importSelected()" [disabled]="busy() || !selected().length">
           Import {{ selected().length }} expense(s) · {{ selectedTotal() | money }}
         </button>

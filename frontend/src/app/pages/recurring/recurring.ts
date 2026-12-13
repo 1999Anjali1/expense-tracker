@@ -1,6 +1,7 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
+import { AccountService } from '../../core/account.service';
 import { errorMessage } from '../../core/api-error';
 import { MoneyPipe } from '../../core/money.pipe';
 import { ExpenseService } from '../../core/expense.service';
@@ -20,6 +21,7 @@ function today(): string {
 })
 export class RecurringPage implements OnInit {
   private readonly api = inject(RecurringService);
+  protected readonly accounts = inject(AccountService);
   private readonly expenses = inject(ExpenseService);
 
   protected readonly ordinal = ordinal;
@@ -44,9 +46,11 @@ export class RecurringPage implements OnInit {
     category: ['Bills' as Category, Validators.required],
     description: ['', [Validators.required, Validators.maxLength(100)]],
     spent_on: [today(), Validators.required],
+    account_id: [null as number | null],
   });
 
   ngOnInit(): void {
+    this.accounts.ensureLoaded();
     this.expenses.categories().subscribe((categories) => this.categories.set(categories));
     this.load();
   }
@@ -74,12 +78,13 @@ export class RecurringPage implements OnInit {
       category: item.category,
       description: item.description,
       spent_on: item.next_due,
+      account_id: item.account_id,
     });
   }
 
   cancelEdit(): void {
     this.editing.set(null);
-    this.form.reset({ amount: 0, category: 'Bills', description: '', spent_on: today() });
+    this.form.reset({ amount: 0, category: 'Bills', description: '', spent_on: today(), account_id: null });
   }
 
   save(): void {
@@ -120,6 +125,7 @@ export class RecurringPage implements OnInit {
       description: item.description,
       spent_on: item.next_due,
       active: !item.active,
+      account_id: item.account_id,
     };
     this.api.update(item.id, data).subscribe({
       next: () => {

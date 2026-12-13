@@ -8,6 +8,7 @@ export interface Expense {
   category: Category;
   description: string;
   spent_on: string; // "2026-12-07"
+  account_id: number | null; // the wallet it was paid from (optional)
 }
 
 export type ExpenseInput = Omit<Expense, 'id'>;
@@ -69,6 +70,7 @@ export interface SearchParams {
   category: Category | '';
   date_from: string;
   date_to: string;
+  account_id: number | '';
   sort: SortOption;
   page: number;
   page_size: number;
@@ -91,6 +93,7 @@ export interface Income {
   source: IncomeSource;
   description: string;
   received_on: string;
+  account_id: number | null;
 }
 
 export type IncomeInput = Omit<Income, 'id'>;
@@ -117,6 +120,7 @@ export interface Recurring {
   day_of_month: number; // repeats on this day every month
   next_due: string; // date of the next expense the app will add
   active: boolean;
+  account_id: number | null;
 }
 
 /** spent_on = the date of the first expense; it then repeats on that day each month. */
@@ -126,6 +130,7 @@ export interface RecurringInput {
   description: string;
   spent_on: string;
   active?: boolean;
+  account_id: number | null;
 }
 
 // ---------- Reports page ----------
@@ -233,3 +238,39 @@ export interface ImportPreview {
   skipped_income: number;
   errors: string[];
 }
+
+// ---------- Accounts (wallets) and transfers ----------
+export type AccountKind = 'Cash' | 'Bank' | 'Credit card' | 'Savings';
+
+export interface Account {
+  id: number;
+  name: string;
+  kind: AccountKind;
+  opening_balance: number;
+  money_in: number;
+  money_out: number;
+  balance: number; // negative = you owe (e.g. a credit card)
+  transactions: number;
+}
+
+export interface AccountsOverview {
+  accounts: Account[];
+  net_worth: number;
+}
+
+export interface AccountInput {
+  name: string;
+  kind: AccountKind;
+  opening_balance: number;
+}
+
+export interface Transfer {
+  id: number;
+  from_account_id: number;
+  to_account_id: number;
+  amount: number;
+  made_on: string;
+  note: string;
+}
+
+export type TransferInput = Omit<Transfer, 'id'>;

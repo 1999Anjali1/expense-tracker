@@ -17,7 +17,7 @@ describe('IncomeService', () => {
     expect(list.request.params.get('month')).toBe('2026-12');
     list.flush([]);
 
-    const data = { amount: 4500, source: 'Salary' as const, description: '', received_on: '2026-12-01' };
+    const data = { amount: 4500, source: 'Salary' as const, description: '', received_on: '2026-12-01', account_id: null };
     service.create(data).subscribe();
     const create = backend.expectOne((r) => r.url.endsWith('/income') && r.method === 'POST');
     expect(create.request.body).toEqual(data);

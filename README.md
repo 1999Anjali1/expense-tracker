@@ -24,6 +24,7 @@ and **PostgreSQL**, with automated tests and CI/CD.
 - Savings goals with progress and "save X a month to reach it on time"
 - Bank statement import (CSV): guesses the columns, learns categories from your past expenses, skips duplicates
 - Forgot password by email, and optional bill reminder emails
+- Accounts (cash, bank, credit card, savings) with live balances, transfers and net worth
 - Interactive API documentation at `/docs`
 
 ## Architecture

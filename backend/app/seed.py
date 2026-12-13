@@ -12,16 +12,29 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.database import SessionLocal
-from app.models import Category, CategoryBudget, IncomeSource, RecurringExpense, SavingsGoal
+from app.models import (
+    Account,
+    AccountKind,
+    Category,
+    CategoryBudget,
+    Expense,
+    Income,
+    IncomeSource,
+    RecurringExpense,
+    SavingsGoal,
+)
 from app.schemas import (
+    AccountIn,
     ContributionIn,
     ExpenseCreate,
     GoalCreate,
     IncomeCreate,
     RecurringCreate,
+    TransferIn,
     UserCreate,
 )
 from app.services import (
+    account_service,
     budget_service,
     category_budget_service,
     expense_service,
@@ -93,6 +106,29 @@ def add_goals(db: Session, user_id: int, today: date) -> None:
                                 starting_amount=3000), today)
 
 
+def add_accounts(db: Session, user_id: int, today: date) -> None:
+    """Three wallets. The demo's existing expenses and income move into them."""
+    cash = account_service.create_account(
+        db, user_id, AccountIn(name="Cash wallet", kind=AccountKind.CASH, opening_balance=200))
+    bank = account_service.create_account(
+        db, user_id, AccountIn(name="QNB current", kind=AccountKind.BANK, opening_balance=6000))
+    card = account_service.create_account(
+        db, user_id, AccountIn(name="Visa card", kind=AccountKind.CARD, opening_balance=0))
+    for income in db.scalars(select(Income).where(Income.user_id == user_id)):
+        income.account_id = bank.id
+    for expense in db.scalars(select(Expense).where(Expense.user_id == user_id)):
+        if expense.category == Category.SHOPPING:
+            expense.account_id = card.id
+        elif expense.category in (Category.FOOD, Category.TRANSPORT):
+            expense.account_id = cash.id
+        else:
+            expense.account_id = bank.id
+    db.commit()
+    account_service.create_transfer(db, user_id, TransferIn(
+        from_account_id=bank.id, to_account_id=cash.id, amount=500, made_on=today,
+        note="ATM withdrawal"))
+
+
 def seed() -> None:
     today = date.today()
     last_month = today.replace(day=1) - timedelta(days=1)
@@ -125,6 +161,10 @@ def seed() -> None:
         if db.scalar(select(SavingsGoal.id).where(SavingsGoal.user_id == user.id)) is None:
             add_goals(db, user.id, today)
             print("Added demo savings goals (Trip to India, Emergency fund).")
+
+        if db.scalar(select(Account.id).where(Account.user_id == user.id)) is None:
+            add_accounts(db, user.id, today)
+            print("Added demo accounts (Cash wallet, QNB current, Visa card) and a transfer.")
 
 
 if __name__ == "__main__":

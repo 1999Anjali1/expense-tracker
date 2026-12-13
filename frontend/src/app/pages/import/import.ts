@@ -3,6 +3,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
+import { AccountService } from '../../core/account.service';
 import { errorMessage } from '../../core/api-error';
 import { ExpenseService } from '../../core/expense.service';
 import { ImportService } from '../../core/import.service';
@@ -43,6 +44,9 @@ const SOURCE_TEXT: Record<CategorySource, string> = {
 export class ImportPage implements OnInit {
   private readonly api = inject(ImportService);
   private readonly expenses = inject(ExpenseService);
+  protected readonly accounts = inject(AccountService);
+  /** Every imported row goes into this account (or none). */
+  protected readonly accountId = signal<number | null>(null);
 
   protected readonly dateFormats = DATE_FORMATS;
   protected readonly sourceText = SOURCE_TEXT;
@@ -61,6 +65,7 @@ export class ImportPage implements OnInit {
   protected readonly allSelected = computed(() => this.rows().length > 0 && this.rows().every((r) => r.selected));
 
   ngOnInit(): void {
+    this.accounts.ensureLoaded();
     this.expenses.categories().subscribe((list) => this.categories.set(list));
   }
 
@@ -121,6 +126,7 @@ export class ImportPage implements OnInit {
       amount,
       description,
       category,
+      account_id: this.accountId(),
     }));
     if (!items.length) return;
     this.busy.set(true);

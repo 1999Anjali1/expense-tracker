@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { catchError, debounceTime, of, switchMap, tap } from 'rxjs';
 
 import { ExpenseForm } from '../../components/expense-form/expense-form';
+import { AccountService } from '../../core/account.service';
 import { errorMessage } from '../../core/api-error';
 import { MoneyPipe } from '../../core/money.pipe';
 import { ExpenseService } from '../../core/expense.service';
@@ -33,6 +34,8 @@ export class ExpensesPage {
   protected readonly category = signal<Category | ''>('');
   protected readonly dateFrom = signal('');
   protected readonly dateTo = signal('');
+  protected readonly accountId = signal<number | ''>('');
+  protected readonly accounts = inject(AccountService);
   protected readonly sort = signal<SortOption>('-date');
   protected readonly page = signal(1);
   private readonly reloadCount = signal(0); // increase it to load the same page again
@@ -53,13 +56,14 @@ export class ExpensesPage {
     category: this.category(),
     date_from: this.dateFrom(),
     date_to: this.dateTo(),
+    account_id: this.accountId(),
     sort: this.sort(),
     page: this.page(),
     page_size: this.pageSize,
   }));
 
   protected readonly hasFilters = computed(
-    () => !!(this.query() || this.category() || this.dateFrom() || this.dateTo()),
+    () => !!(this.query() || this.category() || this.dateFrom() || this.dateTo() || this.accountId()),
   );
 
   protected readonly showing = computed(() => {
@@ -77,6 +81,7 @@ export class ExpensesPage {
   );
 
   constructor() {
+    this.accounts.ensureLoaded();
     this.api.categories().subscribe((categories) => this.categories.set(categories));
 
     // Turn the signals into a stream of searches:
@@ -115,6 +120,11 @@ export class ExpensesPage {
     this.page.set(1);
   }
 
+  setAccount(value: number | ''): void {
+    this.accountId.set(value ?? '');
+    this.page.set(1);
+  }
+
   setCategory(value: Category | ''): void {
     this.category.set(value);
     this.page.set(1);
@@ -135,6 +145,7 @@ export class ExpensesPage {
     this.category.set('');
     this.dateFrom.set('');
     this.dateTo.set('');
+    this.accountId.set('');
     this.page.set(1);
   }
 

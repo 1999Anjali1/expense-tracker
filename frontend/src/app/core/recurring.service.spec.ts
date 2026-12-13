@@ -11,7 +11,7 @@ describe('RecurringService', () => {
     });
     const service = TestBed.inject(RecurringService);
     const backend = TestBed.inject(HttpTestingController);
-    const data = { amount: 3000, category: 'Bills' as const, description: 'Rent', spent_on: '2026-12-01' };
+    const data = { amount: 3000, category: 'Bills' as const, description: 'Rent', spent_on: '2026-12-01', account_id: null };
 
     service.create(data).subscribe();
     const create = backend.expectOne((r) => r.url.endsWith('/recurring') && r.method === 'POST');

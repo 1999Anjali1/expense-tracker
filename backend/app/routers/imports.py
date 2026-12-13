@@ -5,6 +5,7 @@ from fastapi import APIRouter, File, Form, HTTPException, UploadFile, status
 from pydantic import ValidationError
 
 from app.dependencies import CurrentUser, DbSession
+from app.routers.accounts import check_accounts
 from app.schemas import ColumnMapping, ImportCommit, ImportPreview, ImportResult
 from app.services import import_service
 
@@ -36,4 +37,5 @@ async def preview(
 @router.post("/commit", response_model=ImportResult, status_code=status.HTTP_201_CREATED)
 def commit(data: ImportCommit, user: CurrentUser, db: DbSession):
     """Save the rows the user checked. Each one is validated like a normal expense."""
+    check_accounts(db, user.id, *(item.account_id for item in data.items))
     return ImportResult(created=import_service.commit(db, user.id, data.items))

@@ -1,0 +1,113 @@
+<div class="heading">
+  <h2>Accounts</h2>
+  @if (api.accounts().length) {
+    <div class="net">
+      Net worth <strong [class.neg]="api.overview().net_worth < 0">{{ api.overview().net_worth | money }}</strong>
+    </div>
+  }
+</div>
+<p class="muted intro">
+  Your wallets: cash, bank accounts, cards, savings. Link expenses and income to them and the balance
+  updates by itself. Transfers move money between them without counting as spending.
+</p>
+
+@if (message()) {
+  <p class="ok-message">{{ message() }}</p>
+}
+@if (error()) {
+  <p class="error banner">{{ error() }}</p>
+}
+
+<div class="cards">
+  @for (account of api.accounts(); track account.id) {
+    <section class="card account" [class.debt]="account.balance < 0">
+      <header>
+        <span class="icon" aria-hidden="true">{{ icons[account.kind] }}</span>
+        <div>
+          <h3>{{ account.name }}</h3>
+          <span class="muted small">{{ account.kind }}</span>
+        </div>
+      </header>
+      <div class="balance">
+        @if (account.balance < 0 && account.kind === 'Credit card') {
+          <span class="label">You owe</span>
+          <strong class="neg">{{ -account.balance | money }}</strong>
+        } @else {
+          <span class="label">Balance</span>
+          <strong [class.neg]="account.balance < 0">{{ account.balance | money }}</strong>
+        }
+      </div>
+      <dl class="flow">
+        <div><dt>Opening</dt><dd>{{ account.opening_balance | money }}</dd></div>
+        <div><dt>In</dt><dd class="in">+{{ account.money_in | money }}</dd></div>
+        <div><dt>Out</dt><dd class="out">−{{ account.money_out | money }}</dd></div>
+      </dl>
+      <div class="links">
+        <button type="button" class="link" (click)="edit(account)">Edit</button>
+        <button type="button" class="link danger-link" (click)="remove(account)">Delete</button>
+      </div>
+    </section>
+  }
+
+  <section class="card form-card">
+    <h3>{{ editing() ? 'Edit "' + editing()?.name + '"' : 'Add an account' }}</h3>
+    <form [formGroup]="accountForm" (ngSubmit)="saveAccount()" class="stack">
+      <label>Name <input formControlName="name" placeholder="e.g. QNB current" maxlength="40" /></label>
+      <label>Type
+        <select formControlName="kind">
+          @for (kind of kinds; track kind) { <option [value]="kind">{{ icons[kind] }} {{ kind }}</option> }
+        </select>
+      </label>
+      <label>Balance when you start
+        <input type="number" formControlName="opening_balance" step="0.01" />
+        <small class="muted">For a credit card with a bill to pay, enter it as negative (e.g. -500).</small>
+      </label>
+      <div class="buttons">
+        <button type="submit">{{ editing() ? 'Save' : 'Add account' }}</button>
+        @if (editing()) {
+          <button type="button" class="secondary" (click)="cancelEdit()">Cancel</button>
+        }
+      </div>
+    </form>
+  </section>
+</div>
+
+@if (api.accounts().length > 1) {
+  <section class="card transfer-card">
+    <h3>Move money between accounts</h3>
+    <form [formGroup]="transferForm" (ngSubmit)="sendTransfer()" class="transfer">
+      <label>From
+        <select formControlName="from_account_id">
+          <option [ngValue]="0" disabled>Choose…</option>
+          @for (account of api.accounts(); track account.id) { <option [ngValue]="account.id">{{ account.name }}</option> }
+        </select>
+      </label>
+      <label>To
+        <select formControlName="to_account_id">
+          <option [ngValue]="0" disabled>Choose…</option>
+          @for (account of api.accounts(); track account.id) { <option [ngValue]="account.id">{{ account.name }}</option> }
+        </select>
+      </label>
+      <label>Amount <input type="number" formControlName="amount" min="0.01" step="0.01" /></label>
+      <label>Date <input type="date" formControlName="made_on" /></label>
+      <label class="wide">Note <input formControlName="note" placeholder="e.g. ATM withdrawal, card bill" maxlength="100" /></label>
+      <button type="submit">Move money</button>
+    </form>
+
+    @if (transfers().length) {
+      <h4>Recent transfers</h4>
+      <ul class="transfers">
+        @for (t of transfers(); track t.id) {
+          <li>
+            <span class="date">{{ t.made_on | date: 'd MMM' }}</span>
+            <span>{{ api.nameOf(t.from_account_id) }} → {{ api.nameOf(t.to_account_id) }}
+              @if (t.note) { <span class="muted">· {{ t.note }}</span> }
+            </span>
+            <strong>{{ t.amount | money }}</strong>
+            <button type="button" class="link danger-link" (click)="removeTransfer(t)" aria-label="Delete transfer">✕</button>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+}

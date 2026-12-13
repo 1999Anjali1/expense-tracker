@@ -20,6 +20,13 @@ from sqlalchemy.orm import Mapped, mapped_column
 from app.database import Base
 
 
+class AccountKind(StrEnum):
+    CASH = "Cash"
+    BANK = "Bank"
+    CARD = "Credit card"
+    SAVINGS = "Savings"
+
+
 class Category(StrEnum):
     FOOD = "Food"
     TRANSPORT = "Transport"
@@ -61,6 +68,9 @@ class Expense(Base):
     category: Mapped[str] = mapped_column(String(20))
     description: Mapped[str] = mapped_column(String(100))
     spent_on: Mapped[date] = mapped_column(Date, index=True)
+    # Which wallet / bank account it was paid from (optional). Deleting the account keeps it.
+    account_id: Mapped[int | None] = mapped_column(
+        ForeignKey("accounts.id", ondelete="SET NULL"), nullable=True, index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
@@ -85,6 +95,9 @@ class Income(Base):
     source: Mapped[str] = mapped_column(String(20))
     description: Mapped[str] = mapped_column(String(100), default="")
     received_on: Mapped[date] = mapped_column(Date, index=True)
+    # Which wallet / bank account it was received into (optional). Deleting the account keeps it.
+    account_id: Mapped[int | None] = mapped_column(
+        ForeignKey("accounts.id", ondelete="SET NULL"), nullable=True, index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
@@ -119,6 +132,9 @@ class RecurringExpense(Base):
     active: Mapped[bool] = mapped_column(Boolean, default=True)
     # The due date we already sent a reminder for, so each bill is reminded only once
     reminded_for: Mapped[date | None] = mapped_column(Date, nullable=True)
+    # Which wallet / bank account it was paid from (optional). Deleting the account keeps it.
+    account_id: Mapped[int | None] = mapped_column(
+        ForeignKey("accounts.id", ondelete="SET NULL"), nullable=True, index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
@@ -178,3 +194,35 @@ class PasswordResetToken(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class Account(Base):
+    """A wallet: cash, a bank account, a credit card or savings.
+
+    The balance is not stored. It is worked out from the opening balance plus the money
+    in, minus the money out, plus/minus transfers, so it can never get out of step.
+    """
+    __tablename__ = "accounts"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    name: Mapped[str] = mapped_column(String(40))
+    kind: Mapped[str] = mapped_column(String(20))
+    opening_balance: Mapped[float] = mapped_column(Numeric(12, 2, asdecimal=False), default=0)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class Transfer(Base):
+    """Money moved between two of the user's accounts (e.g. ATM: Bank -> Cash).
+    It is not spending, so it does not appear in budgets or reports."""
+    __tablename__ = "transfers"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    from_account_id: Mapped[int] = mapped_column(
+        ForeignKey("accounts.id", ondelete="CASCADE"), index=True)
+    to_account_id: Mapped[int] = mapped_column(
+        ForeignKey("accounts.id", ondelete="CASCADE"), index=True)
+    amount: Mapped[float] = mapped_column(Numeric(12, 2, asdecimal=False))
+    made_on: Mapped[date] = mapped_column(Date, index=True)
+    note: Mapped[str] = mapped_column(String(100), default="")

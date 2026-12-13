@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 from app.dependencies import CurrentUser, DbSession
 from app.models import Category, Expense
+from app.routers.accounts import check_accounts
 from app.schemas import ExpenseCreate, ExpensePage, ExpenseRead, ExpenseUpdate
 from app.services import expense_service
 
@@ -49,6 +50,7 @@ def search_expenses(
     category: Category | None = None,
     date_from: date | None = None,
     date_to: date | None = None,
+    account_id: int | None = None,
     sort: SortOption = "-date",
     page: Annotated[int, Query(ge=1)] = 1,
     page_size: Annotated[int, Query(ge=1, le=100)] = 20,
@@ -58,7 +60,7 @@ def search_expenses(
         raise HTTPException(status_code=422, detail="date_from must be before date_to")
     items, total = expense_service.search_expenses(
         db, user.id, q=q, category=category, date_from=date_from, date_to=date_to,
-        sort=sort, page=page, page_size=page_size,
+        account_id=account_id, sort=sort, page=page, page_size=page_size,
     )
     return ExpensePage(
         items=[ExpenseRead.model_validate(e) for e in items],
@@ -76,11 +78,14 @@ def read_expense(expense: FoundExpense):
 
 @router.post("", response_model=ExpenseRead, status_code=status.HTTP_201_CREATED)
 def create_expense(data: ExpenseCreate, user: CurrentUser, db: DbSession):
+    check_accounts(db, user.id, data.account_id)
     return expense_service.create_expense(db, user.id, data)
 
 
 @router.put("/{expense_id}", response_model=ExpenseRead)
-def update_expense(data: ExpenseUpdate, expense: FoundExpense, db: DbSession):
+def update_expense(data: ExpenseUpdate, expense: FoundExpense, user: CurrentUser,
+                   db: DbSession):
+    check_accounts(db, user.id, data.account_id)
     return expense_service.update_expense(db, expense, data)
 
 

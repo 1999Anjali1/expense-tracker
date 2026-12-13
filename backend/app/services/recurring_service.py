@@ -50,7 +50,7 @@ def create_recurring(db: Session, user_id: int, data: RecurringCreate) -> Recurr
     item = RecurringExpense(
         user_id=user_id, amount=data.amount, category=data.category,
         description=data.description, day_of_month=data.spent_on.day,
-        next_due=data.spent_on, active=True,
+        next_due=data.spent_on, active=True, account_id=data.account_id,
     )
     db.add(item)
     db.commit()
@@ -63,6 +63,7 @@ def update_recurring(db: Session, item: RecurringExpense, data: RecurringUpdate,
     item.amount = data.amount
     item.category = data.category
     item.description = data.description
+    item.account_id = data.account_id
     if data.spent_on != item.next_due:          # a new date was chosen
         item.day_of_month = data.spent_on.day
         item.next_due = data.spent_on
@@ -95,7 +96,8 @@ def create_due_expenses(db: Session, today: date, user_id: int | None = None) ->
             if item.next_due > today:
                 break
             db.add(Expense(user_id=item.user_id, amount=item.amount, category=item.category,
-                           description=item.description, spent_on=item.next_due))
+                           description=item.description, spent_on=item.next_due,
+                           account_id=item.account_id))
             item.next_due = next_month(item.next_due, item.day_of_month)
             created += 1
         db.commit()   # the new expenses and the moved date are saved together

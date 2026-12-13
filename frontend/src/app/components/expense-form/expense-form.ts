@@ -1,6 +1,7 @@
 import { Component, effect, inject, input, output } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
+import { AccountService } from '../../core/account.service';
 import { Category, Expense, ExpenseInput } from '../../core/models';
 
 function today(): string {
@@ -24,6 +25,7 @@ export class ExpenseForm {
   readonly saving = input(false);
 
   readonly saved = output<ExpenseInput>();
+  protected readonly accounts = inject(AccountService);
   readonly cancelled = output<void>();
 
   protected readonly form = inject(FormBuilder).nonNullable.group({
@@ -31,9 +33,11 @@ export class ExpenseForm {
     category: ['Food' as Category, Validators.required],
     description: ['', [Validators.required, Validators.maxLength(100)]],
     spent_on: [today(), Validators.required],
+    account_id: [null as number | null],
   });
 
   constructor() {
+    this.accounts.ensureLoaded();
     // Whenever the parent gives us a different expense, fill (or reset) the form
     effect(() => {
       const expense = this.expense();
@@ -43,6 +47,7 @@ export class ExpenseForm {
           category: expense.category,
           description: expense.description,
           spent_on: expense.spent_on,
+          account_id: expense.account_id,
         });
       } else {
         this.reset();
@@ -59,6 +64,6 @@ export class ExpenseForm {
   }
 
   reset(): void {
-    this.form.reset({ amount: 0, category: 'Food', description: '', spent_on: today() });
+    this.form.reset({ amount: 0, category: 'Food', description: '', spent_on: today(), account_id: null });
   }
 }

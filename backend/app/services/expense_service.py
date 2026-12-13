@@ -44,6 +44,7 @@ def search_expenses(
     category: Category | None = None,
     date_from: date | None = None,
     date_to: date | None = None,
+    account_id: int | None = None,
     sort: str = "-date",
     page: int = 1,
     page_size: int = 20,
@@ -60,6 +61,8 @@ def search_expenses(
         query = query.where(Expense.spent_on >= date_from)
     if date_to is not None:
         query = query.where(Expense.spent_on <= date_to)
+    if account_id is not None:
+        query = query.where(Expense.account_id == account_id)
 
     total = db.scalar(select(func.count()).select_from(query.subquery())) or 0
 

@@ -7,6 +7,12 @@
   </select>
   <input class="full" formControlName="description" placeholder="Description" maxlength="100" />
   <input type="date" formControlName="spent_on" aria-label="Date" />
+  <select formControlName="account_id" aria-label="Account">
+    <option [ngValue]="null">No account</option>
+    @for (account of accounts.accounts(); track account.id) {
+      <option [ngValue]="account.id">{{ account.name }}</option>
+    }
+  </select>
   <button type="submit" [disabled]="saving()">
     {{ expense() ? 'Save changes' : 'Add' }}
   </button>
