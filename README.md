@@ -156,6 +156,11 @@ docker-compose.yml  app + PostgreSQL
   balance is "paid − own shares ± payments"; splits are exact to the cent and "who pays whom"
   uses the fewest payments. Invites are single-use, hashed, expire in 7 days and work only for
   the invited email. After login, only in-app return paths are allowed (no open redirect).
+- **Login protection:** 5 wrong passwords for one email, or 20 from one IP address, within
+  15 minutes means waiting (HTTP 429 with `Retry-After`). Unknown emails count the same, so
+  nothing is revealed. Failed attempts live in the database (they survive restarts). Behind
+  Render's proxy only the last `X-Forwarded-For` entry is trusted (`TRUSTED_PROXY_HOPS=1`),
+  because clients can put fake addresses in front of it.
 - **Browser tests (end-to-end):** `e2e/` has pytest + Playwright tests that click through the
   real app in Chromium: login, session restore, expenses, budgets, bank import, CSV export,
   currency, and two people sharing a household. They run in CI on every push; a failed test

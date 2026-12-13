@@ -310,3 +310,13 @@ class Settlement(Base):
         ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     amount: Mapped[float] = mapped_column(Numeric(10, 2, asdecimal=False))
     made_on: Mapped[date] = mapped_column(Date)
+
+
+class LoginAttempt(Base):
+    """One FAILED login. Used to slow down password guessing; old rows are cleaned up."""
+    __tablename__ = "login_attempts"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    email: Mapped[str] = mapped_column(String(255), index=True)
+    ip: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)

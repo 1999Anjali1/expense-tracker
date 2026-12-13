@@ -11,6 +11,7 @@ from fastapi.concurrency import run_in_threadpool
 
 from app.config import settings
 from app.database import SessionLocal
+from app.services.login_guard import purge_old as purge_old_login_attempts
 from app.services.recurring_service import create_due_expenses
 from app.services.reminder_service import send_bill_reminders
 from app.services.session_service import purge_old
@@ -23,6 +24,7 @@ LOCAL_APP_URL = "http://localhost:4200"   # used in email links when APP_URL is 
 def run_recurring_job() -> int:
     with SessionLocal() as db:
         purge_old(db, datetime.now(UTC))      # also tidy up long-expired login tokens
+        purge_old_login_attempts(db, datetime.now(UTC))
         created = create_due_expenses(db, date.today())
         # links in reminder emails need the site address (APP_URL in production)
         send_bill_reminders(db, date.today(), settings.app_url.rstrip("/") or LOCAL_APP_URL)

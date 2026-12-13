@@ -38,7 +38,7 @@ from app.schemas import (
     UserRead,
 )
 from app.security import create_access_token, verify_password
-from app.services import password_reset_service, session_service, user_service
+from app.services import login_guard, password_reset_service, session_service, user_service
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
@@ -90,14 +90,27 @@ def register(data: UserCreate, db: DbSession):
 @router.post("/login", response_model=Token)
 def login(form: Annotated[OAuth2PasswordRequestForm, Depends()], request: Request,
           response: Response, db: DbSession):
-    """Log in with email (in the 'username' field) and password."""
-    user = user_service.authenticate(db, form.username, form.password)
+    """Log in with email (in the 'username' field) and password.
+
+    After too many wrong passwords the answer is 429 (with Retry-After) for a while, even
+    for the right password, so guessing gets very slow. Unknown emails count the same way,
+    so the answer never reveals whether an account exists.
+    """
+    email, ip, moment = form.username.strip().lower(), login_guard.client_ip(request), now()
+    wait = login_guard.seconds_to_wait(db, email, ip, moment)
+    if wait:
+        raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                            detail=login_guard.wait_message(wait),
+                            headers={"Retry-After": str(wait)})
+    user = user_service.authenticate(db, email, form.password)
     if user is None:
+        login_guard.record_failure(db, email, ip, moment)
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Wrong email or password",
             headers={"WWW-Authenticate": "Bearer"},
         )
+    login_guard.clear(db, email)
     return new_session(response, request, db, user)
 
 

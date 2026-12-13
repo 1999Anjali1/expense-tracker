@@ -33,6 +33,15 @@ class Settings(BaseSettings):
     reset_token_minutes: int = 30
     reminder_days_before: int = 3
 
+    # ---- Login protection ----
+    login_window_minutes: int = 15
+    login_max_failures_per_email: int = 5    # wrong passwords for one account in the window
+    login_max_failures_per_ip: int = 20      # wrong passwords from one address in the window
+    # How many proxies sit in front of the app and add to X-Forwarded-For (Render: 1).
+    # 0 = use the direct connection address; the per-IP limit is skipped if a proxy header
+    # is present but not trusted, because anyone can fake that header.
+    trusted_proxy_hops: int = 0
+
     model_config = SettingsConfigDict(env_file=".env")
 
     @field_validator("database_url")

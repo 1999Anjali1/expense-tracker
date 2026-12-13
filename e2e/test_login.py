@@ -51,3 +51,14 @@ def test_after_login_you_go_back_to_the_page_you_wanted(page: Page, new_user: Ca
     page.get_by_label("Password").fill(PASSWORD)
     page.get_by_role("button", name="Log in").click()
     expect(page).to_have_url("/reports")
+
+
+def test_too_many_wrong_passwords_locks_the_account_for_a_while(page: Page,
+                                                                new_user: Callable[[], str]):
+    email = new_user()
+    for _ in range(5):
+        log_in(page, email, "not-my-password")
+        expect(page.get_by_text("Wrong email or password")).to_be_visible()
+    log_in(page, email, PASSWORD)                    # even the right password has to wait
+    expect(page.get_by_text("Too many failed attempts. Try again in 15 minutes.")).to_be_visible()
+    expect(page).to_have_url(re.compile("/login"))
