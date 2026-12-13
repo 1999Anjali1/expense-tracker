@@ -200,3 +200,35 @@ export interface Contribution {
   amount: number; // negative = money taken out
   made_on: string;
 }
+
+// ---------- Bank statement import ----------
+export type AmountSign = 'negative' | 'positive';
+export type CategorySource = 'learned' | 'keyword' | 'default';
+
+export interface ColumnMapping {
+  date: string;
+  description: string;
+  amount: string | null;
+  debit: string | null;
+  credit: string | null;
+  date_format: string;
+  sign: AmountSign;
+}
+
+export interface ImportRow {
+  line: number;
+  spent_on: string;
+  description: string;
+  amount: number;
+  category: Category;
+  category_source: CategorySource;
+  duplicate: boolean;
+}
+
+export interface ImportPreview {
+  columns: string[];
+  mapping: ColumnMapping;
+  rows: ImportRow[];
+  skipped_income: number;
+  errors: string[];
+}

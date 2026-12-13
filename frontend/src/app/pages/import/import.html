@@ -1,0 +1,124 @@
+<h2 class="title">Import from your bank</h2>
+<p class="muted intro">
+  Download your statement from online banking as a <strong>CSV</strong> file and choose it below.
+  Nothing is saved until you press <em>Import</em>.
+</p>
+
+<section class="card">
+  <h3>1. Choose the file</h3>
+  <div class="file-row">
+    <input #fileInput type="file" accept=".csv,text/csv" (change)="chooseFile(fileInput)" aria-label="Bank statement CSV file" />
+    <a href="/sample-bank-statement.csv" download class="sample">Download a sample bank CSV to try</a>
+  </div>
+  @if (file(); as f) {
+    <p class="muted">{{ busy() ? 'Reading' : 'File' }}: <strong>{{ f.name }}</strong></p>
+  }
+</section>
+
+@if (error()) {
+  <p class="error banner">{{ error() }}</p>
+}
+@if (done()) {
+  <p class="ok-message big">✅ {{ done() }} <a routerLink="/expenses">See them on the Expenses page →</a></p>
+}
+
+@if (preview(); as p) {
+  @if (mapping(); as m) {
+    <section class="card">
+      <h3>2. Check the columns</h3>
+      <p class="muted small">These were guessed from the file. Change them if something looks wrong, then press <em>Read again</em>.</p>
+      <div class="mapping">
+        <label>Date
+          <select [ngModel]="m.date" (ngModelChange)="setMapping('date', $event)">
+            @for (c of p.columns; track c) { <option [value]="c">{{ c }}</option> }
+          </select>
+        </label>
+        <label>Date format
+          <select [ngModel]="m.date_format" (ngModelChange)="setMapping('date_format', $event)">
+            @for (f of dateFormats; track f.value) { <option [value]="f.value">{{ f.label }}</option> }
+          </select>
+        </label>
+        <label>Description
+          <select [ngModel]="m.description" (ngModelChange)="setMapping('description', $event)">
+            @for (c of p.columns; track c) { <option [value]="c">{{ c }}</option> }
+          </select>
+        </label>
+        <label>Money out (debit)
+          <select [ngModel]="m.debit ?? ''" (ngModelChange)="setMapping('debit', $event)">
+            <option value="">— none —</option>
+            @for (c of p.columns; track c) { <option [value]="c">{{ c }}</option> }
+          </select>
+        </label>
+        @if (!m.debit) {
+          <label>Amount
+            <select [ngModel]="m.amount ?? ''" (ngModelChange)="setMapping('amount', $event)">
+              <option value="">— none —</option>
+              @for (c of p.columns; track c) { <option [value]="c">{{ c }}</option> }
+            </select>
+          </label>
+          <label>Spending is shown as
+            <select [ngModel]="m.sign" (ngModelChange)="setMapping('sign', $event)">
+              <option value="negative">negative (-45.00)</option>
+              <option value="positive">positive (45.00)</option>
+            </select>
+          </label>
+        }
+        <button type="button" class="secondary" (click)="read(true)" [disabled]="busy()">Read again</button>
+      </div>
+    </section>
+  }
+
+  <section class="card">
+    <h3>3. Choose what to import</h3>
+    <p class="summary">
+      {{ p.rows.length }} expense(s) found
+      @if (p.skipped_income) { · {{ p.skipped_income }} incoming payment(s) skipped }
+      @if (duplicates()) { · <span class="dup">{{ duplicates() }} already saved (unticked)</span> }
+    </p>
+    @if (p.errors.length) {
+      <details class="errors">
+        <summary>{{ p.errors.length }} row(s) could not be read</summary>
+        <ul>@for (e of p.errors; track e) { <li>{{ e }}</li> }</ul>
+      </details>
+    }
+
+    @if (rows().length) {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th><input type="checkbox" [checked]="allSelected()" (change)="toggleAll()" aria-label="Select all" /></th>
+              <th>Date</th><th>Description</th><th class="num">Amount</th><th>Category</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of rows(); track row.line) {
+              <tr [class.off]="!row.selected">
+                <td><input type="checkbox" [checked]="row.selected" (change)="toggle(row)" [attr.aria-label]="'Import ' + row.description" /></td>
+                <td class="nowrap">{{ row.spent_on | date: 'd MMM y' }}</td>
+                <td>
+                  {{ row.description }}
+                  @if (row.duplicate) { <span class="badge dup">already saved</span> }
+                </td>
+                <td class="num">{{ row.amount | money }}</td>
+                <td>
+                  <select [ngModel]="row.category" (ngModelChange)="setCategory(row, $event)" [attr.aria-label]="'Category for ' + row.description">
+                    @for (c of categories(); track c) { <option [value]="c">{{ c }}</option> }
+                  </select>
+                  <span class="source" [attr.data-source]="row.category_source" [title]="sourceText[row.category_source]">
+                    {{ sourceText[row.category_source] }}
+                  </span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="actions">
+        <button type="button" (click)="importSelected()" [disabled]="busy() || !selected().length">
+          Import {{ selected().length }} expense(s) · {{ selectedTotal() | money }}
+        </button>
+      </div>
+    }
+  </section>
+}

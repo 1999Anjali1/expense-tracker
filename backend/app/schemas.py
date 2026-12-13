@@ -329,3 +329,56 @@ class ContributionRead(BaseModel):
     id: int
     amount: float
     made_on: date
+
+
+# ---------- Bank statement import ----------
+class AmountSign(StrEnum):
+    NEGATIVE_IS_SPENDING = "negative"   # most banks: -45.00 is money going out
+    POSITIVE_IS_SPENDING = "positive"   # some banks list spending as positive numbers
+
+
+class ColumnMapping(BaseModel):
+    """Which column holds what. Either `amount`, or `debit` (and maybe `credit`)."""
+    date: str
+    description: str
+    amount: str | None = None
+    debit: str | None = None
+    credit: str | None = None
+    date_format: str
+    sign: AmountSign = AmountSign.NEGATIVE_IS_SPENDING
+
+
+class CategorySource(StrEnum):
+    LEARNED = "learned"   # from the user's own past expenses
+    KEYWORD = "keyword"   # from the built-in list (e.g. "talabat" -> Food)
+    DEFAULT = "default"   # no idea -> Other
+
+
+class ImportRow(BaseModel):
+    line: int                      # row number in the file (header = 1)
+    spent_on: date
+    description: str
+    amount: float                  # always positive here: money spent
+    category: Category
+    category_source: CategorySource
+    duplicate: bool                # an expense with the same date, amount and text exists
+
+
+class ImportPreview(BaseModel):
+    columns: list[str]
+    mapping: ColumnMapping
+    rows: list[ImportRow]
+    skipped_income: int            # money coming in (not an expense)
+    errors: list[str]              # rows that could not be read, e.g. "Row 7: bad date"
+
+
+class ImportItem(ExpenseBase):
+    """One row the user chose to import (after checking it)."""
+
+
+class ImportCommit(BaseModel):
+    items: list[ImportItem] = Field(min_length=1, max_length=2000)
+
+
+class ImportResult(BaseModel):
+    created: int
