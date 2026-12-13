@@ -156,6 +156,10 @@ docker-compose.yml  app + PostgreSQL
   balance is "paid − own shares ± payments"; splits are exact to the cent and "who pays whom"
   uses the fewest payments. Invites are single-use, hashed, expire in 7 days and work only for
   the invited email. After login, only in-app return paths are allowed (no open redirect).
+- **Browser tests (end-to-end):** `e2e/` has pytest + Playwright tests that click through the
+  real app in Chromium: login, session restore, expenses, budgets, bank import, CSV export,
+  currency, and two people sharing a household. They run in CI on every push; a failed test
+  keeps a screenshot and a step-by-step trace. Run them locally with `bash e2e/run-local.sh`.
 - **Dev proxy:** `ng serve` forwards `/api` to the backend (`proxy.conf.json`), so the app and
   API share one origin in development too, exactly like production.
 

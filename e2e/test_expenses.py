@@ -1,0 +1,38 @@
+"""Adding, finding and deleting expenses; budgets."""
+from playwright.sync_api import Page, expect
+
+
+def add_expense(page: Page, amount: str, description: str) -> None:
+    page.get_by_role("button", name="+ Add expense").click()
+    form = page.locator("app-expense-form")
+    form.get_by_label("Amount").fill(amount)
+    form.get_by_placeholder("Description").fill(description)
+    form.get_by_role("button", name="Add").click()
+
+
+def test_add_search_and_delete_an_expense(user_page: Page):
+    page = user_page
+    page.get_by_role("link", name="Expenses").click()
+    add_expense(page, "42.50", "Karak with friends")
+    add_expense(page, "15", "Bus ticket")
+
+    row = page.get_by_role("row", name="Karak with friends")
+    expect(row).to_contain_text("42.50")
+
+    page.get_by_placeholder("Search description...").fill("karak")
+    expect(page.get_by_role("row", name="Bus ticket")).to_have_count(0)
+    expect(row).to_be_visible()
+
+    page.once("dialog", lambda dialog: dialog.accept())
+    row.get_by_role("button", name="Delete").click()
+    expect(page.get_by_role("row", name="Karak with friends")).to_have_count(0)
+
+
+def test_set_a_budget_for_a_category(user_page: Page):
+    page = user_page
+    page.get_by_role("link", name="Budgets").click()
+    food = page.locator(".budget", has_text="Food")
+    expect(food).to_contain_text("No limit set")
+    food.get_by_label("Monthly limit for Food").fill("800")
+    food.get_by_role("button", name="Set limit").click()
+    expect(food).to_contain_text("On track")

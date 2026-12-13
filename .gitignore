@@ -7,3 +7,8 @@ __pycache__/
 .coverage
 htmlcov/
 *.db
+
+# Browser tests
+e2e/test-results/
+e2e/e2e.db
+e2e/server.log

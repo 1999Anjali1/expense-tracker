@@ -1,0 +1,5 @@
+# Browser (end-to-end) tests. Install, then download the browser once:
+#   pip install -r e2e/requirements.txt
+#   python -m playwright install chromium
+pytest
+pytest-playwright
