@@ -12,7 +12,7 @@ import {
 import { errorMessage } from '../../core/api-error';
 import { AuthService } from '../../core/auth.service';
 import { describeDevice } from '../../core/device';
-import { Currency, Session } from '../../core/models';
+import { Currency, Session, TwoFactorSetup } from '../../core/models';
 
 /** Form-level check: the new password and its confirmation must be the same. */
 function newPasswordsMatch(group: AbstractControl): ValidationErrors | null {
@@ -58,6 +58,15 @@ export class SettingsPage implements OnInit {
   protected readonly passwordMessage = signal('');
   protected readonly passwordError = signal('');
 
+  // ---- Two-factor login ----
+  protected readonly tfSetup = signal<TwoFactorSetup | null>(null);
+  protected readonly tfCode = signal('');
+  protected readonly tfPassword = signal('');
+  protected readonly backupCodes = signal<string[] | null>(null);
+  protected readonly codesLeft = signal<number | null>(null);
+  protected readonly tfMessage = signal('');
+  protected readonly tfError = signal('');
+
   // ---- Delete account ----
   protected readonly deleteForm = this.fb.group({
     password: ['', Validators.required],
@@ -69,6 +78,73 @@ export class SettingsPage implements OnInit {
   ngOnInit(): void {
     this.auth.currencies().subscribe((list) => this.currencies.set(list));
     this.loadSessions();
+    if (this.auth.user()?.totp_enabled) this.loadCodesLeft();
+  }
+
+  private loadCodesLeft(): void {
+    this.auth.backupCodesLeft().subscribe((left) => this.codesLeft.set(left));
+  }
+
+  private tfReset(message = ''): void {
+    this.tfCode.set('');
+    this.tfPassword.set('');
+    this.tfError.set('');
+    this.tfMessage.set(message);
+  }
+
+  startTwoFactor(): void {
+    this.tfReset();
+    this.backupCodes.set(null);
+    this.auth.setUpTwoFactor().subscribe({
+      next: (setup) => this.tfSetup.set(setup),
+      error: (err) => this.tfError.set(errorMessage(err)),
+    });
+  }
+
+  confirmTwoFactor(): void {
+    this.auth.enableTwoFactor(this.tfCode().trim()).subscribe({
+      next: (codes) => {
+        this.tfSetup.set(null);
+        this.backupCodes.set(codes);
+        this.codesLeft.set(codes.length);
+        this.tfReset('Two-factor login is on.');
+      },
+      error: (err) => this.tfError.set(errorMessage(err)),
+    });
+  }
+
+  regenerateCodes(): void {
+    this.auth.newBackupCodes(this.tfCode().trim()).subscribe({
+      next: (codes) => {
+        this.backupCodes.set(codes);
+        this.codesLeft.set(codes.length);
+        this.tfReset('New backup codes made. The old ones no longer work.');
+      },
+      error: (err) => this.tfError.set(errorMessage(err)),
+    });
+  }
+
+  turnOffTwoFactor(): void {
+    this.auth.disableTwoFactor(this.tfPassword(), this.tfCode().trim()).subscribe({
+      next: () => {
+        this.backupCodes.set(null);
+        this.codesLeft.set(null);
+        this.tfReset('Two-factor login is off.');
+      },
+      error: (err) => this.tfError.set(errorMessage(err)),
+    });
+  }
+
+  /** Save the backup codes as a text file to keep somewhere safe. */
+  downloadCodes(): void {
+    const codes = this.backupCodes() ?? [];
+    const text = ['Smart Expense Tracker - backup codes', 'Each code works once.', '', ...codes].join('\n');
+    const url = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'expense-tracker-backup-codes.txt';
+    link.click();
+    URL.revokeObjectURL(url);
   }
 
   loadSessions(): void {

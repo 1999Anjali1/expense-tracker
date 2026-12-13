@@ -8,7 +8,8 @@ def test_register_and_login(anon_client):
     response = anon_client.post("/api/auth/register", json=USER)
     assert response.status_code == 201
     assert response.json() == {"id": 1, "email": "anjali@example.com",   # stored in lowercase
-                               "currency": "QAR", "bill_reminders": False}
+                               "currency": "QAR", "bill_reminders": False,
+                               "totp_enabled": False}
     assert "password" not in response.text                               # never sent back
 
     login = anon_client.post("/api/auth/login",

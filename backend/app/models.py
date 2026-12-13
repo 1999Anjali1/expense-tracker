@@ -56,6 +56,10 @@ class User(Base):
     token_version: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     # Email me a few days before a recurring expense is due (off until the user turns it on)
     bill_reminders: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    # Two-factor login (authenticator app). The secret is stored ENCRYPTED.
+    totp_secret: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    totp_enabled: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    totp_last_step: Mapped[int | None] = mapped_column(Integer, nullable=True)  # no code reuse
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
@@ -320,3 +324,13 @@ class LoginAttempt(Base):
     email: Mapped[str] = mapped_column(String(255), index=True)
     ip: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+
+
+class BackupCode(Base):
+    """A one-time code for logging in when the phone is lost. Only a keyed hash is stored."""
+    __tablename__ = "backup_codes"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    code_hash: Mapped[str] = mapped_column(String(64))
+    used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

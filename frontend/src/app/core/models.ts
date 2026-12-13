@@ -53,7 +53,23 @@ export interface User {
   email: string;
   currency: Currency; // shown next to amounts (display only, no conversion)
   bill_reminders: boolean; // email a few days before recurring expenses are due
+  totp_enabled: boolean; // two-factor login is on
 }
+
+/** The password was right, but the account has two-factor login: a code is needed. */
+export interface TwoFactorChallenge {
+  two_factor_required: true;
+  challenge: string;
+}
+
+export interface TwoFactorSetup {
+  secret: string;
+  otpauth_uri: string;
+  qr_png: string; // data:image/png;base64,...
+}
+
+/** What a login attempt gives back: logged in, or "now enter the code". */
+export type LoginResult = { twoFactor: false; user: User } | { twoFactor: true; challenge: string };
 
 export interface TokenResponse {
   access_token: string;

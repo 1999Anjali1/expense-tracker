@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { Observable, catchError, finalize, map, of, shareReplay, switchMap, tap } from 'rxjs';
 
 import { environment } from '../../environments/environment';
-import { Currency, Session, TokenResponse, User } from './models';
+import { Currency, LoginResult, Session, TokenResponse, TwoFactorChallenge, TwoFactorSetup, User } from './models';
 
 /**
  * Login state.
@@ -29,13 +29,58 @@ export class AuthService {
   /** The currency to show amounts in. QAR until the user is loaded. */
   readonly currency = computed<Currency>(() => this.user()?.currency ?? 'QAR');
 
-  login(email: string, password: string): Observable<User> {
+  /**
+   * Step 1: email + password. Either logs in straight away, or (with two-factor login on)
+   * returns a short-lived challenge that loginWithCode() completes.
+   */
+  login(email: string, password: string): Observable<LoginResult> {
     // The login endpoint expects a form (OAuth2 standard), not JSON
     const body = new HttpParams().set('username', email).set('password', password);
-    return this.http.post<TokenResponse>(`${this.api}/login`, body).pipe(
+    return this.http.post<TokenResponse | TwoFactorChallenge>(`${this.api}/login`, body).pipe(
+      switchMap((response): Observable<LoginResult> => {
+        if ('two_factor_required' in response) {
+          return of({ twoFactor: true as const, challenge: response.challenge });
+        }
+        this.setToken(response.access_token);
+        return this.loadUser().pipe(map((user) => ({ twoFactor: false as const, user })));
+      }),
+    );
+  }
+
+  /** Step 2 (only with two-factor login): the 6-digit code or a backup code. */
+  loginWithCode(challenge: string, code: string): Observable<User> {
+    return this.http.post<TokenResponse>(`${this.api}/login/2fa`, { challenge, code }).pipe(
       tap((response) => this.setToken(response.access_token)),
       switchMap(() => this.loadUser()),
     );
+  }
+
+  setUpTwoFactor(): Observable<TwoFactorSetup> {
+    return this.http.post<TwoFactorSetup>(`${this.api}/2fa/setup`, {});
+  }
+
+  /** Confirms the app works; turns two-factor login on and returns the backup codes. */
+  enableTwoFactor(code: string): Observable<string[]> {
+    return this.http.post<{ backup_codes: string[] }>(`${this.api}/2fa/enable`, { code }).pipe(
+      map((result) => result.backup_codes),
+      switchMap((codes) => this.loadUser().pipe(map(() => codes))),
+    );
+  }
+
+  newBackupCodes(code: string): Observable<string[]> {
+    return this.http
+      .post<{ backup_codes: string[] }>(`${this.api}/2fa/backup-codes`, { code })
+      .pipe(map((result) => result.backup_codes));
+  }
+
+  backupCodesLeft(): Observable<number> {
+    return this.http.get<number>(`${this.api}/2fa/backup-codes/left`);
+  }
+
+  disableTwoFactor(password: string, code: string): Observable<User> {
+    return this.http
+      .post<void>(`${this.api}/2fa/disable`, { password, code })
+      .pipe(switchMap(() => this.loadUser()));
   }
 
   register(email: string, password: string): Observable<User> {

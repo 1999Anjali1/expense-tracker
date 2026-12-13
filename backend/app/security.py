@@ -30,9 +30,12 @@ def create_access_token(user_id: int, version: int = 0) -> str:
 
 
 def read_access_token(token: str) -> tuple[int, int] | None:
-    """Return (user id, version) from a valid token, or None if it is wrong or expired."""
+    """Return (user id, version) from a valid token, or None if it is wrong or expired.
+    Tokens made for another purpose (e.g. the 2FA step) are refused."""
     try:
         payload = jwt.decode(token, settings.secret_key, algorithms=[ALGORITHM])
+        if payload.get("purpose") is not None:
+            return None
         return int(payload["sub"]), int(payload.get("ver", 0))
     except (jwt.InvalidTokenError, KeyError, ValueError, TypeError):
         return None

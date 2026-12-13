@@ -1,5 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { errorMessage } from '../../core/api-error';
@@ -8,7 +8,7 @@ import { safeReturnUrl } from '../../core/return-url';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [FormsModule, ReactiveFormsModule, RouterLink],
   templateUrl: './login.html',
   styleUrl: '../auth-page.css',
 })
@@ -22,6 +22,9 @@ export class LoginPage {
     password: ['', Validators.required],
   });
   protected readonly loading = signal(false);
+  /** Set when the password was right but a code from the authenticator app is needed. */
+  protected readonly challenge = signal<string | null>(null);
+  protected readonly code = signal('');
   protected readonly error = signal('');
 
   submit(): void {
@@ -33,11 +36,45 @@ export class LoginPage {
     this.error.set('');
     const { email, password } = this.form.getRawValue();
     this.auth.login(email, password).subscribe({
-      next: () => this.router.navigateByUrl(safeReturnUrl(this.route.snapshot.queryParamMap.get('returnUrl'))),
+      next: (result) => {
+        if (result.twoFactor) {
+          this.challenge.set(result.challenge); // show the code step
+          this.loading.set(false);
+        } else {
+          this.goOn();
+        }
+      },
       error: (err) => {
         this.error.set(errorMessage(err));
         this.loading.set(false);
       },
     });
+  }
+
+  submitCode(): void {
+    const challenge = this.challenge();
+    if (!challenge || this.code().trim().length < 6) {
+      this.error.set('Enter the 6-digit code from your app, or a backup code.');
+      return;
+    }
+    this.loading.set(true);
+    this.error.set('');
+    this.auth.loginWithCode(challenge, this.code().trim()).subscribe({
+      next: () => this.goOn(),
+      error: (err) => {
+        this.error.set(errorMessage(err));
+        this.loading.set(false);
+        if (err?.error?.detail?.includes('start again')) this.startAgain();
+      },
+    });
+  }
+
+  startAgain(): void {
+    this.challenge.set(null);
+    this.code.set('');
+  }
+
+  private goOn(): void {
+    this.router.navigateByUrl(safeReturnUrl(this.route.snapshot.queryParamMap.get('returnUrl')));
   }
 }

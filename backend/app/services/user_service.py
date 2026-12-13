@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.models import (
     Account,
+    BackupCode,
     Budget,
     CategoryBudget,
     Expense,
@@ -65,7 +66,8 @@ def change_password(db: Session, user: User, current: str, new: str) -> bool:
 # so it also works on SQLite, where foreign keys are not enforced by default.
 # Contributions come before goals because they point to a goal.
 USER_TABLES = (Expense, Income, Budget, CategoryBudget, RecurringExpense, RefreshToken,
-               GoalContribution, SavingsGoal, PasswordResetToken, Transfer, Account)
+               GoalContribution, SavingsGoal, PasswordResetToken, Transfer, Account,
+               BackupCode)
 
 
 def delete_account(db: Session, user: User) -> None:

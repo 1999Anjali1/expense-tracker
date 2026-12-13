@@ -159,6 +159,7 @@ class UserRead(BaseModel):
     email: str
     currency: Currency
     bill_reminders: bool
+    totp_enabled: bool
 
 
 class SettingsUpdate(BaseModel):
@@ -189,6 +190,36 @@ class Token(BaseModel):
     access_token: str
     token_type: str = "bearer"
     expires_in: int = 0   # seconds until the access token expires
+
+
+class TwoFactorChallenge(BaseModel):
+    """Password was right, but the account has 2FA: send `challenge` + a code to
+    /api/auth/login/2fa to finish logging in. The challenge is valid for 5 minutes."""
+    two_factor_required: bool = True
+    challenge: str
+
+
+class TwoFactorLogin(BaseModel):
+    challenge: str = Field(min_length=10, max_length=2000)
+    code: str = Field(min_length=6, max_length=20)   # 6 digits, or a backup code
+
+
+class TwoFactorSetup(BaseModel):
+    secret: str          # to type in by hand if the QR code cannot be scanned
+    otpauth_uri: str
+    qr_png: str          # data:image/png;base64,... for an <img>
+
+
+class TwoFactorCode(BaseModel):
+    code: str = Field(min_length=6, max_length=20)
+
+
+class TwoFactorDisable(TwoFactorCode):
+    password: str
+
+
+class BackupCodes(BaseModel):
+    backup_codes: list[str]   # shown ONCE; only hashes are stored
 
 
 class SessionRead(BaseModel):

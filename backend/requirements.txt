@@ -8,3 +8,6 @@ pwdlib[argon2]
 python-multipart
 email-validator
 psycopg[binary]
+pyotp
+segno
+cryptography

@@ -20,3 +20,12 @@ code { background: #fdecea; padding: 1px 5px; border-radius: 4px; }
 .small { font-size: 12px; margin-top: 2px; }
 .everywhere { margin-top: 4px; }
 .check { display: flex; gap: 10px; align-items: center; font-size: 14px; margin-bottom: 12px; }
+.steps { padding-left: 18px; display: flex; flex-direction: column; gap: 14px; font-size: 14px; }
+.qr { display: block; margin: 10px 0 6px; border: 1px solid var(--border); border-radius: 8px; }
+.key { word-break: break-all; background: var(--light); padding: 1px 6px; border-radius: 4px; }
+.inline-form { display: flex; gap: 8px; margin-top: 8px; }
+.inline-form input { width: 120px; letter-spacing: 3px; font-size: 16px; }
+.backup { background: #fff8e1; border-radius: 8px; padding: 12px 14px; margin: 12px 0; font-size: 14px; }
+.codes { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, max-content); gap: 6px 24px; margin: 10px 0; }
+.codes code { font-size: 15px; letter-spacing: 1px; }
+.tf-manage { margin-top: 12px; }

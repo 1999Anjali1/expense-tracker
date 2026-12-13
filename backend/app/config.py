@@ -33,6 +33,9 @@ class Settings(BaseSettings):
     reset_token_minutes: int = 30
     reminder_days_before: int = 3
 
+    # Shared demo logins: others must not be able to lock them (password, 2FA, deleting)
+    demo_emails: list[str] = ["demo@example.com", "partner@example.com"]
+
     # ---- Login protection ----
     login_window_minutes: int = 15
     login_max_failures_per_email: int = 5    # wrong passwords for one account in the window

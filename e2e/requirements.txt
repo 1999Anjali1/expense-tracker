@@ -3,3 +3,4 @@
 #   python -m playwright install chromium
 pytest
 pytest-playwright
+pyotp

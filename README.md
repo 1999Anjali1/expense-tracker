@@ -156,6 +156,12 @@ docker-compose.yml  app + PostgreSQL
   balance is "paid − own shares ± payments"; splits are exact to the cent and "who pays whom"
   uses the fewest payments. Invites are single-use, hashed, expire in 7 days and work only for
   the invited email. After login, only in-app return paths are allowed (no open redirect).
+- **Two-factor login (TOTP):** scan a QR code with an authenticator app; the secret is stored
+  encrypted (Fernet, key derived from `SECRET_KEY`), each 30-second code works only once
+  (no replay), and 10 one-time backup codes are stored as keyed hashes. Login becomes two
+  steps: the password gives a 5-minute "challenge" token, the code turns it into a session.
+  Wrong codes count towards the login lock. The shared demo logins cannot turn on 2FA,
+  change the password or be deleted, so nobody can lock them for others.
 - **Login protection:** 5 wrong passwords for one email, or 20 from one IP address, within
   15 minutes means waiting (HTTP 429 with `Retry-After`). Unknown emails count the same, so
   nothing is revealed. Failed attempts live in the database (they survive restarts). Behind

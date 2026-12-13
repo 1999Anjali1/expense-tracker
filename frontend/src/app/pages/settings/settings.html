@@ -41,6 +41,64 @@
   }
 </section>
 
+<!-- Two-factor login -->
+<section class="card">
+  <h3>Two-factor login</h3>
+  @if (auth.user()?.totp_enabled) {
+    <p><span class="badge">On ✓</span> Logging in needs your password <strong>and</strong> a code from your authenticator app.</p>
+    @if (codesLeft() !== null) {
+      <p class="muted small">{{ codesLeft() }} backup code(s) left.</p>
+    }
+  } @else if (!tfSetup()) {
+    <p class="muted">Add a second step to logging in: a 6-digit code from an app such as Google Authenticator or Microsoft Authenticator.</p>
+    <button type="button" (click)="startTwoFactor()">Turn on two-factor login</button>
+  }
+
+  @if (tfSetup(); as setup) {
+    <ol class="steps">
+      <li>Open your authenticator app and scan this QR code.
+        <img [src]="setup.qr_png" alt="QR code for the authenticator app" class="qr" width="200" height="200" />
+        <span class="muted small">Can't scan it? Type this key instead: <code class="key">{{ setup.secret }}</code></span>
+      </li>
+      <li>Type the 6-digit code the app shows:
+        <form class="inline-form" (ngSubmit)="confirmTwoFactor()">
+          <input name="tfCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="Code from the app"
+                 [ngModel]="tfCode()" (ngModelChange)="tfCode.set($event)" />
+          <button type="submit">Confirm</button>
+        </form>
+      </li>
+    </ol>
+  }
+
+  @if (backupCodes(); as codes) {
+    <div class="backup">
+      <p><strong>Save these backup codes now.</strong> Each one works once, if you lose your phone. They will not be shown again.</p>
+      <ul class="codes">
+        @for (c of codes; track c) { <li><code>{{ c }}</code></li> }
+      </ul>
+      <button type="button" class="secondary" (click)="downloadCodes()">Download as a text file</button>
+    </div>
+  }
+
+  @if (auth.user()?.totp_enabled) {
+    <form class="stack tf-manage" (ngSubmit)="$event.preventDefault()">
+      <label>Current code from the app (or a backup code)
+        <input name="manageCode" autocomplete="one-time-code" maxlength="20" aria-label="Current code"
+               [ngModel]="tfCode()" (ngModelChange)="tfCode.set($event)" />
+      </label>
+      <button type="button" class="secondary" (click)="regenerateCodes()">Make new backup codes</button>
+      <label>Password (needed to turn it off)
+        <input type="password" name="tfPassword" autocomplete="current-password"
+               [ngModel]="tfPassword()" (ngModelChange)="tfPassword.set($event)" />
+      </label>
+      <button type="button" class="delete" (click)="turnOffTwoFactor()">Turn off two-factor login</button>
+    </form>
+  }
+
+  @if (tfMessage()) { <p class="ok-message">{{ tfMessage() }}</p> }
+  @if (tfError()) { <p class="error">{{ tfError() }}</p> }
+</section>
+
 <!-- Sessions -->
 <section class="card">
   <h3>Where you're logged in</h3>
