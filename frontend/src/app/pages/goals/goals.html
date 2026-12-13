@@ -1,0 +1,113 @@
+<div class="heading">
+  <h2>Savings goals</h2>
+  @if (goals().length) {
+    <span class="muted">Saved {{ totalSaved() | money }} of {{ totalTarget() | money }} across {{ goals().length }} goal(s)</span>
+  }
+</div>
+
+<section class="card form-card">
+  <h3>{{ editing() ? 'Edit "' + editing()?.name + '"' : 'New goal' }}</h3>
+  <form [formGroup]="form" (ngSubmit)="save()">
+    <label class="wide">What are you saving for?
+      <input formControlName="name" placeholder="e.g. Trip to India" maxlength="60" />
+    </label>
+    <label>Target amount
+      <input type="number" formControlName="target_amount" min="1" step="1" />
+    </label>
+    <label>By (optional)
+      <input type="date" formControlName="target_date" />
+    </label>
+    @if (!editing()) {
+      <label>Already saved
+        <input type="number" formControlName="starting_amount" min="0" step="1" />
+      </label>
+    }
+    <div class="buttons">
+      <button type="submit" [disabled]="saving()">{{ editing() ? 'Save changes' : 'Add goal' }}</button>
+      @if (editing()) {
+        <button type="button" class="secondary" (click)="cancelEdit()">Cancel</button>
+      }
+    </div>
+    @if (form.touched && form.invalid) {
+      <p class="error wide">Enter a name and a target above 0.</p>
+    }
+  </form>
+</section>
+
+@if (message()) {
+  <p class="ok-message">{{ message() }}</p>
+}
+@if (error()) {
+  <p class="error banner">{{ error() }}</p>
+}
+
+<div class="cards">
+  @for (goal of goals(); track goal.id) {
+    <section class="card goal" [attr.data-status]="goal.status">
+      <header>
+        <h3>{{ goal.name }}</h3>
+        <span class="chip" [attr.data-status]="goal.status">{{ statusText[goal.status] }}</span>
+      </header>
+
+      <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"
+           [attr.aria-valuenow]="goal.percent" [attr.aria-label]="goal.name + ' progress'">
+        <div class="fill" [style.width.%]="goal.percent"></div>
+      </div>
+      <p class="numbers">
+        <strong>{{ goal.saved | money }}</strong> of {{ goal.target_amount | money }}
+        <span class="percent">{{ goal.percent }}%</span>
+      </p>
+
+      <p class="plan">
+        @switch (goal.status) {
+          @case ('ACHIEVED') { Target reached. Well done! }
+          @case ('OVERDUE') {
+            The date ({{ goal.target_date | date: 'd MMM y' }}) has passed · {{ goal.remaining | money }} to go
+          }
+          @default {
+            @if (goal.target_date) {
+              By {{ goal.target_date | date: 'd MMM y' }} ·
+              save <strong>{{ goal.monthly_needed | money }}</strong> a month
+              ({{ goal.months_left }} month{{ goal.months_left === 1 ? '' : 's' }} left)
+            } @else {
+              {{ goal.remaining | money }} to go · no target date
+            }
+          }
+        }
+      </p>
+
+      <div class="move">
+        <input #amount type="number" min="1" step="1" placeholder="Amount"
+               [attr.aria-label]="'Amount for ' + goal.name" />
+        <button type="button" (click)="move(goal, amount, 1)">Add</button>
+        <button type="button" class="secondary" (click)="move(goal, amount, -1)"
+                [disabled]="goal.saved <= 0">Withdraw</button>
+      </div>
+
+      <div class="links">
+        <button type="button" class="link" (click)="showHistory(goal)">
+          {{ historyFor() === goal.id ? 'Hide history' : 'History' }}
+        </button>
+        <button type="button" class="link" (click)="edit(goal)">Edit</button>
+        <button type="button" class="link danger-link" (click)="remove(goal)">Delete</button>
+      </div>
+
+      @if (historyFor() === goal.id) {
+        <ul class="history">
+          @for (row of history(); track row.id) {
+            <li>
+              <span>{{ row.made_on | date: 'd MMM y' }}</span>
+              <span [class.out]="row.amount < 0">{{ row.amount > 0 ? '+' : '−' }}{{ (row.amount < 0 ? -row.amount : row.amount) | money }}</span>
+            </li>
+          } @empty {
+            <li class="muted">No money added yet.</li>
+          }
+        </ul>
+      }
+    </section>
+  } @empty {
+    @if (!loading()) {
+      <p class="muted">No goals yet. Add your first one above — a trip, a car, an emergency fund…</p>
+    }
+  }
+</div>

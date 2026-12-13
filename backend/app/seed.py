@@ -12,12 +12,20 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.database import SessionLocal
-from app.models import Category, CategoryBudget, IncomeSource, RecurringExpense
-from app.schemas import ExpenseCreate, IncomeCreate, RecurringCreate, UserCreate
+from app.models import Category, CategoryBudget, IncomeSource, RecurringExpense, SavingsGoal
+from app.schemas import (
+    ContributionIn,
+    ExpenseCreate,
+    GoalCreate,
+    IncomeCreate,
+    RecurringCreate,
+    UserCreate,
+)
 from app.services import (
     budget_service,
     category_budget_service,
     expense_service,
+    goal_service,
     income_service,
     recurring_service,
     user_service,
@@ -73,6 +81,18 @@ def add_recurring(db: Session, user_id: int, today: date) -> None:
         recurring_service.create_recurring(db, user_id, data)
 
 
+def add_goals(db: Session, user_id: int, today: date) -> None:
+    """A goal with a date (about six months away) and one without."""
+    in_six_months = date(today.year + (today.month + 5) // 12, (today.month + 5) % 12 + 1, 1)
+    trip = goal_service.create_goal(
+        db, user_id, GoalCreate(name="Trip to India", target_amount=5000,
+                                target_date=in_six_months, starting_amount=800), today)
+    goal_service.add_contribution(db, trip, ContributionIn(amount=400, made_on=today))
+    goal_service.create_goal(
+        db, user_id, GoalCreate(name="Emergency fund", target_amount=10000,
+                                starting_amount=3000), today)
+
+
 def seed() -> None:
     today = date.today()
     last_month = today.replace(day=1) - timedelta(days=1)
@@ -101,6 +121,10 @@ def seed() -> None:
         if has_recurring is None:
             add_recurring(db, user.id, today)
             print("Added demo recurring expenses (Netflix, gym).")
+
+        if db.scalar(select(SavingsGoal.id).where(SavingsGoal.user_id == user.id)) is None:
+            add_goals(db, user.id, today)
+            print("Added demo savings goals (Trip to India, Emergency fund).")
 
 
 if __name__ == "__main__":

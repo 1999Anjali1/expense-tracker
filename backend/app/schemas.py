@@ -270,3 +270,62 @@ class MonthComparison(BaseModel):
     change: float
     change_percent: float | None
     categories: list[CategoryChange]   # every category, biggest change first
+
+
+# ---------- Savings goals ----------
+class GoalStatus(StrEnum):
+    ON_TRACK = "ON_TRACK"        # still time left (or no date)
+    ACHIEVED = "ACHIEVED"        # saved >= target
+    OVERDUE = "OVERDUE"          # the date has passed and the goal is not reached
+
+
+class GoalIn(BaseModel):
+    name: str = Field(min_length=1, max_length=60)
+    target_amount: float = Field(gt=0, le=100_000_000)
+    target_date: date | None = None
+
+    @field_validator("name")
+    @classmethod
+    def strip_name(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("The name cannot be empty")
+        return value
+
+
+class GoalCreate(GoalIn):
+    starting_amount: float = Field(default=0, ge=0, le=100_000_000)   # already saved
+
+
+class GoalRead(BaseModel):
+    id: int
+    name: str
+    target_amount: float
+    target_date: date | None
+    saved: float
+    remaining: float
+    percent: float
+    months_left: int | None      # None without a date; 0 when the date has passed
+    monthly_needed: float | None  # "save this much a month to reach it on time"
+    status: GoalStatus
+
+
+class ContributionIn(BaseModel):
+    """Positive = add money, negative = take money out."""
+    amount: float = Field(ge=-100_000_000, le=100_000_000)
+    made_on: date = Field(default_factory=date.today)
+
+    @field_validator("amount")
+    @classmethod
+    def not_zero(cls, value: float) -> float:
+        if value == 0:
+            raise ValueError("The amount cannot be 0")
+        return round(value, 2)
+
+
+class ContributionRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    amount: float
+    made_on: date

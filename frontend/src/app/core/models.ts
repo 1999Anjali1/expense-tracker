@@ -171,3 +171,32 @@ export interface Session {
   last_active: string;
   current: boolean; // the browser you are using now
 }
+
+// ---------- Savings goals ----------
+export type GoalStatus = 'ON_TRACK' | 'ACHIEVED' | 'OVERDUE';
+
+export interface Goal {
+  id: number;
+  name: string;
+  target_amount: number;
+  target_date: string | null;
+  saved: number;
+  remaining: number;
+  percent: number;
+  months_left: number | null;
+  monthly_needed: number | null; // save this much a month to reach it on time
+  status: GoalStatus;
+}
+
+export interface GoalInput {
+  name: string;
+  target_amount: number;
+  target_date: string | null;
+  starting_amount?: number;
+}
+
+export interface Contribution {
+  id: number;
+  amount: number; // negative = money taken out
+  made_on: string;
+}

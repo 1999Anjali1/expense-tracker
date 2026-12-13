@@ -6,9 +6,11 @@ from app.models import (
     Budget,
     CategoryBudget,
     Expense,
+    GoalContribution,
     Income,
     RecurringExpense,
     RefreshToken,
+    SavingsGoal,
     User,
 )
 from app.schemas import UserCreate
@@ -53,7 +55,9 @@ def change_password(db: Session, user: User, current: str, new: str) -> bool:
 
 # Every table that holds a user's data. Deleted explicitly (not only by ON DELETE CASCADE),
 # so it also works on SQLite, where foreign keys are not enforced by default.
-USER_TABLES = (Expense, Income, Budget, CategoryBudget, RecurringExpense, RefreshToken)
+# Contributions come before goals because they point to a goal.
+USER_TABLES = (Expense, Income, Budget, CategoryBudget, RecurringExpense, RefreshToken,
+               GoalContribution, SavingsGoal)
 
 
 def delete_account(db: Session, user: User) -> None:

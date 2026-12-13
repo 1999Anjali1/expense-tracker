@@ -134,3 +134,30 @@ class RefreshToken(Base):
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     replaced_by_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+
+
+class SavingsGoal(Base):
+    """Something to save for, e.g. "Trip to India: 5,000 by June". The date is optional."""
+    __tablename__ = "savings_goals"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    name: Mapped[str] = mapped_column(String(60))
+    target_amount: Mapped[float] = mapped_column(Numeric(12, 2, asdecimal=False))
+    target_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class GoalContribution(Base):
+    """Money put into a goal (positive) or taken out of it (negative).
+
+    The saved amount is the SUM of these rows, so there is always a history.
+    """
+    __tablename__ = "goal_contributions"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    goal_id: Mapped[int] = mapped_column(ForeignKey("savings_goals.id", ondelete="CASCADE"),
+                                         index=True)
+    amount: Mapped[float] = mapped_column(Numeric(12, 2, asdecimal=False))
+    made_on: Mapped[date] = mapped_column(Date)

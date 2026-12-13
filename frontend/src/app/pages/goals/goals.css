@@ -1,0 +1,32 @@
+.heading { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+.heading h2 { margin: 0; color: var(--blue); }
+.card h3 { margin: 0; color: var(--blue); font-size: 16px; }
+.form-card { margin-bottom: 16px; }
+.form-card h3 { margin-bottom: 12px; }
+form { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr auto; gap: 10px; align-items: end; }
+form label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; min-width: 0; }
+form input { width: 100%; min-width: 0; box-sizing: border-box; }
+.buttons { display: flex; gap: 8px; }
+.ok-message { color: var(--ok); font-size: 13px; }
+.banner { background: #fdecea; padding: 10px; border-radius: 8px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; align-items: start; }
+.goal header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+.chip { font-size: 12px; border-radius: 10px; padding: 2px 8px; background: #e3f2fd; color: var(--blue); white-space: nowrap; }
+.chip[data-status='ACHIEVED'] { background: #e8f5e9; color: var(--ok); }
+.chip[data-status='OVERDUE'] { background: #fff3e0; color: #8a5300; }
+.bar { height: 14px; background: #e9edf2; border-radius: 7px; overflow: hidden; }
+.fill { height: 100%; background: var(--blue); border-radius: 7px; transition: width 0.4s; }
+.goal[data-status='ACHIEVED'] .fill { background: var(--ok); }
+.goal[data-status='OVERDUE'] .fill { background: var(--warn); }
+.numbers { margin: 10px 0 4px; font-size: 15px; display: flex; gap: 6px; align-items: baseline; }
+.percent { margin-left: auto; font-weight: 700; color: var(--blue); }
+.plan { font-size: 13px; color: #444; margin: 0 0 12px; min-height: 18px; }
+.move { display: flex; gap: 8px; }
+.move input { flex: 1; min-width: 0; }
+.links { display: flex; gap: 14px; margin-top: 10px; }
+.danger-link { color: var(--over) !important; }
+.history { list-style: none; padding: 0; margin: 10px 0 0; border-top: 1px solid var(--border); font-size: 13px; }
+.history li { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--border); }
+.out { color: var(--over); }
+@media (max-width: 900px) { form { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .wide { grid-column: 1 / -1; } }
+@media (max-width: 480px) { form { grid-template-columns: minmax(0, 1fr); } .cards { grid-template-columns: minmax(0, 1fr); } }
