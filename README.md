@@ -11,11 +11,16 @@ and **PostgreSQL**, with automated tests and CI/CD.
 
 ## Features
 
-- Register and log in (JWT authentication, Argon2 password hashing)
+- Register and log in: short-lived JWT access token + rotating refresh token in an httpOnly cookie, Argon2 password hashing
+- See where you're logged in, log out one device, or **log out everywhere**
 - Each user sees only their own data
-- Add, edit, delete and filter expenses by month and category
-- Monthly budget with OK / WARNING / OVER_BUDGET status
-- Summary report: totals by category, month-by-month totals, top expenses
+- Expenses page with search, filters, sorting and pagination
+- Dashboard with income, spending and savings, a category chart and a 12-month trend
+- Income tracking and savings rate
+- Monthly budget overall **and per category**, with progress bars and warnings
+- Recurring expenses (rent, subscriptions) added automatically by a background job
+- Reports: year overview, month vs previous month, CSV export
+- Settings: currency, change password, delete account
 - Interactive API documentation at `/docs`
 
 ## Architecture
@@ -133,9 +138,18 @@ docker-compose.yml  app + PostgreSQL
 - **Alembic migrations**, checked in CI so a model change without a migration fails the build.
 - **Data is scoped by user** in every query; another user's expense returns 404, not 403.
 - **One container** serves Angular and the API: one URL, no CORS in production.
-- The JWT is kept in `sessionStorage` for simplicity; an httpOnly cookie with refresh tokens would be the next step for stronger security.
+- **Login tokens:** the access token lives 15 minutes and only in memory (never in `localStorage`).
+  The refresh token is an httpOnly, Secure, SameSite=Strict cookie limited to `/api/auth`,
+  stored in the database only as a SHA-256 hash, and **rotated** on every use. If an old,
+  already-rotated token is used again, all of that user's sessions end (theft detection).
+  A `token_version` on the user makes "log out everywhere" and a password change cancel
+  access tokens immediately.
+- **Dev proxy:** `ng serve` forwards `/api` to the backend (`proxy.conf.json`), so the app and
+  API share one origin in development too, exactly like production.
 
 ## History
 
 - **v1.0** – Python terminal app + FastAPI dashboard ([release](https://github.com/1999Anjali1/expense-tracker/releases/tag/v1.0))
 - **v2.0** – full rebuild: layered FastAPI, PostgreSQL, Alembic, JWT auth, Angular 22, Docker, CI/CD
+- **After v2.0** – eight features: Expenses page, charts, income, budgets per category,
+  recurring expenses, reports, settings, and refresh tokens with "log out everywhere"

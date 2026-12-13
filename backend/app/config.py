@@ -10,7 +10,10 @@ class Settings(BaseSettings):
 
     # Used to sign login tokens. MUST be changed in production (set SECRET_KEY).
     secret_key: str = "dev-only-secret-key-change-me-in-production-0123456789"
-    access_token_expire_minutes: int = 60
+    # Short-lived access token (sent as "Authorization: Bearer ...", kept only in memory)
+    access_token_expire_minutes: int = 15
+    # Long-lived refresh token (httpOnly cookie, rotated on every use)
+    refresh_token_expire_days: int = 7
 
     # How often the background job adds due recurring expenses. 0 turns the job off.
     recurring_check_hours: float = 6

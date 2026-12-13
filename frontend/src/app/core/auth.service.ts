@@ -1,21 +1,27 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { Observable, switchMap, tap } from 'rxjs';
+import { Observable, catchError, finalize, map, of, shareReplay, switchMap, tap } from 'rxjs';
 
 import { environment } from '../../environments/environment';
-import { Currency, TokenResponse, User } from './models';
+import { Currency, Session, TokenResponse, User } from './models';
 
-const TOKEN_KEY = 'expense-tracker-token';
-
+/**
+ * Login state.
+ *
+ * - The ACCESS token (valid 15 minutes) is kept only in memory, never in localStorage or
+ *   sessionStorage, so a malicious script cannot steal it from storage.
+ * - The REFRESH token is an httpOnly cookie that only the server can read. When the access
+ *   token runs out (or after a page reload) we call /auth/refresh to get a new one.
+ */
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
-  private readonly api = environment.apiUrl;
+  private readonly api = `${environment.apiUrl}/auth`;
 
-  // The JWT. Kept in sessionStorage so a page refresh keeps you logged in (until the tab closes).
-  private readonly tokenSignal = signal<string | null>(sessionStorage.getItem(TOKEN_KEY));
+  private readonly tokenSignal = signal<string | null>(null);
+  private refreshInFlight: Observable<string> | null = null;
 
   readonly token = this.tokenSignal.asReadonly();
   readonly isLoggedIn = computed(() => this.tokenSignal() !== null);
@@ -26,54 +32,98 @@ export class AuthService {
   login(email: string, password: string): Observable<User> {
     // The login endpoint expects a form (OAuth2 standard), not JSON
     const body = new HttpParams().set('username', email).set('password', password);
-    return this.http.post<TokenResponse>(`${this.api}/auth/login`, body).pipe(
-      tap((response) => this.saveToken(response.access_token)),
+    return this.http.post<TokenResponse>(`${this.api}/login`, body).pipe(
+      tap((response) => this.setToken(response.access_token)),
       switchMap(() => this.loadUser()),
     );
   }
 
   register(email: string, password: string): Observable<User> {
-    return this.http.post<User>(`${this.api}/auth/register`, { email, password });
+    return this.http.post<User>(`${this.api}/register`, { email, password });
   }
 
   loadUser(): Observable<User> {
-    return this.http.get<User>(`${this.api}/auth/me`).pipe(tap((user) => this.user.set(user)));
+    return this.http.get<User>(`${this.api}/me`).pipe(tap((user) => this.user.set(user)));
+  }
+
+  /**
+   * Get a new access token using the refresh cookie. If several requests need it at the
+   * same moment, they all share ONE call (the server would reject a second, rotated cookie).
+   */
+  refresh(): Observable<string> {
+    if (!this.refreshInFlight) {
+      this.refreshInFlight = this.http.post<TokenResponse>(`${this.api}/refresh`, {}).pipe(
+        map((response) => response.access_token),
+        tap((token) => this.setToken(token)),
+        finalize(() => (this.refreshInFlight = null)),
+        shareReplay(1),
+      );
+    }
+    return this.refreshInFlight;
+  }
+
+  /** Runs once when the app starts: if the browser still has a session, log back in quietly. */
+  restoreSession(): Observable<User | null> {
+    return this.refresh().pipe(
+      switchMap(() => this.loadUser()),
+      catchError(() => of(null)), // no cookie or it expired: show the login page
+    );
+  }
+
+  /** Log out this browser (the server forgets its refresh token). */
+  logout(): void {
+    this.http.post(`${this.api}/logout`, {}).subscribe({ error: () => {} });
+    this.endLocalSession();
+  }
+
+  /** Log out every browser and device, this one included. */
+  logoutEverywhere(): Observable<void> {
+    return this.http.post<void>(`${this.api}/logout-all`, {}).pipe(tap(() => this.endLocalSession()));
+  }
+
+  sessions(): Observable<Session[]> {
+    return this.http.get<Session[]>(`${this.api}/sessions`);
+  }
+
+  endSession(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.api}/sessions/${id}`);
   }
 
   currencies(): Observable<Currency[]> {
-    return this.http.get<Currency[]>(`${this.api}/auth/currencies`);
+    return this.http.get<Currency[]>(`${this.api}/currencies`);
   }
 
   /** Save the currency; every page updates at once because `user` is a signal. */
   setCurrency(currency: Currency): Observable<User> {
-    return this.http
-      .patch<User>(`${this.api}/auth/me`, { currency })
-      .pipe(tap((user) => this.user.set(user)));
+    return this.http.patch<User>(`${this.api}/me`, { currency }).pipe(tap((user) => this.user.set(user)));
   }
 
+  /** Other devices are logged out; this one receives a fresh token. */
   changePassword(currentPassword: string, newPassword: string): Observable<void> {
-    return this.http.put<void>(`${this.api}/auth/me/password`, {
-      current_password: currentPassword,
-      new_password: newPassword,
-    });
-  }
-
-  /** Delete the account and all its data on the server, then log out here. */
-  deleteAccount(password: string): Observable<void> {
     return this.http
-      .delete<void>(`${this.api}/auth/me`, { body: { password } })
-      .pipe(tap(() => this.logout()));
+      .put<TokenResponse>(`${this.api}/me/password`, {
+        current_password: currentPassword,
+        new_password: newPassword,
+      })
+      .pipe(
+        tap((response) => this.setToken(response.access_token)),
+        map(() => undefined),
+      );
   }
 
-  logout(): void {
-    sessionStorage.removeItem(TOKEN_KEY);
+  /** Delete the account and all its data on the server, then leave. */
+  deleteAccount(password: string): Observable<void> {
+    return this.http.delete<void>(`${this.api}/me`, { body: { password } }).pipe(tap(() => this.endLocalSession()));
+  }
+
+  setToken(token: string): void {
+    this.tokenSignal.set(token);
+  }
+
+  /** Forget everything in this tab and go to the login page. */
+  endLocalSession(): void {
     this.tokenSignal.set(null);
     this.user.set(null);
     this.router.navigate(['/login']);
-  }
-
-  private saveToken(token: string): void {
-    sessionStorage.setItem(TOKEN_KEY, token);
-    this.tokenSignal.set(token);
   }
 }

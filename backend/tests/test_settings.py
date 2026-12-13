@@ -34,7 +34,8 @@ def test_change_password(client, anon_client):
     email = client.get("/api/auth/me").json()["email"]
     response = client.put("/api/auth/me/password",
                           json={"current_password": PASSWORD, "new_password": NEW_PASSWORD})
-    assert response.status_code == 204
+    assert response.status_code == 200
+    assert response.json()["access_token"]                          # this device stays logged in
     assert login_status(anon_client, email, PASSWORD) == 401        # the old one stops working
     assert login_status(anon_client, email, NEW_PASSWORD) == 200
 

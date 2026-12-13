@@ -56,6 +56,7 @@ export interface User {
 export interface TokenResponse {
   access_token: string;
   token_type: string;
+  expires_in?: number;
 }
 
 // ---------- Search (Expenses page) ----------
@@ -160,4 +161,13 @@ export interface MonthComparison {
   change: number;
   change_percent: number | null;
   categories: CategoryChange[];
+}
+
+// ---------- Login sessions (Settings page) ----------
+export interface Session {
+  id: number;
+  user_agent: string;
+  session_started: string; // when this browser logged in
+  last_active: string;
+  current: boolean; // the browser you are using now
 }

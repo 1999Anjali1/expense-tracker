@@ -16,6 +16,8 @@ from app.database import Base, get_db
 from app.main import app
 
 PASSWORD = "secret-pass-123"
+# HTTPS like production, so the "Secure" refresh cookie is sent back by the test client.
+BASE_URL = "https://testserver"
 
 
 @pytest.fixture
@@ -42,7 +44,7 @@ def anon_client() -> Iterator[TestClient]:
             db.close()
 
     app.dependency_overrides[get_db] = override_get_db   # use the test database instead
-    yield TestClient(app)
+    yield TestClient(app, base_url=BASE_URL)
     app.dependency_overrides.clear()
     Base.metadata.drop_all(engine)
     engine.dispose()                                     # close the test database
@@ -56,7 +58,7 @@ def login_as(anon_client: TestClient) -> Callable[[str], TestClient]:
         token = anon_client.post(
             "/api/auth/login", data={"username": email, "password": PASSWORD}
         ).json()["access_token"]
-        return TestClient(app, headers={"Authorization": f"Bearer {token}"})
+        return TestClient(app, base_url=BASE_URL, headers={"Authorization": f"Bearer {token}"})
     return _login
 
 
@@ -64,3 +66,11 @@ def login_as(anon_client: TestClient) -> Callable[[str], TestClient]:
 def client(login_as: Callable[[str], TestClient]) -> TestClient:
     """A client logged in as anjali@example.com (used by most tests)."""
     return login_as("anjali@example.com")
+
+
+@pytest.fixture
+def db_session(anon_client: TestClient) -> Iterator[Session]:
+    """A session on the same test database, to look at or change rows directly."""
+    db = next(app.dependency_overrides[get_db]())
+    yield db
+    db.close()

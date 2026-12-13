@@ -21,11 +21,12 @@ def get_current_user(token: Annotated[str, Depends(oauth2_scheme)], db: DbSessio
         detail="Not logged in or the session has expired",
         headers={"WWW-Authenticate": "Bearer"},
     )
-    user_id = read_access_token(token)
-    if user_id is None:
+    claims = read_access_token(token)
+    if claims is None:
         raise not_logged_in
+    user_id, version = claims
     user = db.get(User, user_id)
-    if user is None:
+    if user is None or user.token_version != version:   # deleted, or logged out everywhere
         raise not_logged_in
     return user
 

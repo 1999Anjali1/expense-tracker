@@ -23,6 +23,35 @@
   }
 </section>
 
+<!-- Sessions -->
+<section class="card">
+  <h3>Where you're logged in</h3>
+  <p class="muted">Each browser or device stays logged in for up to 7 days.</p>
+  <ul class="sessions">
+    @for (session of sessions(); track session.id) {
+      <li>
+        <div>
+          <strong>{{ describeDevice(session.user_agent) }}</strong>
+          @if (session.current) {
+            <span class="badge">This device</span>
+          }
+          <div class="muted small">
+            Logged in {{ session.session_started | date: 'd MMM y, HH:mm' }} ·
+            last active {{ session.last_active | date: 'd MMM, HH:mm' }}
+          </div>
+        </div>
+        @if (!session.current) {
+          <button type="button" class="secondary" (click)="endSession(session)">Log out</button>
+        }
+      </li>
+    }
+  </ul>
+  @if (sessionMessage()) {
+    <p class="ok-message">{{ sessionMessage() }}</p>
+  }
+  <button type="button" class="secondary everywhere" (click)="logoutEverywhere()">Log out everywhere</button>
+</section>
+
 <!-- Password -->
 <section class="card">
   <h3>Change password</h3>

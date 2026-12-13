@@ -1,5 +1,5 @@
 """API data shapes (Pydantic schemas): what the API accepts and returns."""
-from datetime import date
+from datetime import date, datetime
 from enum import StrEnum
 from typing import Literal, get_args
 
@@ -174,6 +174,16 @@ class AccountDelete(BaseModel):
 class Token(BaseModel):
     access_token: str
     token_type: str = "bearer"
+    expires_in: int = 0   # seconds until the access token expires
+
+
+class SessionRead(BaseModel):
+    """One logged-in browser or device, for the Settings page."""
+    id: int
+    user_agent: str
+    session_started: datetime   # when this browser logged in
+    last_active: datetime       # when its token was last refreshed
+    current: bool               # True for the browser making this request
 
 
 # ---------- Search results (one page at a time) ----------

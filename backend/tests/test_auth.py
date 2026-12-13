@@ -52,7 +52,8 @@ def test_categories_are_public(anon_client):
 
 
 def test_token_round_trip():
-    assert read_access_token(create_access_token(42)) == 42
+    assert read_access_token(create_access_token(42)) == (42, 0)
+    assert read_access_token(create_access_token(42, version=3)) == (42, 3)
     assert read_access_token("garbage") is None
 
 

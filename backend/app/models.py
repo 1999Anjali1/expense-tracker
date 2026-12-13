@@ -7,6 +7,7 @@ from sqlalchemy import (
     Date,
     DateTime,
     ForeignKey,
+    Integer,
     Numeric,
     SmallInteger,
     String,
@@ -43,6 +44,8 @@ class User(Base):
     email: Mapped[str] = mapped_column(String(255), unique=True, index=True)
     hashed_password: Mapped[str] = mapped_column(String(255))   # never the real password
     currency: Mapped[str] = mapped_column(String(3), default="QAR", server_default="QAR")
+    # Goes up on "log out everywhere" and password change: older access tokens stop working.
+    token_version: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
@@ -112,3 +115,22 @@ class RecurringExpense(Base):
     next_due: Mapped[date] = mapped_column(Date, index=True)
     active: Mapped[bool] = mapped_column(Boolean, default=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class RefreshToken(Base):
+    """One row per refresh token. Only a SHA-256 hash is stored, never the token itself.
+
+    Every refresh replaces the token with a new one (rotation). The old row is kept as
+    "revoked" so that if a stolen old token is used again, we notice and end all sessions.
+    """
+    __tablename__ = "refresh_tokens"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    user_agent: Mapped[str] = mapped_column(String(200), default="")
+    session_started: Mapped[datetime] = mapped_column(DateTime(timezone=True))  # first login
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))       # this token
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    replaced_by_id: Mapped[int | None] = mapped_column(Integer, nullable=True)

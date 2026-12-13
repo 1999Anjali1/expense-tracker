@@ -2,7 +2,15 @@
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
-from app.models import Budget, CategoryBudget, Expense, Income, RecurringExpense, User
+from app.models import (
+    Budget,
+    CategoryBudget,
+    Expense,
+    Income,
+    RecurringExpense,
+    RefreshToken,
+    User,
+)
 from app.schemas import UserCreate
 from app.security import hash_password, verify_password
 
@@ -45,7 +53,7 @@ def change_password(db: Session, user: User, current: str, new: str) -> bool:
 
 # Every table that holds a user's data. Deleted explicitly (not only by ON DELETE CASCADE),
 # so it also works on SQLite, where foreign keys are not enforced by default.
-USER_TABLES = (Expense, Income, Budget, CategoryBudget, RecurringExpense)
+USER_TABLES = (Expense, Income, Budget, CategoryBudget, RecurringExpense, RefreshToken)
 
 
 def delete_account(db: Session, user: User) -> None:

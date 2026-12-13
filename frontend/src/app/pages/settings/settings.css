@@ -13,3 +13,9 @@
 .danger-zone p { font-size: 14px; }
 button.delete { background: var(--over); }
 code { background: #fdecea; padding: 1px 5px; border-radius: 4px; }
+.sessions { list-style: none; padding: 0; margin: 0 0 12px; }
+.sessions li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.sessions li:last-child { border-bottom: none; }
+.badge { margin-left: 8px; font-size: 12px; background: #e8f5e9; color: var(--ok); border-radius: 10px; padding: 2px 8px; }
+.small { font-size: 12px; margin-top: 2px; }
+.everywhere { margin-top: 4px; }

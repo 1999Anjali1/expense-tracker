@@ -5,18 +5,20 @@ after every wake-up) and then every `recurring_check_hours` hours while the serv
 """
 import asyncio
 import logging
-from datetime import date
+from datetime import UTC, date, datetime
 
 from fastapi.concurrency import run_in_threadpool
 
 from app.database import SessionLocal
 from app.services.recurring_service import create_due_expenses
+from app.services.session_service import purge_old
 
 logger = logging.getLogger("uvicorn.error")   # shows up in the server log (Render Logs)
 
 
 def run_recurring_job() -> int:
     with SessionLocal() as db:
+        purge_old(db, datetime.now(UTC))      # also tidy up long-expired login tokens
         return create_due_expenses(db, date.today())
 
 

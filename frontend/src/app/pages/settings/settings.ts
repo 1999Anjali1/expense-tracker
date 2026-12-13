@@ -1,3 +1,4 @@
+import { DatePipe } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import {
   AbstractControl,
@@ -10,7 +11,8 @@ import {
 
 import { errorMessage } from '../../core/api-error';
 import { AuthService } from '../../core/auth.service';
-import { Currency } from '../../core/models';
+import { describeDevice } from '../../core/device';
+import { Currency, Session } from '../../core/models';
 
 /** Form-level check: the new password and its confirmation must be the same. */
 function newPasswordsMatch(group: AbstractControl): ValidationErrors | null {
@@ -21,7 +23,7 @@ function newPasswordsMatch(group: AbstractControl): ValidationErrors | null {
 
 @Component({
   selector: 'app-settings',
-  imports: [FormsModule, ReactiveFormsModule],
+  imports: [DatePipe, FormsModule, ReactiveFormsModule],
   templateUrl: './settings.html',
   styleUrl: './settings.css',
 })
@@ -32,6 +34,11 @@ export class SettingsPage implements OnInit {
   // ---- Currency ----
   protected readonly currencies = signal<Currency[]>([]);
   protected readonly currencyMessage = signal('');
+
+  // ---- Sessions (logged-in browsers and devices) ----
+  protected readonly describeDevice = describeDevice;
+  protected readonly sessions = signal<Session[]>([]);
+  protected readonly sessionMessage = signal('');
 
   // ---- Password ----
   protected readonly passwordForm = this.fb.group(
@@ -56,6 +63,33 @@ export class SettingsPage implements OnInit {
 
   ngOnInit(): void {
     this.auth.currencies().subscribe((list) => this.currencies.set(list));
+    this.loadSessions();
+  }
+
+  loadSessions(): void {
+    this.auth.sessions().subscribe({
+      next: (list) => this.sessions.set(list),
+      error: (err) => this.sessionMessage.set(errorMessage(err)),
+    });
+  }
+
+  endSession(session: Session): void {
+    this.auth.endSession(session.id).subscribe({
+      next: () => {
+        this.sessionMessage.set(`${describeDevice(session.user_agent)} was logged out.`);
+        this.loadSessions();
+      },
+      error: (err) => this.sessionMessage.set(errorMessage(err)),
+    });
+  }
+
+  logoutEverywhere(): void {
+    if (!confirm('Log out on every browser and device, including this one?')) {
+      return;
+    }
+    this.auth.logoutEverywhere().subscribe({
+      error: (err) => this.sessionMessage.set(errorMessage(err)),
+    });
   }
 
   changeCurrency(currency: Currency): void {
@@ -77,7 +111,8 @@ export class SettingsPage implements OnInit {
     this.passwordError.set('');
     this.auth.changePassword(current_password, new_password).subscribe({
       next: () => {
-        this.passwordMessage.set('Password changed. Use the new password next time you log in.');
+        this.passwordMessage.set('Password changed. Your other devices were logged out.');
+        this.loadSessions();
         this.passwordForm.reset();
         this.passwordSaving.set(false);
       },
