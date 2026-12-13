@@ -1,6 +1,7 @@
 """API data shapes (Pydantic schemas): what the API accepts and returns."""
 from datetime import date
 from enum import StrEnum
+from typing import Literal, get_args
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
@@ -144,11 +145,30 @@ class UserCreate(BaseModel):
         return value.lower()
 
 
+# Shown next to amounts. Display only: the numbers are NOT converted between currencies.
+Currency = Literal["QAR", "AED", "SAR", "KWD", "BHD", "OMR", "INR", "USD", "EUR", "GBP"]
+CURRENCIES: tuple[str, ...] = get_args(Currency)
+
+
 class UserRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
     email: str
+    currency: Currency
+
+
+class SettingsUpdate(BaseModel):
+    currency: Currency
+
+
+class PasswordChange(BaseModel):
+    current_password: str
+    new_password: str = Field(min_length=8, max_length=128)
+
+
+class AccountDelete(BaseModel):
+    password: str   # asked again, so a forgotten open laptop cannot delete the account
 
 
 class Token(BaseModel):

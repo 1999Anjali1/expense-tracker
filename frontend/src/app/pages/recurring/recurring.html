@@ -10,7 +10,7 @@
 <div class="grid">
   <section class="card">
     <h3>Every month</h3>
-    <div class="big">{{ monthlyTotal() | currency: 'QAR' : 'QAR ' }}</div>
+    <div class="big">{{ monthlyTotal() | money }}</div>
     <p class="muted">{{ activeCount() }} active of {{ items().length }}</p>
   </section>
 
@@ -59,7 +59,7 @@
         <tr [class.paused]="!item.active" [class.editing]="editing()?.id === item.id">
           <td>{{ item.description }}</td>
           <td><span class="chip">{{ item.category }}</span></td>
-          <td class="num">{{ item.amount | currency: 'QAR' : 'QAR ' }}</td>
+          <td class="num">{{ item.amount | money }}</td>
           <td>Monthly on the {{ ordinal(item.day_of_month) }}</td>
           <td>{{ item.active ? item.next_due : '—' }}</td>
           <td>

@@ -22,12 +22,12 @@
 
   @if (report(); as r) {
     <div class="tiles">
-      <div class="tile"><span>Income</span><strong class="in">{{ r.total_income | currency: 'QAR' : 'QAR ' }}</strong></div>
-      <div class="tile"><span>Spent</span><strong>{{ r.total_spent | currency: 'QAR' : 'QAR ' }}</strong></div>
+      <div class="tile"><span>Income</span><strong class="in">{{ r.total_income | money }}</strong></div>
+      <div class="tile"><span>Spent</span><strong>{{ r.total_spent | money }}</strong></div>
       <div class="tile">
         <span>Saved</span>
         <strong [class.neg]="r.total_savings < 0" [class.in]="r.total_savings >= 0">
-          {{ r.total_savings | currency: 'QAR' : 'QAR ' }}
+          {{ r.total_savings | money }}
         </strong>
         @if (r.savings_rate !== null) {
           <small>{{ r.savings_rate }}% of income</small>
@@ -47,18 +47,18 @@
             @for (m of r.months; track m.month) {
               <tr [class.empty-row]="!m.spent && !m.income">
                 <td>{{ shortMonth(m.month) }}</td>
-                <td class="num">{{ m.income | currency: 'QAR' : '' }}</td>
-                <td class="num">{{ m.spent | currency: 'QAR' : '' }}</td>
-                <td class="num" [class.neg]="m.savings < 0">{{ m.savings | currency: 'QAR' : '' }}</td>
+                <td class="num">{{ m.income | money: false }}</td>
+                <td class="num">{{ m.spent | money: false }}</td>
+                <td class="num" [class.neg]="m.savings < 0">{{ m.savings | money: false }}</td>
               </tr>
             }
           </tbody>
           <tfoot>
             <tr>
               <td>Total</td>
-              <td class="num">{{ r.total_income | currency: 'QAR' : '' }}</td>
-              <td class="num">{{ r.total_spent | currency: 'QAR' : '' }}</td>
-              <td class="num" [class.neg]="r.total_savings < 0">{{ r.total_savings | currency: 'QAR' : '' }}</td>
+              <td class="num">{{ r.total_income | money: false }}</td>
+              <td class="num">{{ r.total_spent | money: false }}</td>
+              <td class="num" [class.neg]="r.total_savings < 0">{{ r.total_savings | money: false }}</td>
             </tr>
           </tfoot>
         </table>
@@ -92,8 +92,8 @@
 
   @if (comparison(); as c) {
     <p class="compare-total">
-      Spent <strong>{{ c.total_this_month | currency: 'QAR' : 'QAR ' }}</strong> in {{ shortMonth(c.month) }}
-      vs {{ c.total_last_month | currency: 'QAR' : 'QAR ' }} in {{ shortMonth(c.previous_month) }}
+      Spent <strong>{{ c.total_this_month | money }}</strong> in {{ shortMonth(c.month) }}
+      vs {{ c.total_last_month | money }} in {{ shortMonth(c.previous_month) }}
       <span class="change" [class.up]="c.change > 0" [class.down]="c.change < 0">{{ changeLabel(c.change_percent) }}</span>
     </p>
     <div class="table-wrap">
@@ -108,9 +108,9 @@
           @for (row of c.categories; track row.category) {
             <tr [class.empty-row]="!row.this_month && !row.last_month">
               <td>{{ row.category }}</td>
-              <td class="num">{{ row.last_month | currency: 'QAR' : '' }}</td>
-              <td class="num">{{ row.this_month | currency: 'QAR' : '' }}</td>
-              <td class="num">{{ row.change > 0 ? '+' : '' }}{{ row.change | currency: 'QAR' : '' }}</td>
+              <td class="num">{{ row.last_month | money: false }}</td>
+              <td class="num">{{ row.this_month | money: false }}</td>
+              <td class="num">{{ row.change > 0 ? '+' : '' }}{{ row.change | money: false }}</td>
               <td class="num">
                 @if (row.this_month || row.last_month) {
                   <span class="change" [class.up]="row.change > 0" [class.down]="row.change < 0">

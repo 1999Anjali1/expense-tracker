@@ -55,7 +55,7 @@
     @if (loading()) {
       <span class="muted">Loading...</span>
     } @else if (showing()) {
-      <span class="muted">Showing {{ showing() }} · this page {{ pageTotal() | currency: 'QAR' : 'QAR ' }}</span>
+      <span class="muted">Showing {{ showing() }} · this page {{ pageTotal() | money }}</span>
     }
   </div>
 
@@ -76,7 +76,7 @@
             <td>{{ expense.spent_on }}</td>
             <td><span class="chip">{{ expense.category }}</span></td>
             <td>{{ expense.description }}</td>
-            <td class="num">{{ expense.amount | currency: 'QAR' : 'QAR ' }}</td>
+            <td class="num">{{ expense.amount | money }}</td>
             <td class="actions">
               <button type="button" class="link" (click)="edit(expense)">Edit</button>
               <button type="button" class="danger" (click)="remove(expense)">Delete</button>

@@ -1,4 +1,3 @@
-import { CurrencyPipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -7,6 +6,8 @@ import { forkJoin } from 'rxjs';
 import { ChartView } from '../../components/chart-view/chart-view';
 import { ExpenseForm } from '../../components/expense-form/expense-form';
 import { errorMessage } from '../../core/api-error';
+import { MoneyPipe } from '../../core/money.pipe';
+import { AuthService } from '../../core/auth.service';
 import { categoryChartConfig, trendChartConfig } from '../../core/charts';
 import { ExpenseService } from '../../core/expense.service';
 import {
@@ -32,12 +33,13 @@ const LEVEL_COLORS: Record<BudgetLevel, string> = {
 
 @Component({
   selector: 'app-dashboard',
-  imports: [CurrencyPipe, FormsModule, RouterLink, ChartView, ExpenseForm],
+  imports: [MoneyPipe, FormsModule, RouterLink, ChartView, ExpenseForm],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css',
 })
 export class DashboardPage implements OnInit {
   private readonly api = inject(ExpenseService);
+  private readonly auth = inject(AuthService);
 
   // ----- State (signals): when one changes, the page updates automatically -----
   protected readonly month = signal(currentMonth());
@@ -65,10 +67,10 @@ export class DashboardPage implements OnInit {
   // Chart settings are computed from the data: new data -> new chart
   protected readonly categoryChart = computed(() => {
     const items = this.summary()?.by_category ?? [];
-    return items.length ? categoryChartConfig(items) : null;
+    return items.length ? categoryChartConfig(items, this.auth.currency()) : null;
   });
   protected readonly trendChart = computed(() =>
-    trendChartConfig(this.trend(), this.budget()?.budget ?? null),
+    trendChartConfig(this.trend(), this.budget()?.budget ?? null, this.auth.currency()),
   );
 
   ngOnInit(): void {

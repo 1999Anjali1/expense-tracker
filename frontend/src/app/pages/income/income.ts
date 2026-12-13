@@ -1,8 +1,8 @@
-import { CurrencyPipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { errorMessage } from '../../core/api-error';
+import { MoneyPipe } from '../../core/money.pipe';
 import { IncomeService } from '../../core/income.service';
 import { Income, IncomeSource } from '../../core/models';
 
@@ -18,7 +18,7 @@ function today(): string {
 
 @Component({
   selector: 'app-income',
-  imports: [CurrencyPipe, FormsModule, ReactiveFormsModule],
+  imports: [MoneyPipe, FormsModule, ReactiveFormsModule],
   templateUrl: './income.html',
   styleUrl: './income.css',
 })

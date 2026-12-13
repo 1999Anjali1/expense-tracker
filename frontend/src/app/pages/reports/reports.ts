@@ -1,9 +1,10 @@
-import { CurrencyPipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 import { ChartView } from '../../components/chart-view/chart-view';
 import { errorMessage } from '../../core/api-error';
+import { MoneyPipe } from '../../core/money.pipe';
+import { AuthService } from '../../core/auth.service';
 import { shortMonth, trendChartConfig } from '../../core/charts';
 import { MonthComparison, YearReport } from '../../core/models';
 import { ReportService, changeLabel, downloadBlob } from '../../core/report.service';
@@ -18,12 +19,13 @@ function currentMonth(): string {
 
 @Component({
   selector: 'app-reports',
-  imports: [CurrencyPipe, FormsModule, ChartView],
+  imports: [MoneyPipe, FormsModule, ChartView],
   templateUrl: './reports.html',
   styleUrl: './reports.css',
 })
 export class ReportsPage implements OnInit {
   private readonly api = inject(ReportService);
+  private readonly auth = inject(AuthService);
 
   protected readonly changeLabel = changeLabel;
   protected readonly shortMonth = shortMonth;
@@ -45,7 +47,7 @@ export class ReportsPage implements OnInit {
     const report = this.report();
     if (!report) return null;
     const trend = report.months.map((m) => ({ month: m.month, total: m.spent, income: m.income }));
-    return trendChartConfig(trend, null);
+    return trendChartConfig(trend, null, this.auth.currency());
   });
 
   ngOnInit(): void {

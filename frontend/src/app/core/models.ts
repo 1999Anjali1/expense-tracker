@@ -45,9 +45,12 @@ export interface Summary {
   budget: BudgetStatus;
 }
 
+export type Currency = 'QAR' | 'AED' | 'SAR' | 'KWD' | 'BHD' | 'OMR' | 'INR' | 'USD' | 'EUR' | 'GBP';
+
 export interface User {
   id: number;
   email: string;
+  currency: Currency; // shown next to amounts (display only, no conversion)
 }
 
 export interface TokenResponse {

@@ -2,7 +2,7 @@
   <h1>Smart Expense Tracker</h1>
   @if (auth.isLoggedIn()) {
     <div class="user">
-      <span>{{ auth.user()?.email }}</span>
+      <a routerLink="/settings" class="email" title="Settings">{{ auth.user()?.email }}</a>
       <button type="button" class="secondary" (click)="auth.logout()">Log out</button>
     </div>
   }

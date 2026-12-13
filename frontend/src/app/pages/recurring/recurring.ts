@@ -1,8 +1,8 @@
-import { CurrencyPipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { errorMessage } from '../../core/api-error';
+import { MoneyPipe } from '../../core/money.pipe';
 import { ExpenseService } from '../../core/expense.service';
 import { Category, Recurring, RecurringInput } from '../../core/models';
 import { RecurringService, ordinal } from '../../core/recurring.service';
@@ -14,7 +14,7 @@ function today(): string {
 
 @Component({
   selector: 'app-recurring',
-  imports: [CurrencyPipe, ReactiveFormsModule],
+  imports: [MoneyPipe, ReactiveFormsModule],
   templateUrl: './recurring.html',
   styleUrl: './recurring.css',
 })

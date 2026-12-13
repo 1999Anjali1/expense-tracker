@@ -1,4 +1,3 @@
-import { CurrencyPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -6,6 +5,7 @@ import { catchError, debounceTime, of, switchMap, tap } from 'rxjs';
 
 import { ExpenseForm } from '../../components/expense-form/expense-form';
 import { errorMessage } from '../../core/api-error';
+import { MoneyPipe } from '../../core/money.pipe';
 import { ExpenseService } from '../../core/expense.service';
 import {
   Category,
@@ -20,7 +20,7 @@ import { nextSort, sortArrow } from '../../core/sorting';
 
 @Component({
   selector: 'app-expenses',
-  imports: [CurrencyPipe, FormsModule, ExpenseForm],
+  imports: [MoneyPipe, FormsModule, ExpenseForm],
   templateUrl: './expenses.html',
   styleUrl: './expenses.css',
 })

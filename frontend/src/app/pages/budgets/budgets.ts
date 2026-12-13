@@ -1,8 +1,8 @@
-import { CurrencyPipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 import { errorMessage } from '../../core/api-error';
+import { MoneyPipe } from '../../core/money.pipe';
 import { CategoryBudgetService } from '../../core/category-budget.service';
 import { CATEGORY_COLORS } from '../../core/charts';
 import { BudgetLevel, Category, CategoryBudgetStatus } from '../../core/models';
@@ -22,7 +22,7 @@ const LEVEL_TEXT: Record<BudgetLevel, string> = {
 
 @Component({
   selector: 'app-budgets',
-  imports: [CurrencyPipe, FormsModule],
+  imports: [MoneyPipe, FormsModule],
   templateUrl: './budgets.html',
   styleUrl: './budgets.css',
 })

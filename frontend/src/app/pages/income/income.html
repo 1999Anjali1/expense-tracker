@@ -10,11 +10,11 @@
   <!-- Total for the month -->
   <section class="card">
     <h3>Received this month</h3>
-    <div class="big">{{ total() | currency: 'QAR' : 'QAR ' }}</div>
+    <div class="big">{{ total() | money }}</div>
     @for (row of bySource(); track row.source) {
       <div class="source-row">
         <span>{{ row.source }}</span>
-        <span>{{ row.amount | currency: 'QAR' : 'QAR ' }}</span>
+        <span>{{ row.amount | money }}</span>
       </div>
     } @empty {
       <p class="muted">No income recorded for this month.</p>
@@ -64,7 +64,7 @@
           <td>{{ item.received_on }}</td>
           <td><span class="chip">{{ item.source }}</span></td>
           <td>{{ item.description || '—' }}</td>
-          <td class="num">{{ item.amount | currency: 'QAR' : 'QAR ' }}</td>
+          <td class="num">{{ item.amount | money }}</td>
           <td class="actions">
             <button type="button" class="link" (click)="edit(item)">Edit</button>
             <button type="button" class="danger" (click)="remove(item)">Delete</button>

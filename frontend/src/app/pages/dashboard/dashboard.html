@@ -16,16 +16,16 @@
 <div class="kpis">
   <a class="kpi" routerLink="/income">
     <span class="label">💵 Income</span>
-    <span class="value income">{{ summary()?.income ?? 0 | currency: 'QAR' : 'QAR ' }}</span>
+    <span class="value income">{{ summary()?.income ?? 0 | money }}</span>
   </a>
   <a class="kpi" routerLink="/expenses">
     <span class="label">📋 Spent</span>
-    <span class="value">{{ summary()?.total ?? 0 | currency: 'QAR' : 'QAR ' }}</span>
+    <span class="value">{{ summary()?.total ?? 0 | money }}</span>
   </a>
   <div class="kpi">
     <span class="label">💰 Savings</span>
     <span class="value" [class.negative]="savingsNegative()" [class.income]="!savingsNegative()">
-      {{ summary()?.savings ?? 0 | currency: 'QAR' : 'QAR ' }}
+      {{ summary()?.savings ?? 0 | money }}
     </span>
     @if (summary()?.savings_rate !== null && summary()?.savings_rate !== undefined) {
       <span class="muted">{{ summary()?.savings_rate }}% of income saved</span>
@@ -40,15 +40,15 @@
   <section class="card">
     <h2>Budget</h2>
     <div class="muted">Spent this month</div>
-    <div class="big">{{ budget()?.spent ?? 0 | currency: 'QAR' : 'QAR ' }}</div>
+    <div class="big">{{ budget()?.spent ?? 0 | money }}</div>
     <div class="progress">
       <div [style.width.%]="budgetBarWidth()" [style.background]="levelColor()"></div>
     </div>
     <div class="row-between">
       @if (budget()?.budget) {
         <span class="muted">
-          {{ budget()?.percent }}% of {{ budget()?.budget | currency: 'QAR' : 'QAR ' }} ·
-          {{ budget()?.remaining | currency: 'QAR' : 'QAR ' }} remaining
+          {{ budget()?.percent }}% of {{ budget()?.budget | money }} ·
+          {{ budget()?.remaining | money }} remaining
         </span>
       } @else {
         <span class="muted">No budget set</span>
@@ -57,7 +57,7 @@
     </div>
     <form class="budget-form" (ngSubmit)="saveBudget()">
       <input type="number" min="1" step="0.01" name="budget" [(ngModel)]="budgetInput"
-             placeholder="Set monthly budget (QAR)" />
+             placeholder="Set monthly budget" />
       <button type="submit">Save budget</button>
     </form>
   </section>
@@ -94,7 +94,7 @@
     <h2 class="spaced">Top 3 expenses (all time)</h2>
     @for (expense of summary()?.top_expenses ?? []; track expense.id) {
       <div class="top-row">
-        {{ expense.amount | currency: 'QAR' : 'QAR ' }} – {{ expense.description }}
+        {{ expense.amount | money }} – {{ expense.description }}
         <span class="muted">({{ expense.spent_on }})</span>
       </div>
     }
@@ -111,7 +111,7 @@
         }
       </select>
       <span class="muted">
-        {{ expenses().length }} expense(s), total {{ filteredTotal() | currency: 'QAR' : 'QAR ' }}
+        {{ expenses().length }} expense(s), total {{ filteredTotal() | money }}
       </span>
     </div>
     <table>
@@ -126,7 +126,7 @@
             <td>{{ expense.spent_on }}</td>
             <td>{{ expense.category }}</td>
             <td>{{ expense.description }}</td>
-            <td class="num">{{ expense.amount | currency: 'QAR' : 'QAR ' }}</td>
+            <td class="num">{{ expense.amount | money }}</td>
             <td class="actions">
               <button type="button" class="link" (click)="editing.set(expense)">Edit</button>
               <button type="button" class="danger" (click)="remove(expense)">Delete</button>

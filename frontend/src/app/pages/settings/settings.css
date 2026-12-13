@@ -1,0 +1,15 @@
+.title { margin: 0 0 14px; color: var(--blue); }
+.card { margin-bottom: 16px; max-width: 640px; }
+.card h3 { margin: 0 0 10px; color: var(--blue); font-size: 16px; }
+.row { margin: 0; display: flex; gap: 12px; }
+.label { color: #555; min-width: 60px; }
+.inline { display: inline-flex; gap: 10px; align-items: center; font-weight: 600; font-size: 14px; }
+.stack { display: flex; flex-direction: column; gap: 10px; max-width: 360px; }
+.stack label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; }
+.stack button { align-self: flex-start; }
+.ok-message { color: var(--ok); font-size: 13px; margin: 8px 0 0; }
+.danger-zone { border-color: #f3b6b1; }
+.danger-zone h3 { color: var(--over); }
+.danger-zone p { font-size: 14px; }
+button.delete { background: var(--over); }
+code { background: #fdecea; padding: 1px 5px; border-radius: 4px; }

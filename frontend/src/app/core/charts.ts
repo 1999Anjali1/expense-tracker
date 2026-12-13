@@ -1,6 +1,6 @@
 import { ChartConfiguration } from 'chart.js';
 
-import { Category, CategoryTotal, TrendMonth } from './models';
+import { Category, CategoryTotal, Currency, TrendMonth } from './models';
 
 /** One fixed colour per category, so a category looks the same in every chart. */
 export const CATEGORY_COLORS: Record<Category, string> = {
@@ -16,8 +16,14 @@ const BLUE = '#1f4e79';
 const RED = '#c62828';
 const GREEN = '#2e7d32';
 
+/** 1234.5, 'INR' -> "INR 1,234.50". withCode=false -> "1,234.50" (for table columns). */
+export function formatMoney(amount: number, currency: Currency = 'QAR', withCode = true): string {
+  const text = amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return withCode ? `${currency} ${text}` : text;
+}
+
 export function qar(amount: number): string {
-  return 'QAR ' + amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return formatMoney(amount, 'QAR');
 }
 
 /** "2026-12" -> "Dec 26" */
@@ -28,7 +34,10 @@ export function shortMonth(month: string): string {
 }
 
 /** Doughnut chart: how this month's spending is split between categories. */
-export function categoryChartConfig(items: CategoryTotal[]): ChartConfiguration<'doughnut'> {
+export function categoryChartConfig(
+  items: CategoryTotal[],
+  currency: Currency = 'QAR',
+): ChartConfiguration<'doughnut'> {
   return {
     type: 'doughnut',
     data: {
@@ -46,7 +55,7 @@ export function categoryChartConfig(items: CategoryTotal[]): ChartConfiguration<
       cutout: '60%',
       plugins: {
         legend: { position: 'right' },
-        tooltip: { callbacks: { label: (ctx) => ` ${ctx.label}: ${qar(ctx.parsed)}` } },
+        tooltip: { callbacks: { label: (ctx) => ` ${ctx.label}: ${formatMoney(ctx.parsed, currency)}` } },
       },
     },
   };
@@ -56,6 +65,7 @@ export function categoryChartConfig(items: CategoryTotal[]): ChartConfiguration<
 export function trendChartConfig(
   trend: TrendMonth[],
   budget: number | null,
+  currency: Currency = 'QAR',
 ): ChartConfiguration<'bar'> {
   return {
     type: 'bar',
@@ -81,7 +91,7 @@ export function trendChartConfig(
       plugins: {
         legend: { position: 'bottom' },
         tooltip: {
-          callbacks: { label: (ctx) => ` ${ctx.dataset.label}: ${qar(ctx.parsed.y ?? 0)}` },
+          callbacks: { label: (ctx) => ` ${ctx.dataset.label}: ${formatMoney(ctx.parsed.y ?? 0, currency)}` },
         },
       },
       scales: {

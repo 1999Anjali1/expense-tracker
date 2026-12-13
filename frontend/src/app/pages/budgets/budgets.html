@@ -41,13 +41,13 @@
       </div>
 
       <p class="numbers">
-        <strong>{{ row.spent | currency: 'QAR' : 'QAR ' }}</strong> spent
+        <strong>{{ row.spent | money }}</strong> spent
         @if (row.budget !== null) {
-          of {{ row.budget | currency: 'QAR' : 'QAR ' }}
+          of {{ row.budget | money }}
           @if (row.remaining !== null && row.remaining >= 0) {
-            · <span>{{ row.remaining | currency: 'QAR' : 'QAR ' }} left</span>
+            · <span>{{ row.remaining | money }} left</span>
           } @else if (row.remaining !== null) {
-            · <span class="over">{{ -row.remaining | currency: 'QAR' : 'QAR ' }} over</span>
+            · <span class="over">{{ -row.remaining | money }} over</span>
           }
         }
       </p>

@@ -1,8 +1,8 @@
 """Business logic for user accounts."""
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
-from app.models import User
+from app.models import Budget, CategoryBudget, Expense, Income, RecurringExpense, User
 from app.schemas import UserCreate
 from app.security import hash_password, verify_password
 
@@ -25,3 +25,32 @@ def authenticate(db: Session, email: str, password: str) -> User | None:
     if user is None or not verify_password(password, user.hashed_password):
         return None
     return user
+
+
+def change_currency(db: Session, user: User, currency: str) -> User:
+    user.currency = currency
+    db.commit()
+    db.refresh(user)
+    return user
+
+
+def change_password(db: Session, user: User, current: str, new: str) -> bool:
+    """False (and nothing changes) when the current password is wrong."""
+    if not verify_password(current, user.hashed_password):
+        return False
+    user.hashed_password = hash_password(new)
+    db.commit()
+    return True
+
+
+# Every table that holds a user's data. Deleted explicitly (not only by ON DELETE CASCADE),
+# so it also works on SQLite, where foreign keys are not enforced by default.
+USER_TABLES = (Expense, Income, Budget, CategoryBudget, RecurringExpense)
+
+
+def delete_account(db: Session, user: User) -> None:
+    """Delete the user and ALL their data, in one transaction (all or nothing)."""
+    for table in USER_TABLES:
+        db.execute(delete(table).where(table.user_id == user.id))
+    db.delete(user)
+    db.commit()
