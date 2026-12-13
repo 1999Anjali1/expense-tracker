@@ -156,10 +156,22 @@ class UserRead(BaseModel):
     id: int
     email: str
     currency: Currency
+    bill_reminders: bool
 
 
 class SettingsUpdate(BaseModel):
-    currency: Currency
+    """Send only what changes."""
+    currency: Currency | None = None
+    bill_reminders: bool | None = None
+
+
+class ForgotPassword(BaseModel):
+    email: EmailStr
+
+
+class ResetPassword(BaseModel):
+    token: str = Field(min_length=10, max_length=200)
+    new_password: str = Field(min_length=8, max_length=128)
 
 
 class PasswordChange(BaseModel):

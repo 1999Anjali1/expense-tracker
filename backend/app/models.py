@@ -12,6 +12,7 @@ from sqlalchemy import (
     SmallInteger,
     String,
     UniqueConstraint,
+    false,
     func,
 )
 from sqlalchemy.orm import Mapped, mapped_column
@@ -46,6 +47,8 @@ class User(Base):
     currency: Mapped[str] = mapped_column(String(3), default="QAR", server_default="QAR")
     # Goes up on "log out everywhere" and password change: older access tokens stop working.
     token_version: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    # Email me a few days before a recurring expense is due (off until the user turns it on)
+    bill_reminders: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
@@ -114,6 +117,8 @@ class RecurringExpense(Base):
     day_of_month: Mapped[int] = mapped_column(SmallInteger)   # 1-31 (short month: last day)
     next_due: Mapped[date] = mapped_column(Date, index=True)
     active: Mapped[bool] = mapped_column(Boolean, default=True)
+    # The due date we already sent a reminder for, so each bill is reminded only once
+    reminded_for: Mapped[date | None] = mapped_column(Date, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
@@ -161,3 +166,15 @@ class GoalContribution(Base):
                                          index=True)
     amount: Mapped[float] = mapped_column(Numeric(12, 2, asdecimal=False))
     made_on: Mapped[date] = mapped_column(Date)
+
+
+class PasswordResetToken(Base):
+    """A one-time "forgot password" link. Only a hash is stored; it expires quickly."""
+    __tablename__ = "password_reset_tokens"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

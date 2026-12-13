@@ -40,6 +40,11 @@ export class SettingsPage implements OnInit {
   protected readonly sessions = signal<Session[]>([]);
   protected readonly sessionMessage = signal('');
 
+  // ---- Email ----
+  protected readonly emailMessage = signal('');
+  protected readonly emailError = signal('');
+  protected readonly testing = signal(false);
+
   // ---- Password ----
   protected readonly passwordForm = this.fb.group(
     {
@@ -97,6 +102,31 @@ export class SettingsPage implements OnInit {
     this.auth.setCurrency(currency).subscribe({
       next: () => this.currencyMessage.set(`Amounts are now shown in ${currency}.`),
       error: (err) => this.currencyMessage.set(errorMessage(err)),
+    });
+  }
+
+  setBillReminders(on: boolean): void {
+    this.emailMessage.set('');
+    this.emailError.set('');
+    this.auth.setBillReminders(on).subscribe({
+      next: () => this.emailMessage.set(on ? 'Bill reminders are on.' : 'Bill reminders are off.'),
+      error: (err) => this.emailError.set(errorMessage(err)),
+    });
+  }
+
+  sendTestEmail(): void {
+    this.testing.set(true);
+    this.emailMessage.set('');
+    this.emailError.set('');
+    this.auth.sendTestEmail().subscribe({
+      next: (result) => {
+        this.emailMessage.set(result.detail);
+        this.testing.set(false);
+      },
+      error: (err) => {
+        this.emailError.set(errorMessage(err));
+        this.testing.set(false);
+      },
     });
   }
 

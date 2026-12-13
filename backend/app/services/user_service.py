@@ -8,6 +8,7 @@ from app.models import (
     Expense,
     GoalContribution,
     Income,
+    PasswordResetToken,
     RecurringExpense,
     RefreshToken,
     SavingsGoal,
@@ -37,8 +38,12 @@ def authenticate(db: Session, email: str, password: str) -> User | None:
     return user
 
 
-def change_currency(db: Session, user: User, currency: str) -> User:
-    user.currency = currency
+def update_settings(db: Session, user: User, currency: str | None,
+                    bill_reminders: bool | None) -> User:
+    if currency is not None:
+        user.currency = currency
+    if bill_reminders is not None:
+        user.bill_reminders = bill_reminders
     db.commit()
     db.refresh(user)
     return user
@@ -57,7 +62,7 @@ def change_password(db: Session, user: User, current: str, new: str) -> bool:
 # so it also works on SQLite, where foreign keys are not enforced by default.
 # Contributions come before goals because they point to a goal.
 USER_TABLES = (Expense, Income, Budget, CategoryBudget, RecurringExpense, RefreshToken,
-               GoalContribution, SavingsGoal)
+               GoalContribution, SavingsGoal, PasswordResetToken)
 
 
 def delete_account(db: Session, user: User) -> None:

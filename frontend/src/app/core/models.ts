@@ -51,6 +51,7 @@ export interface User {
   id: number;
   email: string;
   currency: Currency; // shown next to amounts (display only, no conversion)
+  bill_reminders: boolean; // email a few days before recurring expenses are due
 }
 
 export interface TokenResponse {

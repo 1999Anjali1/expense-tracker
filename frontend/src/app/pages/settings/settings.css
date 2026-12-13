@@ -19,3 +19,4 @@ code { background: #fdecea; padding: 1px 5px; border-radius: 4px; }
 .badge { margin-left: 8px; font-size: 12px; background: #e8f5e9; color: var(--ok); border-radius: 10px; padding: 2px 8px; }
 .small { font-size: 12px; margin-top: 2px; }
 .everywhere { margin-top: 4px; }
+.check { display: flex; gap: 10px; align-items: center; font-size: 14px; margin-bottom: 12px; }

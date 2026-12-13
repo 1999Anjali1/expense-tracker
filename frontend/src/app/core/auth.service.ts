@@ -98,6 +98,24 @@ export class AuthService {
     return this.http.patch<User>(`${this.api}/me`, { currency }).pipe(tap((user) => this.user.set(user)));
   }
 
+  /** Turn the bill reminder emails on or off. */
+  setBillReminders(on: boolean): Observable<User> {
+    return this.http.patch<User>(`${this.api}/me`, { bill_reminders: on }).pipe(tap((user) => this.user.set(user)));
+  }
+
+  sendTestEmail(): Observable<{ detail: string }> {
+    return this.http.post<{ detail: string }>(`${this.api}/me/test-email`, {});
+  }
+
+  /** Always succeeds (the server never says whether the email has an account). */
+  forgotPassword(email: string): Observable<{ detail: string }> {
+    return this.http.post<{ detail: string }>(`${this.api}/forgot-password`, { email });
+  }
+
+  resetPassword(token: string, newPassword: string): Observable<void> {
+    return this.http.post<void>(`${this.api}/reset-password`, { token, new_password: newPassword });
+  }
+
   /** Other devices are logged out; this one receives a fresh token. */
   changePassword(currentPassword: string, newPassword: string): Observable<void> {
     return this.http

@@ -9,16 +9,28 @@ How login works:
 from datetime import UTC, datetime
 from typing import Annotated
 
-from fastapi import APIRouter, Cookie, Depends, HTTPException, Request, Response, status
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Cookie,
+    Depends,
+    HTTPException,
+    Request,
+    Response,
+    status,
+)
 from fastapi.security import OAuth2PasswordRequestForm
 
 from app.config import settings
 from app.dependencies import CurrentUser, DbSession
+from app.email import Email, EmailError, page, send_email, send_safely
 from app.models import User
 from app.schemas import (
     CURRENCIES,
     AccountDelete,
+    ForgotPassword,
     PasswordChange,
+    ResetPassword,
     SessionRead,
     SettingsUpdate,
     Token,
@@ -26,7 +38,7 @@ from app.schemas import (
     UserRead,
 )
 from app.security import create_access_token, verify_password
-from app.services import session_service, user_service
+from app.services import password_reset_service, session_service, user_service
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
@@ -154,7 +166,7 @@ def list_currencies():
 
 @router.patch("/me", response_model=UserRead)
 def update_settings(data: SettingsUpdate, user: CurrentUser, db: DbSession):
-    return user_service.change_currency(db, user, data.currency)
+    return user_service.update_settings(db, user, data.currency, data.bill_reminders)
 
 
 @router.put("/me/password", response_model=Token)
@@ -180,3 +192,58 @@ def delete_account(data: AccountDelete, response: Response, user: CurrentUser,
                             detail="The password is wrong")
     user_service.delete_account(db, user)
     clear_refresh_cookie(response)
+
+
+def site_url(request: Request) -> str:
+    """Where links in emails point to: APP_URL, or the address this request came to."""
+    if settings.app_url:
+        return settings.app_url.rstrip("/")
+    host = request.headers.get("host", "localhost")
+    scheme = "http" if request.url.hostname in LOCAL_HOSTS else "https"
+    return f"{scheme}://{host}"
+
+
+def reset_email(to: str, link: str) -> Email:
+    minutes = settings.reset_token_minutes
+    lines = ["Someone (hopefully you) asked to reset the password for this account.",
+             f"The link works once and expires in {minutes} minutes.",
+             "If it was not you, ignore this email. Your password stays the same."]
+    return Email(to=to, subject="Reset your password",
+                 text="\n\n".join([lines[0], link, *lines[1:]]),
+                 html=page("Reset your password", lines, ("Choose a new password", link)))
+
+
+@router.post("/forgot-password", status_code=status.HTTP_202_ACCEPTED)
+def forgot_password(data: ForgotPassword, request: Request, background: BackgroundTasks,
+                    db: DbSession) -> dict[str, str]:
+    """Always the same answer, so nobody can find out which emails have an account.
+    The email is sent in the background, so the answer is equally fast either way."""
+    user = user_service.get_user_by_email(db, data.email)
+    if user is not None:
+        raw = password_reset_service.create_link_token(db, user, now())
+        if raw is not None:
+            link = f"{site_url(request)}/reset-password?token={raw}"
+            background.add_task(send_safely, reset_email(user.email, link))
+    return {"detail": "If an account exists for this email, a reset link is on its way."}
+
+
+@router.post("/reset-password", status_code=status.HTTP_204_NO_CONTENT)
+def reset_password(data: ResetPassword, db: DbSession) -> None:
+    if not password_reset_service.reset_password(db, data.token, data.new_password, now()):
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST,
+                            detail="This link is not valid or has expired.")
+
+
+@router.post("/me/test-email", status_code=status.HTTP_202_ACCEPTED)
+def send_test_email(user: CurrentUser, request: Request) -> dict[str, str]:
+    """Check that email works: sends a short message to the logged-in user."""
+    email = Email(to=user.email, subject="Test email from Smart Expense Tracker",
+                  text="Email is working. You will get bill reminders here.",
+                  html=page("Email is working", ["You will get bill reminders here."],
+                            ("Open the app", site_url(request))))
+    try:
+        send_email(email)
+    except EmailError as error:
+        raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY,
+                            detail=f"The email could not be sent: {error}") from None
+    return {"detail": f"Test email sent to {user.email}"}

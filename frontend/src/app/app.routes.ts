@@ -10,6 +10,18 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/login/login').then((m) => m.LoginPage),
   },
   {
+    path: 'forgot-password',
+    title: 'Forgot password · Expense Tracker',
+    canActivate: [guestGuard],
+    loadComponent: () => import('./pages/forgot-password/forgot-password').then((m) => m.ForgotPasswordPage),
+  },
+  {
+    // no guard: the link from the email must work even if someone is logged in here
+    path: 'reset-password',
+    title: 'New password · Expense Tracker',
+    loadComponent: () => import('./pages/reset-password/reset-password').then((m) => m.ResetPasswordPage),
+  },
+  {
     path: 'register',
     title: 'Create account · Expense Tracker',
     canActivate: [guestGuard],

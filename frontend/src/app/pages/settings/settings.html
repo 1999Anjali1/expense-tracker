@@ -23,6 +23,24 @@
   }
 </section>
 
+<!-- Email -->
+<section class="card">
+  <h3>Email</h3>
+  <label class="check">
+    <input type="checkbox" [checked]="auth.user()?.bill_reminders" (change)="setBillReminders($any($event.target).checked)" />
+    Email me 3 days before a recurring expense (rent, subscriptions…) is due
+  </label>
+  <button type="button" class="secondary" (click)="sendTestEmail()" [disabled]="testing()">
+    {{ testing() ? 'Sending…' : 'Send me a test email' }}
+  </button>
+  @if (emailMessage()) {
+    <p class="ok-message">{{ emailMessage() }}</p>
+  }
+  @if (emailError()) {
+    <p class="error">{{ emailError() }}</p>
+  }
+</section>
+
 <!-- Sessions -->
 <section class="card">
   <h3>Where you're logged in</h3>

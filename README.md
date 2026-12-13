@@ -21,6 +21,9 @@ and **PostgreSQL**, with automated tests and CI/CD.
 - Recurring expenses (rent, subscriptions) added automatically by a background job
 - Reports: year overview, month vs previous month, CSV export
 - Settings: currency, change password, delete account
+- Savings goals with progress and "save X a month to reach it on time"
+- Bank statement import (CSV): guesses the columns, learns categories from your past expenses, skips duplicates
+- Forgot password by email, and optional bill reminder emails
 - Interactive API documentation at `/docs`
 
 ## Architecture
@@ -144,6 +147,9 @@ docker-compose.yml  app + PostgreSQL
   already-rotated token is used again, all of that user's sessions end (theft detection).
   A `token_version` on the user makes "log out everywhere" and a password change cancel
   access tokens immediately.
+- **Email:** sent through Brevo's HTTP API, because Render's free plan blocks the SMTP
+  ports. Locally (`EMAIL_BACKEND=console`) emails are only printed in the terminal.
+  "Forgot password" always gives the same answer, so it never reveals who has an account.
 - **Dev proxy:** `ng serve` forwards `/api` to the backend (`proxy.conf.json`), so the app and
   API share one origin in development too, exactly like production.
 
