@@ -26,6 +26,8 @@ and **PostgreSQL**, with automated tests and CI/CD.
 - Forgot password by email, and optional bill reminder emails
 - Accounts (cash, bank, credit card, savings) with live balances, transfers and net worth
 - Shared household: invite a partner or flatmates, split costs, see who owes whom and settle up (owner and member roles)
+- Monitoring: a request ID on every request and log line, JSON logs, friendly 500 errors with
+  a reference, optional Sentry error alerts, and a readiness check that tests the database
 - Interactive API documentation at `/docs`
 
 ## Architecture
@@ -112,7 +114,7 @@ GitHub Actions runs on every push:
 | GET / PUT / DELETE | `/api/expenses/{id}` | ✔ |
 | GET / PUT | `/api/budget` | ✔ |
 | GET | `/api/summary?month=` | ✔ |
-| GET | `/api/categories`, `/api/health` | – |
+| GET | `/api/categories`, `/api/health`, `/api/health/ready` | – |
 
 ## Project structure
 
@@ -171,6 +173,18 @@ docker-compose.yml  app + PostgreSQL
   real app in Chromium: login, session restore, expenses, budgets, bank import, CSV export,
   currency, and two people sharing a household. They run in CI on every push; a failed test
   keeps a screenshot and a step-by-step trace. Run them locally with `bash e2e/run-local.sh`.
+- **Monitoring and logs:** every request gets an ID (a valid incoming `X-Request-ID` is kept,
+  otherwise a new one is made). It is returned in the `X-Request-ID` header and written on
+  every log line of that request, together with the user's ID (never the email). One access
+  line per request has the method, path, status and time in ms; query strings are never
+  logged, because reset and invite links contain tokens. `LOG_FORMAT=json` gives one JSON
+  object per line for Render's log search. An unexpected crash returns
+  `{"detail": "Something went wrong on our side.", "request_id": ...}` and the app shows
+  "Reference: …", so a user's report leads straight to the right log lines. With `SENTRY_DSN`
+  set, crashes go to Sentry tagged with the request ID, version (`RENDER_GIT_COMMIT`) and user
+  ID; cookies, request bodies, query strings, IP addresses and code variables are not sent.
+  `/api/health` says the app is running (and which version); `/api/health/ready` also checks
+  the database (503 if it does not answer).
 - **Dev proxy:** `ng serve` forwards `/api` to the backend (`proxy.conf.json`), so the app and
   API share one origin in development too, exactly like production.
 

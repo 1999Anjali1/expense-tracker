@@ -13,7 +13,7 @@ def create(client: TestClient, **changes) -> dict:
 
 
 def test_health(client):
-    assert client.get("/api/health").json() == {"status": "ok"}
+    assert client.get("/api/health").json() == {"status": "ok", "version": "dev"}
 
 
 def test_create_and_read_expense(client):

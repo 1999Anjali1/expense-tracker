@@ -9,12 +9,25 @@ export function errorMessage(error: unknown): string {
     return 'Cannot reach the server. Is the backend running?';
   }
   const detail = error.error?.detail;
+  // On a server error (500 and up), add the request ID so the user can quote it
+  // and we can find the exact log lines: "Something went wrong… (Reference: 3f9c…)".
+  const reference = error.status >= 500 ? requestId(error) : null;
   if (typeof detail === 'string') {
-    return detail; // e.g. "Wrong email or password"
+    return reference ? `${detail} (Reference: ${reference})` : detail; // e.g. "Wrong email or password"
   }
   if (Array.isArray(detail)) {
     // FastAPI validation errors (422): [{ loc: [...], msg: "..." }, ...]
     return detail.map((item: { msg: string }) => item.msg).join('. ');
   }
-  return `Request failed (${error.status}).`;
+  const fallback = `Request failed (${error.status}).`;
+  return reference ? `${fallback} (Reference: ${reference})` : fallback;
+}
+
+/** The request ID from the error body, or else from the X-Request-ID response header. */
+function requestId(error: HttpErrorResponse): string | null {
+  const fromBody = error.error?.request_id;
+  if (typeof fromBody === 'string' && fromBody) {
+    return fromBody;
+  }
+  return error.headers?.get('X-Request-ID') ?? null;
 }

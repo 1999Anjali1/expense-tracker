@@ -10,8 +10,12 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from sqlalchemy import text
 
+from app import observability
 from app.config import settings
+from app.dependencies import DbSession
 from app.frontend import STATIC_DIR, SinglePageApp
 from app.jobs import recurring_loop
 from app.routers import (
@@ -43,6 +47,9 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
             await task
 
 
+observability.configure_logging()
+observability.init_sentry()
+
 app = FastAPI(title=settings.app_name, version="2.0.0", lifespan=lifespan)
 
 app.add_middleware(
@@ -50,7 +57,9 @@ app.add_middleware(
     allow_origins=settings.cors_origins,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["X-Request-ID"],
 )
+observability.install(app)      # added last = runs first: every request gets an ID
 
 app.include_router(auth.router)
 app.include_router(expenses.router)
@@ -68,7 +77,20 @@ app.include_router(reports.router)
 
 @app.get("/api/health", tags=["health"])
 def health() -> dict[str, str]:
-    return {"status": "ok"}
+    """Is the app running? (Used by Docker and Render.) Also shows which version."""
+    return {"status": "ok", "version": settings.release[:7] or "dev"}
+
+
+@app.get("/api/health/ready", tags=["health"])
+def ready(db: DbSession) -> JSONResponse:
+    """Can the app do real work? Checks that the database answers."""
+    try:
+        db.execute(text("SELECT 1"))
+    except Exception:
+        observability.logger.exception("Readiness check: the database did not answer")
+        return JSONResponse(status_code=503, content={"status": "unavailable",
+                                                      "database": "down"})
+    return JSONResponse(content={"status": "ready", "database": "ok"})
 
 
 # In production the Angular app is served from here too (mounted last, after the API)

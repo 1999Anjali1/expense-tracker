@@ -1,7 +1,7 @@
 """App settings, read from environment variables or a .env file."""
 from typing import Literal
 
-from pydantic import field_validator
+from pydantic import AliasChoices, Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -35,6 +35,16 @@ class Settings(BaseSettings):
 
     # Shared demo logins: others must not be able to lock them (password, 2FA, deleting)
     demo_emails: list[str] = ["demo@example.com", "partner@example.com"]
+
+    # ---- Logs and error reporting ----
+    log_format: Literal["text", "json"] = "text"   # json on the server, text on your computer
+    log_level: str = "INFO"
+    sentry_dsn: str = ""                           # empty = Sentry off
+    sentry_environment: str = "development"
+    sentry_traces_sample_rate: float = 0.0          # performance tracing (0 = off)
+    # The running version. Render sets RENDER_GIT_COMMIT automatically.
+    release: str = Field(default="", validation_alias=AliasChoices("RELEASE",
+                                                                   "RENDER_GIT_COMMIT"))
 
     # ---- Login protection ----
     login_window_minutes: int = 15

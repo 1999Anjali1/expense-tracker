@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models import User
+from app.observability import remember_user
 from app.security import read_access_token
 
 DbSession = Annotated[Session, Depends(get_db)]
@@ -28,6 +29,7 @@ def get_current_user(token: Annotated[str, Depends(oauth2_scheme)], db: DbSessio
     user = db.get(User, user_id)
     if user is None or user.token_version != version:   # deleted, or logged out everywhere
         raise not_logged_in
+    remember_user(user.id)          # logs and error reports now know who it was (id only)
     return user
 
 
