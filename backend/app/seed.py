@@ -63,13 +63,20 @@ EXPENSES = [
     (200, Category.BILLS, "Mobile and internet", 15),
 ]
 
+# A few tags, to show them on the Expenses page
+DEMO_TAGS = {
+    "Dinner with friends": ["friends"],
+    "Karwa taxi": ["work"],
+    "Winter clothes": ["family", "winter"],
+}
+
 
 def add_expenses(db: Session, user_id: int, today: date, last_month: date) -> None:
     for amount, category, text, day in EXPENSES:
         for when, factor in ((last_month.replace(day=day), 1.0),
                              (today.replace(day=min(day, today.day)), 1.1)):
             data = ExpenseCreate(amount=amount * factor, category=category, description=text,
-                                 spent_on=when)
+                                 spent_on=when, tags=DEMO_TAGS.get(text, []))
             expense_service.create_expense(db, user_id, data)
 
 

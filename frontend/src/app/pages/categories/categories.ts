@@ -1,9 +1,12 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 
 import { errorMessage } from '../../core/api-error';
 import { CategoryService } from '../../core/category.service';
-import { CategoryInfo } from '../../core/models';
+import { CategoryInfo, TagSummary } from '../../core/models';
+import { MoneyPipe } from '../../core/money.pipe';
+import { TagService, parseTags } from '../../core/tag.service';
 
 /** A few icons to pick with one click (any emoji can be typed too). */
 const QUICK_ICONS = ['🎒', '🐶', '🏋️', '✈️', '🎁', '🎮', '☕', '🏠', '👶', '📚', '💇', '🚌', '🕌', '🎉', '💼', '📺'];
@@ -12,12 +15,13 @@ const QUICK_COLORS = ['#8e44ad', '#16a085', '#d35400', '#c0392b', '#2c3e50', '#2
 
 @Component({
   selector: 'app-categories',
-  imports: [FormsModule, ReactiveFormsModule],
+  imports: [FormsModule, MoneyPipe, ReactiveFormsModule, RouterLink],
   templateUrl: './categories.html',
   styleUrl: './categories.css',
 })
 export class CategoriesPage implements OnInit {
   protected readonly api = inject(CategoryService);
+  private readonly tagApi = inject(TagService);
 
   protected readonly quickIcons = QUICK_ICONS;
   protected readonly quickColors = QUICK_COLORS;
@@ -31,6 +35,9 @@ export class CategoriesPage implements OnInit {
   protected readonly moveChoices = computed(() =>
     this.api.all().filter((c) => c.name !== this.deleting()?.name).map((c) => c.name),
   );
+  protected readonly tags = signal<TagSummary[]>([]);
+  protected readonly renamingTag = signal<string | null>(null);
+  protected readonly newTagName = signal('');
   protected readonly busy = signal(false);
   protected readonly message = signal('');
   protected readonly error = signal('');
@@ -48,6 +55,44 @@ export class CategoriesPage implements OnInit {
 
   reload(): void {
     this.api.refresh().subscribe({ error: (err) => this.error.set(errorMessage(err)) });
+    this.tagApi.list().subscribe((tags) => this.tags.set(tags));
+  }
+
+  // ----- Tags -----
+  startRenameTag(tag: TagSummary): void {
+    this.renamingTag.set(tag.name);
+    this.newTagName.set(tag.name);
+    this.message.set('');
+  }
+
+  saveTagName(tag: TagSummary): void {
+    const [name] = parseTags(this.newTagName());
+    if (!name || name === tag.name) {
+      this.renamingTag.set(null);
+      return;
+    }
+    const merging = this.tags().some((t) => t.name === name);
+    this.tagApi.rename(tag.name, name).subscribe({
+      next: (tags) => {
+        this.tags.set(tags);
+        this.renamingTag.set(null);
+        this.message.set(merging ? `#${tag.name} merged into #${name}.` : `#${tag.name} renamed to #${name}.`);
+      },
+      error: (err) => this.error.set(errorMessage(err)),
+    });
+  }
+
+  removeTag(tag: TagSummary): void {
+    if (!confirm(`Take #${tag.name} off ${tag.count} expense(s)? The expenses stay.`)) {
+      return;
+    }
+    this.tagApi.remove(tag.name).subscribe({
+      next: () => {
+        this.message.set(`#${tag.name} removed.`);
+        this.tags.update((tags) => tags.filter((t) => t.name !== tag.name));
+      },
+      error: (err) => this.error.set(errorMessage(err)),
+    });
   }
 
   save(): void {

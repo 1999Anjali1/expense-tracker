@@ -29,9 +29,17 @@ export interface Expense {
   description: string;
   spent_on: string; // "2026-12-07"
   account_id: number | null; // the wallet it was paid from (optional)
+  tags: string[]; // e.g. ["trip-india", "work"], A-Z
 }
 
 export type ExpenseInput = Omit<Expense, 'id'>;
+
+/** One tag with how many expenses have it and their total. */
+export interface TagSummary {
+  name: string;
+  count: number;
+  total: number;
+}
 
 export type BudgetLevel = 'OK' | 'WARNING' | 'OVER_BUDGET' | 'NO_BUDGET';
 
@@ -107,6 +115,7 @@ export interface SearchParams {
   date_from: string;
   date_to: string;
   account_id: number | '';
+  tag: string;
   sort: SortOption;
   page: number;
   page_size: number;

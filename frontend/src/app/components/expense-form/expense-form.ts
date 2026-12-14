@@ -3,6 +3,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { AccountService } from '../../core/account.service';
 import { Category, Expense, ExpenseInput } from '../../core/models';
+import { parseTags } from '../../core/tag.service';
 
 function today(): string {
   const now = new Date();
@@ -41,6 +42,7 @@ export class ExpenseForm {
     description: ['', [Validators.required, Validators.maxLength(100)]],
     spent_on: [today(), Validators.required],
     account_id: [null as number | null],
+    tags: ['', Validators.maxLength(300)], // typed as text: "trip-india, work"
   });
 
   constructor() {
@@ -55,6 +57,7 @@ export class ExpenseForm {
           description: expense.description,
           spent_on: expense.spent_on,
           account_id: expense.account_id,
+          tags: expense.tags.join(', '),
         });
       } else {
         this.reset();
@@ -67,10 +70,11 @@ export class ExpenseForm {
       this.form.markAllAsTouched();
       return;
     }
-    this.saved.emit(this.form.getRawValue());
+    const { tags, ...rest } = this.form.getRawValue();
+    this.saved.emit({ ...rest, tags: parseTags(tags) });
   }
 
   reset(): void {
-    this.form.reset({ amount: 0, category: 'Food', description: '', spent_on: today(), account_id: null });
+    this.form.reset({ amount: 0, category: 'Food', description: '', spent_on: today(), account_id: null, tags: '' });
   }
 }

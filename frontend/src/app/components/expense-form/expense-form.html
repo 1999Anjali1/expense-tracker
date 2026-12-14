@@ -13,6 +13,7 @@
       <option [ngValue]="account.id">{{ account.name }}</option>
     }
   </select>
+  <input class="full" formControlName="tags" placeholder="Tags (optional), e.g. trip-india, work" aria-label="Tags" />
   <button type="submit" [disabled]="saving()">
     {{ expense() ? 'Save changes' : 'Add' }}
   </button>

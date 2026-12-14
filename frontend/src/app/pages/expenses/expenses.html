@@ -28,6 +28,11 @@
   }
   <label>From <input type="date" [ngModel]="dateFrom()" (ngModelChange)="setDateFrom($event)" /></label>
   <label>To <input type="date" [ngModel]="dateTo()" (ngModelChange)="setDateTo($event)" /></label>
+  @if (tag()) {
+    <span class="tag-filter">Tag: #{{ tag() }}
+      <button type="button" class="link" (click)="setTag('')" [attr.aria-label]="'Remove tag filter ' + tag()">✕</button>
+    </span>
+  }
   @if (hasFilters()) {
     <button type="button" class="secondary" (click)="clearFilters()">Clear filters</button>
   }
@@ -87,6 +92,9 @@
             {{ expense.description }}
             @if (accounts.nameOf(expense.account_id); as account) {
               <span class="account-tag">{{ account }}</span>
+            }
+            @for (t of expense.tags; track t) {
+              <button type="button" class="tag" (click)="setTag(t)" [title]="'Show only #' + t">#{{ t }}</button>
             }
           </td>
             <td class="num">{{ expense.amount | money }}</td>

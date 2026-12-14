@@ -51,7 +51,7 @@ export const routes: Routes = [
       },
       {
         path: 'categories',
-        title: 'Categories · Expense Tracker',
+        title: 'Categories & tags · Expense Tracker',
         loadComponent: () => import('./pages/categories/categories').then((m) => m.CategoriesPage),
       },
       {

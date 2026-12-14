@@ -4,6 +4,7 @@ from enum import StrEnum
 
 from sqlalchemy import (
     Boolean,
+    Column,
     Date,
     DateTime,
     ForeignKey,
@@ -11,11 +12,12 @@ from sqlalchemy import (
     Numeric,
     SmallInteger,
     String,
+    Table,
     UniqueConstraint,
     false,
     func,
 )
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
 
@@ -75,6 +77,27 @@ class User(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
+# Which tags are on which expense (many-to-many: an expense can have several tags,
+# and a tag is on many expenses).
+expense_tags = Table(
+    "expense_tags",
+    Base.metadata,
+    Column("expense_id", ForeignKey("expenses.id", ondelete="CASCADE"), primary_key=True),
+    Column("tag_id", ForeignKey("tags.id", ondelete="CASCADE"), primary_key=True, index=True),
+)
+
+
+class Tag(Base):
+    """A free label like "trip-india" or "work", across categories. Lower case, unique per
+    user. A tag only exists while at least one expense uses it."""
+    __tablename__ = "tags"
+    __table_args__ = (UniqueConstraint("user_id", "name", name="uq_tags_user_name"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    name: Mapped[str] = mapped_column(String(20))
+
+
 class Expense(Base):
     __tablename__ = "expenses"
 
@@ -88,6 +111,13 @@ class Expense(Base):
     account_id: Mapped[int | None] = mapped_column(
         ForeignKey("accounts.id", ondelete="SET NULL"), nullable=True, index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    # selectin: the tags of a whole page of expenses are loaded in ONE extra query
+    tag_list: Mapped[list[Tag]] = relationship(secondary=expense_tags, lazy="selectin")
+
+    @property
+    def tags(self) -> list[str]:
+        """The tag names, A-Z (what the API returns)."""
+        return sorted(tag.name for tag in self.tag_list)
 
 
 class CustomCategory(Base):

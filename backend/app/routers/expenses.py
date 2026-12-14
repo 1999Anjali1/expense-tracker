@@ -52,6 +52,7 @@ def search_expenses(
     date_from: date | None = None,
     date_to: date | None = None,
     account_id: int | None = None,
+    tag: Annotated[str | None, Query(max_length=30, description="Only with this tag")] = None,
     sort: SortOption = "-date",
     page: Annotated[int, Query(ge=1)] = 1,
     page_size: Annotated[int, Query(ge=1, le=100)] = 20,
@@ -61,7 +62,8 @@ def search_expenses(
         raise HTTPException(status_code=422, detail="date_from must be before date_to")
     items, total = expense_service.search_expenses(
         db, user.id, q=q, category=category, date_from=date_from, date_to=date_to,
-        account_id=account_id, sort=sort, page=page, page_size=page_size,
+        account_id=account_id, tag=tag.strip().lstrip("#").lower() if tag else None,
+        sort=sort, page=page, page_size=page_size,
     )
     return ExpensePage(
         items=[ExpenseRead.model_validate(e) for e in items],

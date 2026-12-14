@@ -32,6 +32,7 @@ from app.routers import (
     recurring,
     reports,
     summary,
+    tags,
 )
 
 
@@ -74,6 +75,7 @@ app.include_router(budget.router)
 app.include_router(categories.router)
 app.include_router(category_budgets.router)
 app.include_router(summary.router)
+app.include_router(tags.router)
 app.include_router(reports.router)
 
 

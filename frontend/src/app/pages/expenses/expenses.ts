@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import { catchError, debounceTime, of, switchMap, tap } from 'rxjs';
 
 import { ExpenseForm } from '../../components/expense-form/expense-form';
@@ -36,6 +37,7 @@ export class ExpensesPage {
   protected readonly dateFrom = signal('');
   protected readonly dateTo = signal('');
   protected readonly accountId = signal<number | ''>('');
+  protected readonly tag = signal(inject(ActivatedRoute).snapshot.queryParamMap.get('tag') ?? '');
   protected readonly accounts = inject(AccountService);
   protected readonly sort = signal<SortOption>('-date');
   protected readonly page = signal(1);
@@ -59,13 +61,14 @@ export class ExpensesPage {
     date_from: this.dateFrom(),
     date_to: this.dateTo(),
     account_id: this.accountId(),
+    tag: this.tag(),
     sort: this.sort(),
     page: this.page(),
     page_size: this.pageSize,
   }));
 
   protected readonly hasFilters = computed(
-    () => !!(this.query() || this.category() || this.dateFrom() || this.dateTo() || this.accountId()),
+    () => !!(this.query() || this.category() || this.dateFrom() || this.dateTo() || this.accountId() || this.tag()),
   );
 
   protected readonly showing = computed(() => {
@@ -132,6 +135,12 @@ export class ExpensesPage {
     this.page.set(1);
   }
 
+  /** Show only expenses with this tag ('' = any). Clicking a tag chip calls this. */
+  setTag(value: string): void {
+    this.tag.set(value);
+    this.page.set(1);
+  }
+
   setDateFrom(value: string): void {
     this.dateFrom.set(value ?? '');
     this.page.set(1);
@@ -148,6 +157,7 @@ export class ExpensesPage {
     this.dateFrom.set('');
     this.dateTo.set('');
     this.accountId.set('');
+    this.tag.set('');
     this.page.set(1);
   }
 

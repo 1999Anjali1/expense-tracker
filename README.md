@@ -18,6 +18,7 @@ and **PostgreSQL**, with automated tests and CI/CD.
 - Dashboard with income, spending and savings, a category chart and a 12-month trend
 - Income tracking and savings rate
 - Your own categories (name, emoji icon, colour) next to the 6 built-in ones: rename, hide or delete
+- Tags across categories (`#trip-india`, `#work`): click one to filter, see the total per tag, rename/merge or remove
 - Monthly budget overall **and per category**, with progress bars and warnings
 - Recurring expenses (rent, subscriptions) added automatically by a background job
 - Reports: year overview, month vs previous month, CSV export
@@ -115,6 +116,8 @@ GitHub Actions runs on every push:
 | GET / PUT / DELETE | `/api/expenses/{id}` | ✔ |
 | GET / PUT | `/api/budget` | ✔ |
 | GET | `/api/summary?month=` | ✔ |
+| GET | `/api/tags?date_from=&date_to=` | ✔ |
+| PUT / DELETE | `/api/tags/{name}` | ✔ |
 | GET / POST | `/api/categories/mine` | ✔ |
 | PUT / DELETE | `/api/categories/mine/{id}?move_to=` | ✔ |
 | GET | `/api/categories`, `/api/health`, `/api/health/ready` | – |
@@ -184,6 +187,11 @@ docker-compose.yml  app + PostgreSQL
   category is refused). Names are unique per user ignoring case, cannot copy a built-in name,
   and cannot contain URL characters (`/ \ ? # %`). Hidden categories are not offered when adding
   expenses but keep their history. Shared household expenses use only the built-in categories.
+- **Tags:** a many-to-many link (`expense_tags` table) between expenses and the user's
+  `tags`. Tags are cleaned the same way on both sides (`" #Trip India "` → `trip-india`),
+  unique per user, and a tag exists only while an expense uses it. The tags of a page of
+  expenses are loaded with one extra query (`selectin`), not one query per expense. Renaming
+  onto an existing tag merges the two without giving any expense the same tag twice.
 - **Monitoring and logs:** every request gets an ID (a valid incoming `X-Request-ID` is kept,
   otherwise a new one is made). It is returned in the `X-Request-ID` header and written on
   every log line of that request, together with the user's ID (never the email). One access

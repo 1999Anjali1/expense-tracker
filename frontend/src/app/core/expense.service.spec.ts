@@ -14,7 +14,7 @@ describe('ExpenseService.search', () => {
 
     service
       .search({ q: 'lulu', category: '', date_from: '', date_to: '2026-12-31', account_id: '',
-        sort: '-amount', page: 2, page_size: 10 })
+        tag: 'trip-india', sort: '-amount', page: 2, page_size: 10 })
       .subscribe();
 
     const request = backend.expectOne((r) => r.url.endsWith('/expenses/search'));
@@ -22,6 +22,7 @@ describe('ExpenseService.search', () => {
     expect(params.get('q')).toBe('lulu');
     expect(params.get('date_to')).toBe('2026-12-31');
     expect(params.get('sort')).toBe('-amount');
+    expect(params.get('tag')).toBe('trip-india');
     expect(params.get('page')).toBe('2');
     expect(params.has('category')).toBe(false); // empty -> not sent
     expect(params.has('date_from')).toBe(false);

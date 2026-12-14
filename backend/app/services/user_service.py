@@ -7,6 +7,7 @@ from app.models import (
     BackupCode,
     Budget,
     CategoryBudget,
+    CustomCategory,
     Expense,
     GoalContribution,
     Income,
@@ -19,7 +20,7 @@ from app.models import (
 )
 from app.schemas import UserCreate
 from app.security import hash_password, verify_password
-from app.services import household_service
+from app.services import household_service, tag_service
 
 
 def get_user_by_email(db: Session, email: str) -> User | None:
@@ -67,12 +68,13 @@ def change_password(db: Session, user: User, current: str, new: str) -> bool:
 # Contributions come before goals because they point to a goal.
 USER_TABLES = (Expense, Income, Budget, CategoryBudget, RecurringExpense, RefreshToken,
                GoalContribution, SavingsGoal, PasswordResetToken, Transfer, Account,
-               BackupCode)
+               BackupCode, CustomCategory)
 
 
 def delete_account(db: Session, user: User) -> None:
     """Delete the user and ALL their data, in one transaction (all or nothing)."""
     household_service.forget_user(db, user.id)      # shared history stays, as "former member"
+    tag_service.delete_all_for_user(db, user.id)    # tag links first: they point to expenses
     for table in USER_TABLES:
         db.execute(delete(table).where(table.user_id == user.id))
     db.delete(user)

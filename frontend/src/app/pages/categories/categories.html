@@ -1,4 +1,4 @@
-<h2 class="title">Categories</h2>
+<h2 class="title">Categories &amp; tags</h2>
 <p class="muted intro">
   Add your own categories next to the built-in ones, with a name, icon and colour. Renaming one also renames it on
   all its expenses. Hiding one keeps its history but stops offering it when you add expenses.
@@ -91,6 +91,38 @@
                 <button type="button" class="secondary" (click)="deleting.set(null)">Cancel</button>
               </div>
             }
+          </li>
+        }
+      </ul>
+    </section>
+
+    <section class="card">
+      <h3>Tags</h3>
+      <p class="muted small">
+        Labels across categories, e.g. <em>trip-india</em> or <em>work</em>. Add them when you add or edit an expense.
+      </p>
+      @if (tags().length === 0) {
+        <p class="muted">No tags yet.</p>
+      }
+      <ul class="list tags">
+        @for (t of tags(); track t.name) {
+          <li>
+            @if (renamingTag() === t.name) {
+              <span class="rename">
+                <input [ngModel]="newTagName()" (ngModelChange)="newTagName.set($event)" [ngModelOptions]="{ standalone: true }"
+                       maxlength="20" [attr.aria-label]="'New name for ' + t.name" (keyup.enter)="saveTagName(t)" />
+                <button type="button" (click)="saveTagName(t)">Save</button>
+                <button type="button" class="secondary" (click)="renamingTag.set(null)">Cancel</button>
+              </span>
+            } @else {
+              <a class="tag-name" [routerLink]="['/expenses']" [queryParams]="{ tag: t.name }">#{{ t.name }}</a>
+            }
+            <span class="count muted">{{ t.count }} expense{{ t.count === 1 ? '' : 's' }}</span>
+            <span class="total">{{ t.total | money }}</span>
+            <span class="actions">
+              <button type="button" class="link" (click)="startRenameTag(t)">Rename</button>
+              <button type="button" class="link danger-link" (click)="removeTag(t)">Remove</button>
+            </span>
           </li>
         }
       </ul>

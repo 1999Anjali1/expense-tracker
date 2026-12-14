@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.models import Expense
 from app.schemas import ExpenseCreate, ExpenseUpdate
+from app.services import tag_service
 
 
 def month_range(month: str) -> tuple[date, date]:
@@ -45,6 +46,7 @@ def search_expenses(
     date_from: date | None = None,
     date_to: date | None = None,
     account_id: int | None = None,
+    tag: str | None = None,
     sort: str = "-date",
     page: int = 1,
     page_size: int = 20,
@@ -63,6 +65,8 @@ def search_expenses(
         query = query.where(Expense.spent_on <= date_to)
     if account_id is not None:
         query = query.where(Expense.account_id == account_id)
+    if tag:
+        query = query.where(Expense.id.in_(tag_service.expense_ids_with_tag(user_id, tag)))
 
     total = db.scalar(select(func.count()).select_from(query.subquery())) or 0
 
@@ -80,7 +84,8 @@ def get_expense(db: Session, user_id: int, expense_id: int) -> Expense | None:
 
 
 def create_expense(db: Session, user_id: int, data: ExpenseCreate) -> Expense:
-    expense = Expense(user_id=user_id, **data.model_dump())
+    expense = Expense(user_id=user_id, **data.model_dump(exclude={"tags"}))
+    expense.tag_list = tag_service.get_or_create(db, user_id, data.tags)
     db.add(expense)
     db.commit()
     db.refresh(expense)
@@ -88,13 +93,18 @@ def create_expense(db: Session, user_id: int, data: ExpenseCreate) -> Expense:
 
 
 def update_expense(db: Session, expense: Expense, data: ExpenseUpdate) -> Expense:
-    for field, value in data.model_dump().items():
+    for field, value in data.model_dump(exclude={"tags"}).items():
         setattr(expense, field, value)
+    expense.tag_list = tag_service.get_or_create(db, expense.user_id, data.tags)
+    db.flush()
+    tag_service.remove_unused(db, expense.user_id)    # a tag nobody uses any more goes away
     db.commit()
     db.refresh(expense)
     return expense
 
 
 def delete_expense(db: Session, expense: Expense) -> None:
-    db.delete(expense)
+    db.delete(expense)               # its tag links go with it
+    db.flush()
+    tag_service.remove_unused(db, expense.user_id)
     db.commit()

@@ -33,7 +33,14 @@
 .confirm button.danger { background: var(--over); color: #fff; padding: 6px 12px; }
 .danger-link { color: var(--over) !important; }
 .small { font-size: 12px; margin-top: -6px; }
+.tags li { grid-template-columns: minmax(0, 1fr) auto auto auto; }
+.tag-name { color: #6c3483; font-weight: 600; text-decoration: none; }
+.tag-name:hover { text-decoration: underline; }
+.total { font-variant-numeric: tabular-nums; font-size: 13px; }
+.rename { display: flex; gap: 6px; align-items: center; }
+.rename input { width: 120px; }
 @media (max-width: 800px) {
+  .tags li { grid-template-columns: minmax(0, 1fr) auto; }
   .layout { grid-template-columns: minmax(0, 1fr); }
   .list li { grid-template-columns: 12px 28px minmax(0, 1fr) auto; }
   .actions { grid-column: 3 / -1; }

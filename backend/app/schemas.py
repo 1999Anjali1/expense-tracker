@@ -1,4 +1,5 @@
 """API data shapes (Pydantic schemas): what the API accepts and returns."""
+import re
 from datetime import date, datetime
 from enum import StrEnum
 from typing import Annotated, Literal, get_args
@@ -70,13 +71,34 @@ class ExpenseBase(BaseModel):
         return value
 
 
-class ExpenseCreate(ExpenseBase):
+TAG_PATTERN = re.compile(r"^[\w-]{1,20}$")
+
+
+def clean_tag(value: str) -> str:
+    """" #Trip India " -> "trip-india". Letters (any language), digits, - and _ only."""
+    tag = "-".join(value.strip().lstrip("#").strip().lower().split())
+    if not TAG_PATTERN.match(tag):
+        raise ValueError("A tag is 1-20 letters, digits, - or _ (e.g. trip-india)")
+    return tag
+
+
+class TaggedExpense(ExpenseBase):
+    tags: list[str] = Field(default_factory=list, max_length=10)
+
+    @field_validator("tags")
+    @classmethod
+    def clean_tags(cls, values: list[str]) -> list[str]:
+        """Normalise every tag and drop repeats, keeping the order they were typed in."""
+        return list(dict.fromkeys(clean_tag(value) for value in values))
+
+
+class ExpenseCreate(TaggedExpense):
     """Data needed to create an expense. The date is optional (default: today)."""
     spent_on: date = Field(default_factory=date.today)
 
 
-class ExpenseUpdate(ExpenseBase):
-    """Data needed to update an expense (PUT sends all fields)."""
+class ExpenseUpdate(TaggedExpense):
+    """Data needed to update an expense (PUT sends all fields, tags too)."""
 
 
 class ExpenseRead(ExpenseBase):
@@ -84,6 +106,23 @@ class ExpenseRead(ExpenseBase):
     model_config = ConfigDict(from_attributes=True)   # allows building it from a database object
 
     id: int
+    tags: list[str] = []
+
+
+# ---------- Tags ----------
+class TagSummary(BaseModel):
+    name: str
+    count: int        # how many expenses have it
+    total: float      # how much they add up to
+
+
+class TagRename(BaseModel):
+    name: str
+
+    @field_validator("name")
+    @classmethod
+    def clean(cls, value: str) -> str:
+        return clean_tag(value)
 
 
 # ---------- Budget ----------
