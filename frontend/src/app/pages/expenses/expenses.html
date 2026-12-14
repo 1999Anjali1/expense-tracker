@@ -1,6 +1,9 @@
 <div class="heading">
   <h2>Expenses</h2>
-  <button type="button" (click)="openAdd()">+ Add expense</button>
+  <div class="head-buttons">
+    <button type="button" class="secondary" (click)="openSplit()">✂ Split a receipt</button>
+    <button type="button" (click)="openAdd()">+ Add expense</button>
+  </div>
 </div>
 
 <!-- Filters -->
@@ -55,6 +58,24 @@
   </section>
 }
 
+<!-- One receipt split across categories -->
+@if (splitOpen()) {
+  <section class="card form-card">
+    <h3>{{ editingSplit() ? 'Edit split receipt' : 'Split a receipt across categories' }}</h3>
+    <p class="muted hint">
+      One receipt, several categories: e.g. Lulu 500 = Food 300 + Shopping 150 + Health 50.
+      Each line is saved as its own expense, so budgets and reports count it in the right category.
+    </p>
+    <app-split-form
+      [categories]="categories()"
+      [receipt]="editingSplit()"
+      [saving]="saving()"
+      (saved)="saveSplit($event)"
+      (cancelled)="closeSplit()"
+    />
+  </section>
+}
+
 @if (message()) {
   <p class="ok-message">{{ message() }}</p>
 }
@@ -92,6 +113,9 @@
             {{ expense.description }}
             @if (accounts.nameOf(expense.account_id); as account) {
               <span class="account-tag">{{ account }}</span>
+            }
+            @if (expense.split_id) {
+              <button type="button" class="split" (click)="editSplit(expense.split_id)" title="Part of a split receipt: open it">✂ split</button>
             }
             @for (t of expense.tags; track t) {
               <button type="button" class="tag" (click)="setTag(t)" [title]="'Show only #' + t">#{{ t }}</button>

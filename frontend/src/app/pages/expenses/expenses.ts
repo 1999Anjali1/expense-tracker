@@ -5,6 +5,7 @@ import { ActivatedRoute } from '@angular/router';
 import { catchError, debounceTime, of, switchMap, tap } from 'rxjs';
 
 import { ExpenseForm } from '../../components/expense-form/expense-form';
+import { SplitForm } from '../../components/split-form/split-form';
 import { AccountService } from '../../core/account.service';
 import { errorMessage } from '../../core/api-error';
 import { CategoryService } from '../../core/category.service';
@@ -18,12 +19,14 @@ import {
   SearchParams,
   SortColumn,
   SortOption,
+  SplitInput,
+  SplitReceipt,
 } from '../../core/models';
 import { nextSort, sortArrow } from '../../core/sorting';
 
 @Component({
   selector: 'app-expenses',
-  imports: [MoneyPipe, FormsModule, ExpenseForm],
+  imports: [MoneyPipe, FormsModule, ExpenseForm, SplitForm],
   templateUrl: './expenses.html',
   styleUrl: './expenses.css',
 })
@@ -53,6 +56,9 @@ export class ExpensesPage {
   protected readonly formOpen = signal(false);
   protected readonly editing = signal<Expense | null>(null);
   protected readonly saving = signal(false);
+  // The split-receipt form: open or not, and the receipt being edited (null = a new one)
+  protected readonly splitOpen = signal(false);
+  protected readonly editingSplit = signal<SplitReceipt | null>(null);
 
   /** All filters together. When any of them changes, this changes too. */
   private readonly params = computed<SearchParams>(() => ({
@@ -177,12 +183,18 @@ export class ExpensesPage {
 
   // ----- Add / edit / delete -----
   openAdd(): void {
+    this.closeSplit();
     this.editing.set(null);
     this.message.set('');
     this.formOpen.set(true);
   }
 
   edit(expense: Expense): void {
+    if (expense.split_id) {
+      this.editSplit(expense.split_id); // a part of a receipt: edit the whole receipt
+      return;
+    }
+    this.closeSplit();
     this.editing.set(expense);
     this.message.set('');
     this.formOpen.set(true);
@@ -212,12 +224,73 @@ export class ExpensesPage {
   }
 
   remove(expense: Expense): void {
+    if (expense.split_id) {
+      this.removeSplit(expense);
+      return;
+    }
     if (!confirm(`Delete "${expense.description}"?`)) {
       return;
     }
     this.api.delete(expense.id).subscribe({
       next: () => {
         this.message.set(`Deleted "${expense.description}".`);
+        this.reloadCount.update((n) => n + 1);
+      },
+      error: (err) => this.error.set(errorMessage(err)),
+    });
+  }
+
+  // ----- One receipt split across categories -----
+  openSplit(): void {
+    this.closeForm();
+    this.editingSplit.set(null);
+    this.message.set('');
+    this.splitOpen.set(true);
+  }
+
+  editSplit(splitId: string): void {
+    this.closeForm();
+    this.message.set('');
+    this.api.getSplit(splitId).subscribe({
+      next: (receipt) => {
+        this.editingSplit.set(receipt);
+        this.splitOpen.set(true);
+      },
+      error: (err) => this.error.set(errorMessage(err)),
+    });
+  }
+
+  closeSplit(): void {
+    this.splitOpen.set(false);
+    this.editingSplit.set(null);
+  }
+
+  saveSplit(data: SplitInput): void {
+    const editing = this.editingSplit();
+    const request = editing ? this.api.updateSplit(editing.split_id, data) : this.api.createSplit(data);
+    this.saving.set(true);
+    request.subscribe({
+      next: (receipt) => {
+        this.message.set(`${editing ? 'Updated' : 'Saved'} "${receipt.description}" as ${receipt.parts.length} expenses.`);
+        this.saving.set(false);
+        this.closeSplit();
+        this.reloadCount.update((n) => n + 1);
+      },
+      error: (err) => {
+        this.error.set(errorMessage(err));
+        this.saving.set(false);
+      },
+    });
+  }
+
+  private removeSplit(expense: Expense): void {
+    if (!confirm(`"${expense.description}" is a split receipt. Delete the whole receipt (every line)?`)) {
+      return;
+    }
+    this.api.deleteSplit(expense.split_id!).subscribe({
+      next: () => {
+        this.message.set(`Deleted the split receipt "${expense.description}".`);
+        this.closeSplit();
         this.reloadCount.update((n) => n + 1);
       },
       error: (err) => this.error.set(errorMessage(err)),

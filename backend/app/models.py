@@ -111,6 +111,9 @@ class Expense(Base):
     account_id: Mapped[int | None] = mapped_column(
         ForeignKey("accounts.id", ondelete="SET NULL"), nullable=True, index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    # Parts of ONE receipt split across categories share this id (None = a normal expense).
+    # Each part is a normal expense, so totals, budgets and reports need no changes.
+    split_id: Mapped[str | None] = mapped_column(String(32), nullable=True, index=True)
     # selectin: the tags of a whole page of expenses are loaded in ONE extra query
     tag_list: Mapped[list[Tag]] = relationship(secondary=expense_tags, lazy="selectin")
 

@@ -10,6 +10,8 @@ import {
   ExpenseInput,
   ExpensePage,
   SearchParams,
+  SplitInput,
+  SplitReceipt,
   Summary,
   TrendMonth,
 } from './models';
@@ -49,6 +51,23 @@ export class ExpenseService {
 
   delete(id: number): Observable<void> {
     return this.http.delete<void>(`${this.api}/expenses/${id}`);
+  }
+
+  // ----- One receipt split across categories -----
+  createSplit(data: SplitInput): Observable<SplitReceipt> {
+    return this.http.post<SplitReceipt>(`${this.api}/expenses/splits`, data);
+  }
+
+  getSplit(splitId: string): Observable<SplitReceipt> {
+    return this.http.get<SplitReceipt>(`${this.api}/expenses/splits/${splitId}`);
+  }
+
+  updateSplit(splitId: string, data: SplitInput): Observable<SplitReceipt> {
+    return this.http.put<SplitReceipt>(`${this.api}/expenses/splits/${splitId}`, data);
+  }
+
+  deleteSplit(splitId: string): Observable<void> {
+    return this.http.delete<void>(`${this.api}/expenses/splits/${splitId}`);
   }
 
   summary(month: string): Observable<Summary> {

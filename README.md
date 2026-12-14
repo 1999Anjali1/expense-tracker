@@ -18,6 +18,7 @@ and **PostgreSQL**, with automated tests and CI/CD.
 - Dashboard with income, spending and savings, a category chart and a 12-month trend
 - Income tracking and savings rate
 - Your own categories (name, emoji icon, colour) next to the 6 built-in ones: rename, hide or delete
+- Split one receipt across categories (Lulu 500 = Food 300 + Shopping 150 + Health 50)
 - Tags across categories (`#trip-india`, `#work`): click one to filter, see the total per tag, rename/merge or remove
 - Monthly budget overall **and per category**, with progress bars and warnings
 - Recurring expenses (rent, subscriptions) added automatically by a background job
@@ -116,6 +117,8 @@ GitHub Actions runs on every push:
 | GET / PUT / DELETE | `/api/expenses/{id}` | ✔ |
 | GET / PUT | `/api/budget` | ✔ |
 | GET | `/api/summary?month=` | ✔ |
+| POST | `/api/expenses/splits` | ✔ |
+| GET / PUT / DELETE | `/api/expenses/splits/{split_id}` | ✔ |
 | GET | `/api/tags?date_from=&date_to=` | ✔ |
 | PUT / DELETE | `/api/tags/{name}` | ✔ |
 | GET / POST | `/api/categories/mine` | ✔ |
@@ -187,6 +190,11 @@ docker-compose.yml  app + PostgreSQL
   category is refused). Names are unique per user ignoring case, cannot copy a built-in name,
   and cannot contain URL characters (`/ \ ? # %`). Hidden categories are not offered when adding
   expenses but keep their history. Shared household expenses use only the built-in categories.
+- **Split receipts:** each line of a split receipt is saved as a normal expense with its own
+  category, and the lines share a `split_id`. So the dashboard, budgets, reports, search and CSV
+  export count every line in the right category with no extra code. Editing replaces all the
+  lines in one transaction; deleting removes the whole receipt. The form works in cents, so
+  0.1 + 0.2 really adds up to 0.3, and it can only be saved when the lines match the total.
 - **Tags:** a many-to-many link (`expense_tags` table) between expenses and the user's
   `tags`. Tags are cleaned the same way on both sides (`" #Trip India "` → `trip-india`),
   unique per user, and a tag exists only while an expense uses it. The tags of a page of

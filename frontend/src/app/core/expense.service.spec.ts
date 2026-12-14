@@ -29,4 +29,26 @@ describe('ExpenseService.search', () => {
     request.flush({ items: [], total: 0, page: 2, page_size: 10, pages: 1 });
     backend.verify();
   });
+
+  it('saves, reads, replaces and deletes a split receipt', () => {
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    const service = TestBed.inject(ExpenseService);
+    const backend = TestBed.inject(HttpTestingController);
+    const data = { description: 'Lulu', spent_on: '2026-12-05', account_id: null, tags: [],
+      parts: [{ category: 'Food', amount: 300 }, { category: 'Shopping', amount: 200 }] };
+    const id = 'a'.repeat(32);
+
+    service.createSplit(data).subscribe();
+    const post = backend.expectOne((r) => r.url.endsWith('/expenses/splits'));
+    expect(post.request.method).toBe('POST');
+    expect(post.request.body.parts.length).toBe(2);
+    post.flush({});
+    service.getSplit(id).subscribe();
+    backend.expectOne((r) => r.url.endsWith(`/expenses/splits/${id}`) && r.method === 'GET').flush({});
+    service.updateSplit(id, data).subscribe();
+    backend.expectOne((r) => r.url.endsWith(`/expenses/splits/${id}`) && r.method === 'PUT').flush({});
+    service.deleteSplit(id).subscribe();
+    backend.expectOne((r) => r.url.endsWith(`/expenses/splits/${id}`) && r.method === 'DELETE').flush(null);
+    backend.verify();
+  });
 });

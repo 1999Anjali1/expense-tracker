@@ -107,6 +107,50 @@ class ExpenseRead(ExpenseBase):
 
     id: int
     tags: list[str] = []
+    split_id: str | None = None   # set when this expense is one part of a split receipt
+
+
+# ---------- Split one receipt across categories ----------
+class SplitPart(BaseModel):
+    category: CategoryName
+    amount: float = Field(gt=0, le=1_000_000)
+
+    @field_validator("amount")
+    @classmethod
+    def round_amount(cls, value: float) -> float:
+        return round(value, 2)
+
+
+class SplitIn(BaseModel):
+    """One receipt (e.g. Lulu 500) split into 2-10 parts with different categories.
+    The receipt total is the sum of the parts."""
+    description: str = Field(min_length=1, max_length=100)
+    spent_on: date = Field(default_factory=date.today)
+    account_id: int | None = None
+    tags: list[str] = Field(default_factory=list, max_length=10)
+    parts: list[SplitPart] = Field(min_length=2, max_length=10)
+
+    @field_validator("tags")
+    @classmethod
+    def clean_tags(cls, values: list[str]) -> list[str]:
+        return list(dict.fromkeys(clean_tag(value) for value in values))
+
+    @field_validator("parts")
+    @classmethod
+    def one_part_per_category(cls, parts: list[SplitPart]) -> list[SplitPart]:
+        if len({part.category for part in parts}) != len(parts):
+            raise ValueError("Use each category only once (put the amounts together)")
+        return parts
+
+
+class SplitRead(BaseModel):
+    split_id: str
+    description: str
+    spent_on: date
+    account_id: int | None
+    tags: list[str]
+    total: float
+    parts: list[ExpenseRead]
 
 
 # ---------- Tags ----------

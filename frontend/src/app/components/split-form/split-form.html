@@ -1,0 +1,60 @@
+<form [formGroup]="form" (ngSubmit)="submit()">
+  <div class="top">
+    <label>Receipt total <input type="number" formControlName="total" min="0.01" step="0.01" /></label>
+    <label class="wide">Description <input formControlName="description" placeholder="e.g. Lulu weekly shop" maxlength="100" /></label>
+    <label>Date <input type="date" formControlName="spent_on" /></label>
+    <label>Account
+      <select formControlName="account_id">
+        <option [ngValue]="null">No account</option>
+        @for (account of accounts.accounts(); track account.id) {
+          <option [ngValue]="account.id">{{ account.name }}</option>
+        }
+      </select>
+    </label>
+    <label class="wide">Tags <input formControlName="tags" placeholder="optional, e.g. weekly-shop" /></label>
+  </div>
+
+  <h4>Split into</h4>
+  <div formArrayName="parts" class="parts">
+    @for (part of parts.controls; track part; let i = $index) {
+      <div class="part" [formGroupName]="i">
+        <select formControlName="category" [attr.aria-label]="'Category of line ' + (i + 1)">
+          @for (category of categories(); track category) {
+            <option [value]="category">{{ category }}</option>
+          }
+        </select>
+        <input type="number" formControlName="amount" min="0.01" step="0.01" [attr.aria-label]="'Amount of line ' + (i + 1)" />
+        @if (remaining() !== 0) {
+          <button type="button" class="link" (click)="fillRest(i)">{{ remaining() > 0 ? 'Add the rest' : 'Take off the extra' }}</button>
+        }
+        @if (parts.length > 2) {
+          <button type="button" class="danger" (click)="removePart(i)" [attr.aria-label]="'Remove line ' + (i + 1)">✕</button>
+        }
+      </div>
+    }
+  </div>
+  @if (parts.length < 10) {
+    <button type="button" class="link add" (click)="addPart()">+ Add a line</button>
+  }
+
+  <p class="status" role="status" [class.ok]="remaining() === 0" [class.bad]="remaining() < 0">
+    @if (remaining() === 0) {
+      ✓ The lines add up to the receipt total.
+    } @else if (remaining() > 0) {
+      {{ remaining() | money }} of the receipt is not in a line yet.
+    } @else {
+      The lines are {{ -remaining() | money }} more than the receipt total.
+    }
+  </p>
+  @if (duplicate()) {
+    <p class="error">Use each category only once.</p>
+  }
+  @if (form.touched && form.invalid) {
+    <p class="error">The total and every line must be above 0, and a description is required.</p>
+  }
+
+  <div class="buttons">
+    <button type="submit" [disabled]="saving()">{{ receipt() ? 'Save split' : 'Save split receipt' }}</button>
+    <button type="button" class="secondary" (click)="cancelled.emit()">Cancel</button>
+  </div>
+</form>

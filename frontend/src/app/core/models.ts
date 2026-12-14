@@ -30,9 +30,30 @@ export interface Expense {
   spent_on: string; // "2026-12-07"
   account_id: number | null; // the wallet it was paid from (optional)
   tags: string[]; // e.g. ["trip-india", "work"], A-Z
+  split_id: string | null; // set when it is one part of a split receipt
 }
 
-export type ExpenseInput = Omit<Expense, 'id'>;
+export type ExpenseInput = Omit<Expense, 'id' | 'split_id'>;
+
+// ---------- One receipt split across categories ----------
+export interface SplitPart {
+  category: Category;
+  amount: number;
+}
+
+export interface SplitInput {
+  description: string;
+  spent_on: string;
+  account_id: number | null;
+  tags: string[];
+  parts: SplitPart[]; // 2-10, each category once
+}
+
+export interface SplitReceipt extends SplitInput {
+  split_id: string;
+  total: number;
+  parts: Expense[]; // each part is a normal expense
+}
 
 /** One tag with how many expenses have it and their total. */
 export interface TagSummary {
