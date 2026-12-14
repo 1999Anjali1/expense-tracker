@@ -1,1 +1,0 @@
-function r(t){return!t||!t.startsWith(`/`)||t.startsWith(`//`)||t.startsWith(`/\\`)?`/dashboard`:t}export{r as t};
