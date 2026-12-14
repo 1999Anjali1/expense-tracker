@@ -14,7 +14,7 @@
   />
   <select aria-label="Category" [ngModel]="category()" (ngModelChange)="setCategory($event)">
     <option value="">All categories</option>
-    @for (item of categories(); track item) {
+    @for (item of cats.allNames(); track item) {
       <option [value]="item">{{ item }}</option>
     }
   </select>
@@ -82,7 +82,7 @@
         @for (expense of result()?.items ?? []; track expense.id) {
           <tr [class.editing]="editing()?.id === expense.id">
             <td>{{ expense.spent_on }}</td>
-            <td><span class="chip">{{ expense.category }}</span></td>
+            <td><span class="chip">{{ cats.iconOf(expense.category) }} {{ expense.category }}</span></td>
             <td>
             {{ expense.description }}
             @if (accounts.nameOf(expense.account_id); as account) {

@@ -1,7 +1,7 @@
 <form [formGroup]="form" (ngSubmit)="submit()">
   <input type="number" formControlName="amount" min="0.01" step="0.01" aria-label="Amount" />
   <select formControlName="category" aria-label="Category">
-    @for (category of categories(); track category) {
+    @for (category of options(); track category) {
       <option [value]="category">{{ category }}</option>
     }
   </select>

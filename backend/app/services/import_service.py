@@ -178,7 +178,7 @@ def merchant_key(description: str) -> str:
     return " ".join(words[:2])
 
 
-def learned_categories(db: Session, user_id: int) -> dict[str, Category]:
+def learned_categories(db: Session, user_id: int) -> dict[str, str]:
     """From the user's own expenses: merchant -> the category they use most for it."""
     counts: dict[str, Counter[str]] = {}
     rows = db.execute(select(Expense.description, Expense.category)
@@ -188,11 +188,11 @@ def learned_categories(db: Session, user_id: int) -> dict[str, Category]:
         key = merchant_key(description)
         if key:
             counts.setdefault(key, Counter())[category] += 1
-    return {key: Category(counter.most_common(1)[0][0]) for key, counter in counts.items()}
+    return {key: counter.most_common(1)[0][0] for key, counter in counts.items()}
 
 
 def suggest_category(description: str,
-                     learned: dict[str, Category]) -> tuple[Category, CategorySource]:
+                     learned: dict[str, str]) -> tuple[str, CategorySource]:
     key = merchant_key(description)
     if key in learned:
         return learned[key], CategorySource.LEARNED

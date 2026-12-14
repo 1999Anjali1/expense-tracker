@@ -29,4 +29,13 @@ describe('CategoryBudgetService', () => {
     del.flush(null);
     backend.verify();
   });
+
+  it('encodes category names with spaces in the address', () => {
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    const service = TestBed.inject(CategoryBudgetService);
+    const backend = TestBed.inject(HttpTestingController);
+    service.set('Kids school', 300).subscribe();
+    backend.expectOne((r) => r.url.endsWith('/category-budgets/Kids%20school')).flush({});
+    backend.verify();
+  });
 });

@@ -1,6 +1,26 @@
 // TypeScript shapes that match the FastAPI schemas (backend/app/schemas.py)
 
-export type Category = 'Food' | 'Transport' | 'Bills' | 'Shopping' | 'Health' | 'Other';
+/** The 6 built-in categories (shared household expenses use only these). */
+export type BuiltInCategory = 'Food' | 'Transport' | 'Bills' | 'Shopping' | 'Health' | 'Other';
+/** A category name: a built-in one or one the user made ("Kids school"). */
+export type Category = string;
+
+/** One category with its look. id is null for the built-in ones (they cannot be changed). */
+export interface CategoryInfo {
+  id: number | null;
+  name: string;
+  color: string; // "#2e86de"
+  icon: string; // an emoji
+  builtin: boolean;
+  hidden: boolean; // not offered when adding expenses; the history stays
+  expense_count: number;
+}
+
+export interface CategoryInput {
+  name: string;
+  color: string;
+  icon: string;
+}
 
 export interface Expense {
   id: number;
@@ -332,7 +352,7 @@ export interface InvitePreview {
 export interface SharedExpense {
   id: number;
   amount: number;
-  category: Category;
+  category: BuiltInCategory;
   description: string;
   spent_on: string;
   paid_by_id: number | null; // null = a former member
@@ -342,7 +362,7 @@ export interface SharedExpense {
 
 export interface SharedExpenseInput {
   amount: number;
-  category: Category;
+  category: BuiltInCategory;
   description: string;
   spent_on: string;
   paid_by_id: number;

@@ -7,8 +7,9 @@ from datetime import date
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.models import Category, Expense, Income
+from app.models import Expense, Income
 from app.schemas import CategoryChange, CategoryTotal, MonthComparison, YearMonth, YearReport
+from app.services.category_service import names_to_show
 from app.services.expense_service import month_range
 from app.services.summary_service import _totals_per_month, last_months
 
@@ -50,7 +51,7 @@ def year_report(db: Session, user_id: int, year: int) -> YearReport:
         total_savings=total_savings,
         savings_rate=round(total_savings / total_income * 100, 1) if total_income else None,
         by_category=[
-            CategoryTotal(category=Category(category), total=total,
+            CategoryTotal(category=category, total=total,
                           percent=round(total / (total_spent or 1) * 100, 1))
             for category, total in by_category
         ],
@@ -63,7 +64,7 @@ def compare_months(db: Session, user_id: int, month: str) -> MonthComparison:
     last_totals = _spent_by_category(db, user_id, *month_range(previous))
 
     rows = []
-    for category in Category:
+    for category in names_to_show(db, user_id, this_totals, last_totals):
         now, before = this_totals.get(category, 0), last_totals.get(category, 0)
         rows.append(CategoryChange(category=category, this_month=now, last_month=before,
                                    change=round(now - before, 2),

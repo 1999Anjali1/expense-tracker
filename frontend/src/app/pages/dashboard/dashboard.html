@@ -106,7 +106,7 @@
     <div class="toolbar">
       <select [ngModel]="categoryFilter()" (ngModelChange)="changeCategory($event)">
         <option value="">All categories</option>
-        @for (category of categories(); track category) {
+        @for (category of cats.allNames(); track category) {
           <option [value]="category">{{ category }}</option>
         }
       </select>

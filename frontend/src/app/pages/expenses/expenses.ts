@@ -6,6 +6,7 @@ import { catchError, debounceTime, of, switchMap, tap } from 'rxjs';
 import { ExpenseForm } from '../../components/expense-form/expense-form';
 import { AccountService } from '../../core/account.service';
 import { errorMessage } from '../../core/api-error';
+import { CategoryService } from '../../core/category.service';
 import { MoneyPipe } from '../../core/money.pipe';
 import { ExpenseService } from '../../core/expense.service';
 import {
@@ -41,7 +42,8 @@ export class ExpensesPage {
   private readonly reloadCount = signal(0); // increase it to load the same page again
 
   // ----- Data and page state -----
-  protected readonly categories = signal<Category[]>([]);
+  protected readonly cats = inject(CategoryService);
+  protected readonly categories = this.cats.names;
   protected readonly result = signal<ExpensePage | null>(null);
   protected readonly loading = signal(true);
   protected readonly error = signal('');
@@ -82,7 +84,7 @@ export class ExpensesPage {
 
   constructor() {
     this.accounts.ensureLoaded();
-    this.api.categories().subscribe((categories) => this.categories.set(categories));
+    this.cats.refresh().subscribe();
 
     // Turn the signals into a stream of searches:
     // wait until typing pauses (debounceTime), and cancel an older search when a new one starts (switchMap).

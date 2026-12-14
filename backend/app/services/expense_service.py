@@ -4,7 +4,7 @@ from datetime import date
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.models import Category, Expense
+from app.models import Expense
 from app.schemas import ExpenseCreate, ExpenseUpdate
 
 
@@ -16,7 +16,7 @@ def month_range(month: str) -> tuple[date, date]:
     return start, end
 
 
-def list_expenses(db: Session, user_id: int, category: Category | None = None,
+def list_expenses(db: Session, user_id: int, category: str | None = None,
                   month: str | None = None) -> list[Expense]:
     query = select(Expense).where(Expense.user_id == user_id)
     if category is not None:
@@ -41,7 +41,7 @@ def search_expenses(
     user_id: int,
     *,
     q: str | None = None,
-    category: Category | None = None,
+    category: str | None = None,
     date_from: date | None = None,
     date_to: date | None = None,
     account_id: int | None = None,

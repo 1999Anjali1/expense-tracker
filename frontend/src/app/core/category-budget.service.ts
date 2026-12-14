@@ -18,12 +18,12 @@ export class CategoryBudgetService {
 
   set(category: Category, monthlyAmount: number): Observable<{ category: Category; monthly_amount: number }> {
     return this.http.put<{ category: Category; monthly_amount: number }>(
-      `${this.api}/${category}`,
+      `${this.api}/${encodeURIComponent(category)}`,
       { monthly_amount: monthlyAmount },
     );
   }
 
   remove(category: Category): Observable<void> {
-    return this.http.delete<void>(`${this.api}/${category}`);
+    return this.http.delete<void>(`${this.api}/${encodeURIComponent(category)}`);
   }
 }

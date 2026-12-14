@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 
 import { environment } from '../../environments/environment';
 import {
+  BuiltInCategory,
   Category,
   Expense,
   ExpenseInput,
@@ -61,8 +62,9 @@ export class ExpenseService {
     });
   }
 
-  categories(): Observable<Category[]> {
-    return this.http.get<Category[]>(`${this.api}/categories`);
+  /** The 6 built-in categories (public). Shared household expenses use only these. */
+  builtInCategories(): Observable<BuiltInCategory[]> {
+    return this.http.get<BuiltInCategory[]>(`${this.api}/categories`);
   }
 
   setBudget(monthlyAmount: number): Observable<{ monthly_amount: number }> {

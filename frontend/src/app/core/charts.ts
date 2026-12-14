@@ -1,9 +1,9 @@
 import { ChartConfiguration } from 'chart.js';
 
-import { Category, CategoryTotal, Currency, TrendMonth } from './models';
+import { CategoryTotal, Currency, TrendMonth } from './models';
 
 /** One fixed colour per category, so a category looks the same in every chart. */
-export const CATEGORY_COLORS: Record<Category, string> = {
+export const CATEGORY_COLORS: Record<string, string> = {
   Food: '#2e86de',
   Transport: '#10ac84',
   Bills: '#1f4e79',
@@ -37,6 +37,7 @@ export function shortMonth(month: string): string {
 export function categoryChartConfig(
   items: CategoryTotal[],
   currency: Currency = 'QAR',
+  colorOf: (category: string) => string = (category) => CATEGORY_COLORS[category] ?? '#8395a7',
 ): ChartConfiguration<'doughnut'> {
   return {
     type: 'doughnut',
@@ -45,7 +46,7 @@ export function categoryChartConfig(
       datasets: [
         {
           data: items.map((item) => item.total),
-          backgroundColor: items.map((item) => CATEGORY_COLORS[item.category]),
+          backgroundColor: items.map((item) => colorOf(item.category)),
           borderWidth: 2,
         },
       ],

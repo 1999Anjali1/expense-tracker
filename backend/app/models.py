@@ -36,6 +36,18 @@ class Category(StrEnum):
     OTHER = "Other"
 
 
+# The look of the built-in categories (colour for charts, emoji icon). Custom categories
+# store their own colour and icon in the "categories" table.
+BUILTIN_STYLE: dict[str, tuple[str, str]] = {
+    "Food": ("#2e86de", "🍔"),
+    "Transport": ("#10ac84", "🚗"),
+    "Bills": ("#1f4e79", "🧾"),
+    "Shopping": ("#ee5253", "🛍️"),
+    "Health": ("#ff9f43", "💊"),
+    "Other": ("#8395a7", "📦"),
+}
+
+
 class IncomeSource(StrEnum):
     SALARY = "Salary"
     FREELANCE = "Freelance"
@@ -75,6 +87,21 @@ class Expense(Base):
     # Which wallet / bank account it was paid from (optional). Deleting the account keeps it.
     account_id: Mapped[int | None] = mapped_column(
         ForeignKey("accounts.id", ondelete="SET NULL"), nullable=True, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class CustomCategory(Base):
+    """A category the user made (e.g. "Kids school"). Expenses keep the category NAME,
+    like the built-in ones, so renaming a category also renames it on the user's expenses."""
+    __tablename__ = "categories"
+    __table_args__ = (UniqueConstraint("user_id", "name", name="uq_categories_user_name"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    name: Mapped[str] = mapped_column(String(20))
+    color: Mapped[str] = mapped_column(String(7))         # "#a1b2c3"
+    icon: Mapped[str] = mapped_column(String(16))         # an emoji
+    hidden: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 

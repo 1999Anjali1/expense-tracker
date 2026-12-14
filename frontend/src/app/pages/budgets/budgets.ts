@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { errorMessage } from '../../core/api-error';
 import { MoneyPipe } from '../../core/money.pipe';
 import { CategoryBudgetService } from '../../core/category-budget.service';
-import { CATEGORY_COLORS } from '../../core/charts';
+import { CategoryService } from '../../core/category.service';
 import { BudgetLevel, Category, CategoryBudgetStatus } from '../../core/models';
 
 function currentMonth(): string {
@@ -28,6 +28,7 @@ const LEVEL_TEXT: Record<BudgetLevel, string> = {
 })
 export class BudgetsPage implements OnInit {
   private readonly api = inject(CategoryBudgetService);
+  private readonly cats = inject(CategoryService);
 
   protected readonly levelText = LEVEL_TEXT;
   protected readonly month = signal(currentMonth());
@@ -41,6 +42,7 @@ export class BudgetsPage implements OnInit {
   protected readonly overCount = computed(() => this.rows().filter((row) => row.level === 'OVER_BUDGET').length);
 
   ngOnInit(): void {
+    this.cats.refresh().subscribe();
     this.load();
   }
 
@@ -65,7 +67,7 @@ export class BudgetsPage implements OnInit {
   }
 
   colorOf(category: Category): string {
-    return CATEGORY_COLORS[category];
+    return this.cats.colorOf(category);
   }
 
   /** The bar never goes past full, even when the budget is exceeded. */

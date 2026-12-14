@@ -3,6 +3,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { AccountService } from '../../core/account.service';
 import { errorMessage } from '../../core/api-error';
+import { CategoryService } from '../../core/category.service';
 import { MoneyPipe } from '../../core/money.pipe';
 import { ExpenseService } from '../../core/expense.service';
 import { Category, Recurring, RecurringInput } from '../../core/models';
@@ -25,7 +26,8 @@ export class RecurringPage implements OnInit {
   private readonly expenses = inject(ExpenseService);
 
   protected readonly ordinal = ordinal;
-  protected readonly categories = signal<Category[]>([]);
+  protected readonly cats = inject(CategoryService);
+  protected readonly categories = this.cats.names;
   protected readonly items = signal<Recurring[]>([]);
   protected readonly editing = signal<Recurring | null>(null);
   protected readonly loading = signal(true);
@@ -51,7 +53,7 @@ export class RecurringPage implements OnInit {
 
   ngOnInit(): void {
     this.accounts.ensureLoaded();
-    this.expenses.categories().subscribe((categories) => this.categories.set(categories));
+    this.cats.refresh().subscribe();
     this.load();
   }
 

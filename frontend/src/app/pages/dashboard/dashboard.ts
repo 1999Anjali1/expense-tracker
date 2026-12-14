@@ -9,6 +9,7 @@ import { errorMessage } from '../../core/api-error';
 import { MoneyPipe } from '../../core/money.pipe';
 import { AuthService } from '../../core/auth.service';
 import { categoryChartConfig, trendChartConfig } from '../../core/charts';
+import { CategoryService } from '../../core/category.service';
 import { ExpenseService } from '../../core/expense.service';
 import {
   BudgetLevel,
@@ -44,7 +45,8 @@ export class DashboardPage implements OnInit {
   // ----- State (signals): when one changes, the page updates automatically -----
   protected readonly month = signal(currentMonth());
   protected readonly categoryFilter = signal<Category | ''>('');
-  protected readonly categories = signal<Category[]>([]);
+  protected readonly cats = inject(CategoryService);
+  protected readonly categories = this.cats.names;
   protected readonly summary = signal<Summary | null>(null);
   protected readonly expenses = signal<Expense[]>([]);
   protected readonly trend = signal<TrendMonth[]>([]);
@@ -67,14 +69,14 @@ export class DashboardPage implements OnInit {
   // Chart settings are computed from the data: new data -> new chart
   protected readonly categoryChart = computed(() => {
     const items = this.summary()?.by_category ?? [];
-    return items.length ? categoryChartConfig(items, this.auth.currency()) : null;
+    return items.length ? categoryChartConfig(items, this.auth.currency(), (name) => this.cats.colorOf(name)) : null;
   });
   protected readonly trendChart = computed(() =>
     trendChartConfig(this.trend(), this.budget()?.budget ?? null, this.auth.currency()),
   );
 
   ngOnInit(): void {
-    this.api.categories().subscribe((categories) => this.categories.set(categories));
+    this.cats.refresh().subscribe();
     this.refresh();
   }
 

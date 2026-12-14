@@ -6,7 +6,7 @@ import { errorMessage } from '../../core/api-error';
 import { AuthService } from '../../core/auth.service';
 import { ExpenseService } from '../../core/expense.service';
 import { HouseholdService } from '../../core/household.service';
-import { Category, Debt, Household, Settlement, SharedExpense } from '../../core/models';
+import { BuiltInCategory, Debt, Household, Settlement, SharedExpense } from '../../core/models';
 import { MoneyPipe } from '../../core/money.pipe';
 
 function localDate(): string {
@@ -25,7 +25,7 @@ export class HouseholdPage implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly expenseApi = inject(ExpenseService);
 
-  protected readonly categories = signal<Category[]>([]);
+  protected readonly categories = signal<BuiltInCategory[]>([]);
   protected readonly household = signal<Household | null>(null);
   protected readonly loading = signal(true);
   protected readonly month = signal(localDate().slice(0, 7));
@@ -39,7 +39,7 @@ export class HouseholdPage implements OnInit {
   protected readonly newName = signal('');
   protected readonly inviteEmail = signal('');
   protected readonly amount = signal<number | null>(null);
-  protected readonly category = signal<Category>('Food');
+  protected readonly category = signal<BuiltInCategory>('Food');
   protected readonly description = signal('');
   protected readonly spentOn = signal(localDate());
   protected readonly paidBy = signal<number>(0);
@@ -54,7 +54,7 @@ export class HouseholdPage implements OnInit {
   );
 
   ngOnInit(): void {
-    this.expenseApi.categories().subscribe((list) => this.categories.set(list));
+    this.expenseApi.builtInCategories().subscribe((list) => this.categories.set(list));
     this.load();
   }
 

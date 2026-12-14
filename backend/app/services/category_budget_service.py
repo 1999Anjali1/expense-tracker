@@ -2,9 +2,10 @@
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.models import Category, CategoryBudget, Expense
+from app.models import CategoryBudget, Expense
 from app.schemas import CategoryBudgetStatus
 from app.services.budget_service import budget_status
+from app.services.category_service import names_to_show
 from app.services.expense_service import month_range
 
 
@@ -26,18 +27,18 @@ def list_category_budgets(db: Session, user_id: int, month: str) -> list[Categor
             category=category,
             **budget_status(spent.get(category, 0), limits.get(category)).model_dump(),
         )
-        for category in Category
+        for category in names_to_show(db, user_id, spent, limits)
     ]
 
 
-def get_category_budget(db: Session, user_id: int, category: Category) -> CategoryBudget | None:
+def get_category_budget(db: Session, user_id: int, category: str) -> CategoryBudget | None:
     return db.scalar(
         select(CategoryBudget).where(CategoryBudget.user_id == user_id,
                                      CategoryBudget.category == category)
     )
 
 
-def set_category_budget(db: Session, user_id: int, category: Category,
+def set_category_budget(db: Session, user_id: int, category: str,
                         amount: float) -> CategoryBudget:
     """Create the limit for this category, or change it if it already exists."""
     limit = get_category_budget(db, user_id, category)
@@ -51,7 +52,7 @@ def set_category_budget(db: Session, user_id: int, category: Category,
     return limit
 
 
-def delete_category_budget(db: Session, user_id: int, category: Category) -> bool:
+def delete_category_budget(db: Session, user_id: int, category: str) -> bool:
     limit = get_category_budget(db, user_id, category)
     if limit is None:
         return False

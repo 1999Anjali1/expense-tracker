@@ -2,7 +2,7 @@
 from sqlalchemy import extract, func, select
 from sqlalchemy.orm import Session
 
-from app.models import Category, Expense, Income
+from app.models import Expense, Income
 from app.schemas import CategoryTotal, ExpenseRead, MonthTotal, Summary, TrendMonth
 from app.services.budget_service import budget_status, get_budget
 from app.services.expense_service import month_range
@@ -20,7 +20,7 @@ def totals_by_category(db: Session, user_id: int, month: str) -> list[CategoryTo
     ).all()
     grand_total = sum(row[1] for row in rows) or 1
     return [
-        CategoryTotal(category=Category(category), total=round(amount, 2),
+        CategoryTotal(category=category, total=round(amount, 2),
                       percent=round(amount / grand_total * 100, 1))
         for category, amount in rows
     ]

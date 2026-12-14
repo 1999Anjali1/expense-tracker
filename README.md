@@ -17,6 +17,7 @@ and **PostgreSQL**, with automated tests and CI/CD.
 - Expenses page with search, filters, sorting and pagination
 - Dashboard with income, spending and savings, a category chart and a 12-month trend
 - Income tracking and savings rate
+- Your own categories (name, emoji icon, colour) next to the 6 built-in ones: rename, hide or delete
 - Monthly budget overall **and per category**, with progress bars and warnings
 - Recurring expenses (rent, subscriptions) added automatically by a background job
 - Reports: year overview, month vs previous month, CSV export
@@ -114,6 +115,8 @@ GitHub Actions runs on every push:
 | GET / PUT / DELETE | `/api/expenses/{id}` | ✔ |
 | GET / PUT | `/api/budget` | ✔ |
 | GET | `/api/summary?month=` | ✔ |
+| GET / POST | `/api/categories/mine` | ✔ |
+| PUT / DELETE | `/api/categories/mine/{id}?move_to=` | ✔ |
 | GET | `/api/categories`, `/api/health`, `/api/health/ready` | – |
 
 ## Project structure
@@ -173,6 +176,14 @@ docker-compose.yml  app + PostgreSQL
   real app in Chromium: login, session restore, expenses, budgets, bank import, CSV export,
   currency, and two people sharing a household. They run in CI on every push; a failed test
   keeps a screenshot and a step-by-step trace. Run them locally with `bash e2e/run-local.sh`.
+- **Custom categories:** expenses store the category *name* (built-in and custom alike), so
+  reports, budgets, search and CSV export work unchanged with "GROUP BY category". Renaming a
+  category updates the user's expenses, recurring expenses and budget limit in one
+  transaction; deleting one moves its expenses to a category the user picks (default "Other").
+  Every write checks that the name is a built-in one or one of *your own* (another user's
+  category is refused). Names are unique per user ignoring case, cannot copy a built-in name,
+  and cannot contain URL characters (`/ \ ? # %`). Hidden categories are not offered when adding
+  expenses but keep their history. Shared household expenses use only the built-in categories.
 - **Monitoring and logs:** every request gets an ID (a valid incoming `X-Request-ID` is kept,
   otherwise a new one is made). It is returned in the `X-Request-ID` header and written on
   every log line of that request, together with the user's ID (never the email). One access

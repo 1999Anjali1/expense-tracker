@@ -67,7 +67,7 @@
       @for (item of items(); track item.id) {
         <tr [class.paused]="!item.active" [class.editing]="editing()?.id === item.id">
           <td>{{ item.description }}</td>
-          <td><span class="chip">{{ item.category }}</span></td>
+          <td><span class="chip">{{ cats.iconOf(item.category) }} {{ item.category }}</span></td>
           <td class="num">{{ item.amount | money }}</td>
           <td>Monthly on the {{ ordinal(item.day_of_month) }}</td>
           <td>{{ accounts.nameOf(item.account_id) || '—' }}</td>

@@ -6,8 +6,9 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 from app.dependencies import CurrentUser, DbSession
-from app.models import Category, Expense
+from app.models import Expense
 from app.routers.accounts import check_accounts
+from app.routers.categories import check_categories
 from app.schemas import ExpenseCreate, ExpensePage, ExpenseRead, ExpenseUpdate
 from app.services import expense_service
 
@@ -35,7 +36,7 @@ FoundExpense = Annotated[Expense, Depends(get_expense_or_404)]
 def list_expenses(
     user: CurrentUser,
     db: DbSession,
-    category: Category | None = None,
+    category: Annotated[str | None, Query(max_length=20)] = None,
     month: Annotated[str | None, Query(pattern=MONTH_PATTERN)] = None,
 ):
     return expense_service.list_expenses(db, user.id, category, month)
@@ -47,7 +48,7 @@ def search_expenses(
     user: CurrentUser,
     db: DbSession,
     q: Annotated[str | None, Query(max_length=100, description="Text in the description")] = None,
-    category: Category | None = None,
+    category: Annotated[str | None, Query(max_length=20)] = None,
     date_from: date | None = None,
     date_to: date | None = None,
     account_id: int | None = None,
@@ -79,6 +80,7 @@ def read_expense(expense: FoundExpense):
 @router.post("", response_model=ExpenseRead, status_code=status.HTTP_201_CREATED)
 def create_expense(data: ExpenseCreate, user: CurrentUser, db: DbSession):
     check_accounts(db, user.id, data.account_id)
+    check_categories(db, user.id, data.category)
     return expense_service.create_expense(db, user.id, data)
 
 
@@ -86,6 +88,7 @@ def create_expense(data: ExpenseCreate, user: CurrentUser, db: DbSession):
 def update_expense(data: ExpenseUpdate, expense: FoundExpense, user: CurrentUser,
                    db: DbSession):
     check_accounts(db, user.id, data.account_id)
+    check_categories(db, user.id, data.category)
     return expense_service.update_expense(db, expense, data)
 
 

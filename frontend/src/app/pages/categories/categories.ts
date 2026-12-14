@@ -1,0 +1,151 @@
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+
+import { errorMessage } from '../../core/api-error';
+import { CategoryService } from '../../core/category.service';
+import { CategoryInfo } from '../../core/models';
+
+/** A few icons to pick with one click (any emoji can be typed too). */
+const QUICK_ICONS = ['🎒', '🐶', '🏋️', '✈️', '🎁', '🎮', '☕', '🏠', '👶', '📚', '💇', '🚌', '🕌', '🎉', '💼', '📺'];
+/** Colours that read well on white, for a quick pick. */
+const QUICK_COLORS = ['#8e44ad', '#16a085', '#d35400', '#c0392b', '#2c3e50', '#27ae60', '#e84393', '#6c5ce7'];
+
+@Component({
+  selector: 'app-categories',
+  imports: [FormsModule, ReactiveFormsModule],
+  templateUrl: './categories.html',
+  styleUrl: './categories.css',
+})
+export class CategoriesPage implements OnInit {
+  protected readonly api = inject(CategoryService);
+
+  protected readonly quickIcons = QUICK_ICONS;
+  protected readonly quickColors = QUICK_COLORS;
+  protected readonly builtIn = computed(() => this.api.all().filter((c) => c.builtin));
+  protected readonly custom = computed(() => this.api.all().filter((c) => !c.builtin));
+
+  protected readonly editing = signal<CategoryInfo | null>(null);
+  protected readonly deleting = signal<CategoryInfo | null>(null);
+  protected readonly moveTo = signal('Other');
+  /** Where a deleted category's expenses can go: every other category. */
+  protected readonly moveChoices = computed(() =>
+    this.api.all().filter((c) => c.name !== this.deleting()?.name).map((c) => c.name),
+  );
+  protected readonly busy = signal(false);
+  protected readonly message = signal('');
+  protected readonly error = signal('');
+
+  protected readonly form = inject(FormBuilder).nonNullable.group({
+    name: ['', [Validators.required, Validators.maxLength(20), Validators.pattern(/^[^/\\?#%]*$/)]],
+    icon: ['🏷️', [Validators.required, Validators.maxLength(8)]],
+    color: ['#8e44ad', Validators.required],
+    hidden: [false],
+  });
+
+  ngOnInit(): void {
+    this.reload();
+  }
+
+  reload(): void {
+    this.api.refresh().subscribe({ error: (err) => this.error.set(errorMessage(err)) });
+  }
+
+  save(): void {
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
+    const { name, icon, color, hidden } = this.form.getRawValue();
+    const editing = this.editing();
+    const request =
+      editing?.id != null
+        ? this.api.update(editing.id, { name, icon, color, hidden })
+        : this.api.create({ name, icon, color });
+    this.busy.set(true);
+    this.error.set('');
+    this.message.set('');
+    request.subscribe({
+      next: (category) => {
+        this.busy.set(false);
+        if (editing && editing.name !== category.name) {
+          this.message.set(`Renamed to "${category.name}" — also on ${category.expense_count} expense(s).`);
+        } else {
+          this.message.set(editing ? `"${category.name}" saved.` : `Category "${category.name}" added.`);
+        }
+        this.cancelEdit();
+        this.reload();
+      },
+      error: (err) => {
+        this.busy.set(false);
+        this.error.set(errorMessage(err));
+      },
+    });
+  }
+
+  edit(category: CategoryInfo): void {
+    this.deleting.set(null);
+    this.editing.set(category);
+    this.message.set('');
+    this.form.setValue({ name: category.name, icon: category.icon, color: category.color, hidden: category.hidden });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  cancelEdit(): void {
+    this.editing.set(null);
+    this.form.reset({ name: '', icon: '🏷️', color: '#8e44ad', hidden: false });
+  }
+
+  pickIcon(icon: string): void {
+    this.form.controls.icon.setValue(icon);
+  }
+
+  pickColor(color: string): void {
+    this.form.controls.color.setValue(color);
+  }
+
+  /** Show / hide straight from the list. */
+  toggleHidden(category: CategoryInfo): void {
+    if (category.id === null) {
+      return;
+    }
+    const { name, icon, color } = category;
+    this.api.update(category.id, { name, icon, color, hidden: !category.hidden }).subscribe({
+      next: () => {
+        this.message.set(category.hidden ? `"${name}" is shown again.` : `"${name}" is hidden from the lists.`);
+        this.reload();
+      },
+      error: (err) => this.error.set(errorMessage(err)),
+    });
+  }
+
+  askDelete(category: CategoryInfo): void {
+    this.cancelEdit();
+    this.deleting.set(category);
+    this.moveTo.set('Other');
+    this.message.set('');
+  }
+
+  confirmDelete(): void {
+    const category = this.deleting();
+    if (category?.id == null) {
+      return;
+    }
+    this.busy.set(true);
+    this.api.remove(category.id, this.moveTo()).subscribe({
+      next: () => {
+        this.busy.set(false);
+        this.message.set(
+          category.expense_count
+            ? `"${category.name}" deleted. ${category.expense_count} expense(s) moved to ${this.moveTo()}.`
+            : `"${category.name}" deleted.`,
+        );
+        this.deleting.set(null);
+        this.reload();
+      },
+      error: (err) => {
+        this.busy.set(false);
+        this.error.set(errorMessage(err));
+      },
+    });
+  }
+}

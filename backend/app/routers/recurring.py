@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from app.dependencies import CurrentUser, DbSession
 from app.models import RecurringExpense
 from app.routers.accounts import check_accounts
+from app.routers.categories import check_categories
 from app.schemas import RecurringCreate, RecurringRead, RecurringRun, RecurringUpdate
 from app.services import recurring_service
 
@@ -33,6 +34,7 @@ def list_recurring(user: CurrentUser, db: DbSession):
 def create_recurring(data: RecurringCreate, user: CurrentUser, db: DbSession):
     """If the first date is today or earlier, that expense is created straight away."""
     check_accounts(db, user.id, data.account_id)
+    check_categories(db, user.id, data.category)
     item = recurring_service.create_recurring(db, user.id, data)
     recurring_service.create_due_expenses(db, date.today(), user.id)
     db.refresh(item)
@@ -43,6 +45,7 @@ def create_recurring(data: RecurringCreate, user: CurrentUser, db: DbSession):
 def update_recurring(data: RecurringUpdate, item: FoundRecurring, user: CurrentUser,
                      db: DbSession):
     check_accounts(db, user.id, data.account_id)
+    check_categories(db, user.id, data.category)
     item = recurring_service.update_recurring(db, item, data, date.today())
     recurring_service.create_due_expenses(db, date.today(), user.id)
     db.refresh(item)

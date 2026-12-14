@@ -1,4 +1,4 @@
-import { Component, effect, inject, input, output } from '@angular/core';
+import { Component, computed, effect, inject, input, output } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { AccountService } from '../../core/account.service';
@@ -23,6 +23,13 @@ export class ExpenseForm {
   readonly categories = input.required<Category[]>();
   readonly expense = input<Expense | null>(null); // set = edit mode, null = add mode
   readonly saving = input(false);
+
+  /** The choices; an expense in a now-hidden category keeps its own category as a choice. */
+  protected readonly options = computed(() => {
+    const list = this.categories();
+    const current = this.expense()?.category;
+    return current && !list.includes(current) ? [...list, current] : list;
+  });
 
   readonly saved = output<ExpenseInput>();
   protected readonly accounts = inject(AccountService);

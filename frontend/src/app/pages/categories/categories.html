@@ -1,0 +1,114 @@
+<h2 class="title">Categories</h2>
+<p class="muted intro">
+  Add your own categories next to the built-in ones, with a name, icon and colour. Renaming one also renames it on
+  all its expenses. Hiding one keeps its history but stops offering it when you add expenses.
+</p>
+
+@if (message()) {
+  <p class="ok-message" role="status">{{ message() }}</p>
+}
+@if (error()) {
+  <p class="error banner" role="alert">{{ error() }}</p>
+}
+
+<div class="layout">
+  <section class="card">
+    <h3>{{ editing() ? 'Edit "' + editing()?.name + '"' : 'Add a category' }}</h3>
+    <form [formGroup]="form" (ngSubmit)="save()" class="stack">
+      <div class="preview" aria-hidden="true">
+        <span class="chip" [style.border-color]="form.controls.color.value">
+          <span class="dot" [style.background]="form.controls.color.value"></span>
+          {{ form.controls.icon.value }} {{ form.controls.name.value || 'New category' }}
+        </span>
+      </div>
+      <label>Name
+        <input formControlName="name" placeholder="e.g. Kids school" maxlength="20" />
+        @if (form.controls.name.touched && form.controls.name.hasError('pattern')) {
+          <small class="error">A name cannot contain / \ ? # or %</small>
+        }
+      </label>
+      <label>Icon (one emoji)
+        <input formControlName="icon" maxlength="8" class="icon-input" />
+      </label>
+      <div class="picks" role="group" aria-label="Quick icons">
+        @for (icon of quickIcons; track icon) {
+          <button type="button" class="pick" [class.chosen]="form.controls.icon.value === icon" (click)="pickIcon(icon)">{{ icon }}</button>
+        }
+      </div>
+      <label>Colour
+        <input type="color" formControlName="color" />
+      </label>
+      <div class="picks" role="group" aria-label="Quick colours">
+        @for (color of quickColors; track color) {
+          <button type="button" class="swatch" [style.background]="color" [class.chosen]="form.controls.color.value === color"
+                  [attr.aria-label]="'Colour ' + color" (click)="pickColor(color)"></button>
+        }
+      </div>
+      @if (editing()) {
+        <label class="check"><input type="checkbox" formControlName="hidden" /> Hide from the lists when adding expenses</label>
+      }
+      <div class="buttons">
+        <button type="submit" [disabled]="busy()">{{ editing() ? 'Save' : 'Add category' }}</button>
+        @if (editing()) {
+          <button type="button" class="secondary" (click)="cancelEdit()">Cancel</button>
+        }
+      </div>
+    </form>
+  </section>
+
+  <div>
+    <section class="card">
+      <h3>Your categories</h3>
+      @if (custom().length === 0) {
+        <p class="muted">None yet. Add one on the left, for example "Kids school", "Pets" or "Gym".</p>
+      }
+      <ul class="list">
+        @for (c of custom(); track c.id) {
+          <li [class.is-hidden]="c.hidden">
+            <span class="dot" [style.background]="c.color" aria-hidden="true"></span>
+            <span class="icon" aria-hidden="true">{{ c.icon }}</span>
+            <span class="name">{{ c.name }}
+              @if (c.hidden) { <span class="tag">hidden</span> }
+            </span>
+            <span class="count muted">{{ c.expense_count }} expense{{ c.expense_count === 1 ? '' : 's' }}</span>
+            <span class="actions">
+              <button type="button" class="link" (click)="edit(c)">Edit</button>
+              <button type="button" class="link" (click)="toggleHidden(c)">{{ c.hidden ? 'Show' : 'Hide' }}</button>
+              <button type="button" class="link danger-link" (click)="askDelete(c)">Delete</button>
+            </span>
+            @if (deleting()?.id === c.id) {
+              <div class="confirm" role="group" [attr.aria-label]="'Delete ' + c.name">
+                @if (c.expense_count) {
+                  <label>Move its {{ c.expense_count }} expense{{ c.expense_count === 1 ? '' : 's' }} to
+                    <select [ngModel]="moveTo()" (ngModelChange)="moveTo.set($event)" [ngModelOptions]="{ standalone: true }">
+                      @for (name of moveChoices(); track name) { <option [value]="name">{{ name }}</option> }
+                    </select>
+                  </label>
+                } @else {
+                  <span>Delete "{{ c.name }}"?</span>
+                }
+                <button type="button" class="danger" (click)="confirmDelete()" [disabled]="busy()">Delete</button>
+                <button type="button" class="secondary" (click)="deleting.set(null)">Cancel</button>
+              </div>
+            }
+          </li>
+        }
+      </ul>
+    </section>
+
+    <section class="card">
+      <h3>Built-in</h3>
+      <p class="muted small">Always there. Shared household expenses use only these.</p>
+      <ul class="list">
+        @for (c of builtIn(); track c.name) {
+          <li>
+            <span class="dot" [style.background]="c.color" aria-hidden="true"></span>
+            <span class="icon" aria-hidden="true">{{ c.icon }}</span>
+            <span class="name">{{ c.name }}</span>
+            <span class="count muted">{{ c.expense_count }} expense{{ c.expense_count === 1 ? '' : 's' }}</span>
+          </li>
+        }
+      </ul>
+    </section>
+  </div>
+</div>

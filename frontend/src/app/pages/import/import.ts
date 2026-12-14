@@ -5,6 +5,7 @@ import { RouterLink } from '@angular/router';
 
 import { AccountService } from '../../core/account.service';
 import { errorMessage } from '../../core/api-error';
+import { CategoryService } from '../../core/category.service';
 import { ExpenseService } from '../../core/expense.service';
 import { ImportService } from '../../core/import.service';
 import { Category, CategorySource, ColumnMapping, ImportPreview, ImportRow } from '../../core/models';
@@ -50,7 +51,8 @@ export class ImportPage implements OnInit {
 
   protected readonly dateFormats = DATE_FORMATS;
   protected readonly sourceText = SOURCE_TEXT;
-  protected readonly categories = signal<Category[]>([]);
+  protected readonly cats = inject(CategoryService);
+  protected readonly categories = this.cats.names;
   protected readonly file = signal<File | null>(null);
   protected readonly preview = signal<ImportPreview | null>(null);
   protected readonly mapping = signal<ColumnMapping | null>(null);
@@ -66,7 +68,7 @@ export class ImportPage implements OnInit {
 
   ngOnInit(): void {
     this.accounts.ensureLoaded();
-    this.expenses.categories().subscribe((list) => this.categories.set(list));
+    this.cats.refresh().subscribe();
   }
 
   chooseFile(input: HTMLInputElement): void {

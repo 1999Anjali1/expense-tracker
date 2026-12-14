@@ -15,6 +15,7 @@ export class Layout {
     { path: '/import', label: 'Import', icon: '📥' },
     { path: '/accounts', label: 'Accounts', icon: '🏦' },
     { path: '/budgets', label: 'Budgets', icon: '🎯' },
+    { path: '/categories', label: 'Categories', icon: '🏷️' },
     { path: '/goals', label: 'Goals', icon: '🏆' },
     { path: '/recurring', label: 'Recurring', icon: '🔁' },
     { path: '/income', label: 'Income', icon: '💵' },

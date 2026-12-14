@@ -15,8 +15,8 @@ describe('chart helpers', () => {
     expect(config.data.labels).toEqual(['Bills', 'Food']);
     expect(config.data.datasets[0].data).toEqual([300, 100]);
     expect(config.data.datasets[0].backgroundColor).toEqual([
-      CATEGORY_COLORS.Bills,
-      CATEGORY_COLORS.Food,
+      CATEGORY_COLORS['Bills'],
+      CATEGORY_COLORS['Food'],
     ]);
   });
 
@@ -37,5 +37,11 @@ describe('chart helpers', () => {
     const config = trendChartConfig([{ month: '2026-12', total: 100, income: 4500 }], null);
     expect(config.data.datasets.map((d) => d.label)).toEqual(['Spent', 'Income']);
     expect(config.data.datasets[1].data).toEqual([4500]);
+  });
+
+  it('can colour custom categories', () => {
+    const colors: Record<string, string> = { 'Kids school': '#aa3366' };
+    const config = categoryChartConfig([{ category: 'Kids school', total: 50, percent: 100 }], 'QAR', (name) => colors[name]);
+    expect(config.data.datasets[0].backgroundColor).toEqual(['#aa3366']);
   });
 });

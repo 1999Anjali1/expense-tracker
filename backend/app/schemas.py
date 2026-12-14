@@ -1,16 +1,57 @@
 """API data shapes (Pydantic schemas): what the API accepts and returns."""
 from datetime import date, datetime
 from enum import StrEnum
-from typing import Literal, get_args
+from typing import Annotated, Literal, get_args
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints, field_validator
 
 from app.models import AccountKind, Category, IncomeSource
+
+# A category name: a built-in one ("Food") or one the user made ("Kids school").
+# The routers check that it really exists for this user.
+CategoryName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1,
+                                                max_length=20)]
+
+
+# ---------- Categories (built-in + your own) ----------
+class CategoryIn(BaseModel):
+    name: CategoryName
+    color: str = Field(default="#64748b", pattern=r"^#[0-9a-fA-F]{6}$")
+    icon: str = Field(default="🏷️", min_length=1, max_length=16)
+
+    @field_validator("name")
+    @classmethod
+    def name_has_no_url_characters(cls, value: str) -> str:
+        if any(char in value for char in '/\\?#%'):
+            raise ValueError("A category name cannot contain / \\ ? # or %")
+        return value
+
+    @field_validator("icon")
+    @classmethod
+    def icon_is_short(cls, value: str) -> str:
+        value = value.strip()
+        if not value or len(value) > 8 or any(char.isalnum() for char in value):
+            raise ValueError("Use one emoji as the icon")
+        return value
+
+
+class CategoryUpdate(CategoryIn):
+    hidden: bool = False   # hidden = not offered when adding expenses; history stays
+
+
+class CategoryRead(BaseModel):
+    id: int | None          # None for the built-in categories (they cannot be changed)
+    name: str
+    color: str
+    icon: str
+    builtin: bool
+    hidden: bool
+    expense_count: int      # how many of your expenses use it
 
 
 class ExpenseBase(BaseModel):
     amount: float = Field(gt=0, le=1_000_000)
-    category: Category
+    category: CategoryName
     description: str = Field(min_length=1, max_length=100)
     spent_on: date
     account_id: int | None = None   # the wallet it was paid from (optional)
@@ -75,13 +116,13 @@ class CategoryBudgetIn(BaseModel):
 
 
 class CategoryBudgetOut(BaseModel):
-    category: Category
+    category: CategoryName
     monthly_amount: float
 
 
 class CategoryBudgetStatus(BudgetStatus):
     """One row of the budgets page: the category, its limit and how much is used this month."""
-    category: Category
+    category: CategoryName
 
 
 # ---------- Recurring expenses ----------
@@ -100,7 +141,7 @@ class RecurringRead(BaseModel):
 
     id: int
     amount: float
-    category: Category
+    category: CategoryName
     description: str
     day_of_month: int
     next_due: date
@@ -114,7 +155,7 @@ class RecurringRun(BaseModel):
 
 # ---------- Summary report ----------
 class CategoryTotal(BaseModel):
-    category: Category
+    category: CategoryName
     total: float
     percent: float
 
@@ -301,7 +342,7 @@ class YearReport(BaseModel):
 
 
 class CategoryChange(BaseModel):
-    category: Category
+    category: CategoryName
     this_month: float
     last_month: float
     change: float                      # this_month - last_month
@@ -405,7 +446,7 @@ class ImportRow(BaseModel):
     spent_on: date
     description: str
     amount: float                  # always positive here: money spent
-    category: Category
+    category: CategoryName
     category_source: CategorySource
     duplicate: bool                # an expense with the same date, amount and text exists
 

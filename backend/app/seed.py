@@ -8,7 +8,7 @@ Safe to run again: it only adds what is missing.
 """
 from datetime import date, timedelta
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from app.database import SessionLocal
@@ -25,6 +25,7 @@ from app.models import (
 )
 from app.schemas import (
     AccountIn,
+    CategoryIn,
     ContributionIn,
     ExpenseCreate,
     GoalCreate,
@@ -39,6 +40,7 @@ from app.services import (
     account_service,
     budget_service,
     category_budget_service,
+    category_service,
     expense_service,
     goal_service,
     household_service,
@@ -96,6 +98,17 @@ def add_recurring(db: Session, user_id: int, today: date) -> None:
         data = RecurringCreate(amount=amount, category=category, description=text,
                                spent_on=first_of_next.replace(day=day))
         recurring_service.create_recurring(db, user_id, data)
+
+
+def add_categories(db: Session, user_id: int) -> None:
+    """One custom category, used by the Netflix recurring expense."""
+    category_service.create(db, user_id, CategoryIn(name="Subscriptions", color="#8e44ad",
+                                                    icon="📺"))
+    db.execute(update(RecurringExpense)
+               .where(RecurringExpense.user_id == user_id,
+                      RecurringExpense.description == "Netflix subscription")
+               .values(category="Subscriptions"))
+    db.commit()
 
 
 def add_goals(db: Session, user_id: int, today: date) -> None:
@@ -187,6 +200,10 @@ def seed() -> None:
         if has_recurring is None:
             add_recurring(db, user.id, today)
             print("Added demo recurring expenses (Netflix, gym).")
+
+        if not category_service.custom_categories(db, user.id):
+            add_categories(db, user.id)
+            print("Added a demo custom category (Subscriptions).")
 
         if db.scalar(select(SavingsGoal.id).where(SavingsGoal.user_id == user.id)) is None:
             add_goals(db, user.id, today)

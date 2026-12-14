@@ -22,6 +22,7 @@ from app.routers import (
     accounts,
     auth,
     budget,
+    categories,
     category_budgets,
     expenses,
     goals,
@@ -70,6 +71,7 @@ app.include_router(household.router)
 app.include_router(imports.router)
 app.include_router(recurring.router)
 app.include_router(budget.router)
+app.include_router(categories.router)
 app.include_router(category_budgets.router)
 app.include_router(summary.router)
 app.include_router(reports.router)
