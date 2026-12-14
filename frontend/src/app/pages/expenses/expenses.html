@@ -58,6 +58,10 @@
   </section>
 }
 
+@if (viewingReceipt(); as expense) {
+  <app-receipt-viewer [expense]="expense" (changed)="receiptChanged()" (closed)="viewingReceipt.set(null)" />
+}
+
 <!-- One receipt split across categories -->
 @if (splitOpen()) {
   <section class="card form-card">
@@ -123,6 +127,11 @@
           </td>
             <td class="num">{{ expense.amount | money }}</td>
             <td class="actions">
+              <button type="button" class="link receipt" (click)="openReceipt(expense)"
+                      [title]="expense.has_receipt ? 'View the receipt' : 'Attach a receipt'"
+                      [attr.aria-label]="(expense.has_receipt ? 'View receipt of ' : 'Attach receipt to ') + expense.description">
+                {{ expense.has_receipt ? '🧾' : '📎' }}
+              </button>
               <button type="button" class="link" (click)="edit(expense)">Edit</button>
               <button type="button" class="danger" (click)="remove(expense)">Delete</button>
             </td>

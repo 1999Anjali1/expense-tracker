@@ -31,9 +31,22 @@ export interface Expense {
   account_id: number | null; // the wallet it was paid from (optional)
   tags: string[]; // e.g. ["trip-india", "work"], A-Z
   split_id: string | null; // set when it is one part of a split receipt
+  has_receipt: boolean; // a receipt photo / PDF is attached
 }
 
-export type ExpenseInput = Omit<Expense, 'id' | 'split_id'>;
+export type ExpenseInput = Omit<Expense, 'id' | 'split_id' | 'has_receipt'>;
+
+export interface ReceiptInfo {
+  content_type: string; // "image/jpeg" or "application/pdf"
+  size: number; // bytes
+  original_name: string;
+  created_at: string;
+}
+
+export interface StorageUse {
+  used: number;
+  limit: number;
+}
 
 // ---------- One receipt split across categories ----------
 export interface SplitPart {

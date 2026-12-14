@@ -5,6 +5,7 @@ import { ActivatedRoute } from '@angular/router';
 import { catchError, debounceTime, of, switchMap, tap } from 'rxjs';
 
 import { ExpenseForm } from '../../components/expense-form/expense-form';
+import { ReceiptViewer } from '../../components/receipt-viewer/receipt-viewer';
 import { SplitForm } from '../../components/split-form/split-form';
 import { AccountService } from '../../core/account.service';
 import { errorMessage } from '../../core/api-error';
@@ -26,7 +27,7 @@ import { nextSort, sortArrow } from '../../core/sorting';
 
 @Component({
   selector: 'app-expenses',
-  imports: [MoneyPipe, FormsModule, ExpenseForm, SplitForm],
+  imports: [MoneyPipe, FormsModule, ExpenseForm, ReceiptViewer, SplitForm],
   templateUrl: './expenses.html',
   styleUrl: './expenses.css',
 })
@@ -58,6 +59,8 @@ export class ExpensesPage {
   protected readonly saving = signal(false);
   // The split-receipt form: open or not, and the receipt being edited (null = a new one)
   protected readonly splitOpen = signal(false);
+  /** The expense whose receipt is open (null = none). */
+  protected readonly viewingReceipt = signal<Expense | null>(null);
   protected readonly editingSplit = signal<SplitReceipt | null>(null);
 
   /** All filters together. When any of them changes, this changes too. */
@@ -295,5 +298,16 @@ export class ExpensesPage {
       },
       error: (err) => this.error.set(errorMessage(err)),
     });
+  }
+
+  // ----- Receipt photos -----
+  openReceipt(expense: Expense): void {
+    this.message.set('');
+    this.viewingReceipt.set(expense);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  receiptChanged(): void {
+    this.reloadCount.update((n) => n + 1); // the 🧾 / 📎 icons update
   }
 }

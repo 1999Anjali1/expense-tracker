@@ -12,3 +12,4 @@ pyotp
 segno
 cryptography
 sentry-sdk
+pillow

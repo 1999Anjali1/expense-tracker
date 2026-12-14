@@ -18,6 +18,7 @@ and **PostgreSQL**, with automated tests and CI/CD.
 - Dashboard with income, spending and savings, a category chart and a 12-month trend
 - Income tracking and savings rate
 - Your own categories (name, emoji icon, colour) next to the 6 built-in ones: rename, hide or delete
+- Receipt photos and PDFs on expenses (shrunk, location data removed, 25 MB per user)
 - Split one receipt across categories (Lulu 500 = Food 300 + Shopping 150 + Health 50)
 - Tags across categories (`#trip-india`, `#work`): click one to filter, see the total per tag, rename/merge or remove
 - Monthly budget overall **and per category**, with progress bars and warnings
@@ -117,6 +118,8 @@ GitHub Actions runs on every push:
 | GET / PUT / DELETE | `/api/expenses/{id}` | ✔ |
 | GET / PUT | `/api/budget` | ✔ |
 | GET | `/api/summary?month=` | ✔ |
+| PUT / GET / DELETE | `/api/expenses/{id}/receipt` | ✔ |
+| GET | `/api/receipts/usage` | ✔ |
 | POST | `/api/expenses/splits` | ✔ |
 | GET / PUT / DELETE | `/api/expenses/splits/{split_id}` | ✔ |
 | GET | `/api/tags?date_from=&date_to=` | ✔ |
@@ -190,6 +193,14 @@ docker-compose.yml  app + PostgreSQL
   category is refused). Names are unique per user ignoring case, cannot copy a built-in name,
   and cannot contain URL characters (`/ \ ? # %`). Hidden categories are not offered when adding
   expenses but keep their history. Shared household expenses use only the built-in categories.
+- **Receipt photos:** stored in the database (Render's free disk is wiped on every deploy;
+  the database is persistent and backed up). The file type is checked from the content, not
+  the name. Photos are rotated the right way up, shrunk to 1600 px and saved again as JPEG with
+  Pillow, which also removes EXIF metadata such as GPS location. PDFs up to 2 MB are kept as
+  they are. Limits: 5 MB per upload, 50 megapixels (against "decompression bombs"), 25 MB per
+  user. The bytes column is `deferred`, so listing expenses never loads the files. The file is
+  served with `no-store` and `nosniff`, and needs the login token, so the Angular app fetches it
+  as a Blob and shows it through a temporary `blob:` URL.
 - **Split receipts:** each line of a split receipt is saved as a normal expense with its own
   category, and the lines share a `split_id`. So the dashboard, budgets, reports, search and CSV
   export count every line in the right category with no extra code. Editing replaces all the

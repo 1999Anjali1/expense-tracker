@@ -118,3 +118,6 @@ tbody.faded {
 .head-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
 .hint { margin: -4px 0 12px; font-size: 13px; }
 .split { margin-left: 4px; font-size: 11px; color: #0b6e4f; background: #e3f4ec; border: 0; border-radius: 8px; padding: 1px 6px; cursor: pointer; }
+
+.receipt { font-size: 16px; padding: 0 4px; }
+app-receipt-viewer { display: block; margin-bottom: 16px; }

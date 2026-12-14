@@ -9,6 +9,7 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     Integer,
+    LargeBinary,
     Numeric,
     SmallInteger,
     String,
@@ -98,6 +99,28 @@ class Tag(Base):
     name: Mapped[str] = mapped_column(String(20))
 
 
+class Receipt(Base):
+    """The photo (or PDF) of the receipt for one expense.
+
+    Kept in the database: Render's free disk is wiped on every deploy, and the database is
+    backed up. Photos are shrunk to at most 1600 px (about 100-300 KB) and every user has a
+    storage limit, so this stays small.
+    """
+    __tablename__ = "receipts"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    expense_id: Mapped[int] = mapped_column(
+        ForeignKey("expenses.id", ondelete="CASCADE"), unique=True)   # one per expense
+    content_type: Mapped[str] = mapped_column(String(40))     # image/jpeg or application/pdf
+    size: Mapped[int] = mapped_column(Integer)                # bytes
+    original_name: Mapped[str] = mapped_column(String(100), default="")
+    # deferred: the bytes are only read when the file itself is asked for,
+    # not every time an expense is loaded
+    data: Mapped[bytes] = mapped_column(LargeBinary, deferred=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
 class Expense(Base):
     __tablename__ = "expenses"
 
@@ -116,6 +139,13 @@ class Expense(Base):
     split_id: Mapped[str | None] = mapped_column(String(32), nullable=True, index=True)
     # selectin: the tags of a whole page of expenses are loaded in ONE extra query
     tag_list: Mapped[list[Tag]] = relationship(secondary=expense_tags, lazy="selectin")
+
+    # The receipt photo, if any (without its bytes). Deleting the expense deletes it too.
+    receipt: Mapped[Receipt | None] = relationship(lazy="selectin", cascade="all, delete-orphan")
+
+    @property
+    def has_receipt(self) -> bool:
+        return self.receipt is not None
 
     @property
     def tags(self) -> list[str]:

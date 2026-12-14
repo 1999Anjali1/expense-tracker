@@ -108,6 +108,7 @@ class ExpenseRead(ExpenseBase):
     id: int
     tags: list[str] = []
     split_id: str | None = None   # set when this expense is one part of a split receipt
+    has_receipt: bool = False     # a receipt photo / PDF is attached
 
 
 # ---------- Split one receipt across categories ----------
@@ -151,6 +152,21 @@ class SplitRead(BaseModel):
     tags: list[str]
     total: float
     parts: list[ExpenseRead]
+
+
+# ---------- Receipt photos ----------
+class ReceiptInfo(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    content_type: str
+    size: int
+    original_name: str
+    created_at: datetime
+
+
+class StorageUse(BaseModel):
+    used: int       # bytes
+    limit: int
 
 
 # ---------- Tags ----------

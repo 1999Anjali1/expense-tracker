@@ -29,6 +29,7 @@ from app.routers import (
     household,
     imports,
     income,
+    receipts,
     recurring,
     reports,
     splits,
@@ -67,6 +68,7 @@ observability.install(app)      # added last = runs first: every request gets an
 app.include_router(auth.router)
 app.include_router(splits.router)       # before expenses: /api/expenses/splits/...
 app.include_router(expenses.router)
+app.include_router(receipts.router)
 app.include_router(accounts.router)
 app.include_router(income.router)
 app.include_router(goals.router)
