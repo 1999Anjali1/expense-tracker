@@ -107,6 +107,22 @@ def add_recurring(db: Session, user_id: int, today: date) -> None:
         recurring_service.create_recurring(db, user_id, data)
 
 
+def add_subscription_history(db: Session, user_id: int, today: date) -> None:
+    """Payments that came every month (but are not recurring yet), for the subscription
+    finder to discover: 4 months of Ooredoo Fiber and Spotify, the last one 10 days ago."""
+    last = today - timedelta(days=10)
+    for amount, category, text in ((230, Category.BILLS, "Ooredoo Fiber"),
+                                   (19.99, Category.OTHER, "Spotify Premium")):
+        for n in range(3, -1, -1):
+            year, month = last.year, last.month - n
+            while month < 1:
+                year, month = year - 1, month + 12
+            when = recurring_service.due_date(year, month, last.day)
+            data = ExpenseCreate(amount=amount, category=category,
+                                 description=f"{text} {when:%b}", spent_on=when)
+            expense_service.create_expense(db, user_id, data)
+
+
 def add_categories(db: Session, user_id: int) -> None:
     """One custom category, used by the Netflix recurring expense."""
     category_service.create(db, user_id, CategoryIn(name="Subscriptions", color="#8e44ad",
@@ -207,6 +223,12 @@ def seed() -> None:
         if has_recurring is None:
             add_recurring(db, user.id, today)
             print("Added demo recurring expenses (Netflix, gym).")
+
+        has_history = db.scalar(select(Expense.id).where(
+            Expense.user_id == user.id, Expense.description.like("Ooredoo Fiber%")))
+        if has_history is None:
+            add_subscription_history(db, user.id, today)
+            print("Added 4 months of Ooredoo Fiber and Spotify (for the subscription finder).")
 
         if not category_service.custom_categories(db, user.id):
             add_categories(db, user.id)

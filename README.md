@@ -18,6 +18,7 @@ and **PostgreSQL**, with automated tests and CI/CD.
 - Dashboard with income, spending and savings, a category chart and a 12-month trend
 - Income tracking and savings rate
 - Your own categories (name, emoji icon, colour) next to the 6 built-in ones: rename, hide or delete
+- Subscription finder: spots payments that come back every month and makes them recurring
 - Scan a receipt: the shop, total and date are read (OCR) and filled in for you
 - Receipt photos and PDFs on expenses (shrunk, location data removed, 25 MB per user)
 - Split one receipt across categories (Lulu 500 = Food 300 + Shopping 150 + Health 50)
@@ -120,6 +121,8 @@ GitHub Actions runs on every push:
 | GET / PUT | `/api/budget` | ✔ |
 | GET | `/api/summary?month=` | ✔ |
 | PUT / GET / DELETE | `/api/expenses/{id}/receipt` | ✔ |
+| GET | `/api/recurring/suggestions` | ✔ |
+| POST | `/api/recurring/suggestions/{key}/accept` or `/dismiss` | ✔ |
 | POST | `/api/receipts/read` | ✔ |
 | GET | `/api/receipts/usage` | ✔ |
 | POST | `/api/expenses/splits` | ✔ |
@@ -195,6 +198,13 @@ docker-compose.yml  app + PostgreSQL
   category is refused). Names are unique per user ignoring case, cannot copy a built-in name,
   and cannot contain URL characters (`/ \ ? # %`). Hidden categories are not offered when adding
   expenses but keep their history. Shared household expenses use only the built-in categories.
+- **Subscription finder:** groups the last 400 days of expenses by description with the
+  changing parts removed ("Ooredoo Fiber Nov" = "Ooredoo Fiber Dec"), then keeps groups paid
+  at least 3 times, at most once a month, 24-38 days apart (one missed month allowed), with
+  amounts within 30% of the usual one, last paid less than 45 days ago, and not already
+  recurring or dismissed. Accepting starts the recurring expense at the NEXT payment, so
+  nothing is counted twice. Every rule has a unit test, and the finder was checked against
+  every day of two years (month ends, February, a leap year).
 - **Reading receipts (OCR):** Tesseract runs on our own server (free, and receipts never go
   to another company); e-receipt PDFs are read with pypdf. Simple, tested rules find the fields:
   "Grand total / Amount due" first, then "Total" (not "Subtotal", "Total VAT" or "Total items"),

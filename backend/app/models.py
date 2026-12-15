@@ -208,6 +208,16 @@ class CategoryBudget(Base):
     monthly_amount: Mapped[float] = mapped_column(Numeric(10, 2, asdecimal=False))
 
 
+class DismissedSuggestion(Base):
+    """A repeating payment the user said is "not a subscription": don't suggest it again."""
+    __tablename__ = "dismissed_suggestions"
+    __table_args__ = (UniqueConstraint("user_id", "key", name="uq_dismissed_suggestions_user_key"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    key: Mapped[str] = mapped_column(String(16))   # see subscription_service.key_of
+
+
 class RecurringExpense(Base):
     """An expense that repeats every month (rent, a subscription...).
 

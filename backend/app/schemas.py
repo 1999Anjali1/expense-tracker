@@ -258,6 +258,21 @@ class RecurringRead(BaseModel):
     account_id: int | None
 
 
+class SubscriptionSuggestion(BaseModel):
+    """A payment that came back every month and is not a recurring expense yet."""
+    key: str
+    description: str
+    category: str
+    amount: float           # the usual amount
+    amount_varies: bool     # e.g. an electricity bill
+    day_of_month: int
+    times: int              # how many payments were found
+    first_date: date
+    last_date: date
+    next_due: date          # when the recurring expense would start
+    yearly_cost: float
+
+
 class RecurringRun(BaseModel):
     created: int   # how many expenses were added
 

@@ -33,6 +33,7 @@ from app.routers import (
     recurring,
     reports,
     splits,
+    subscriptions,
     summary,
     tags,
 )
@@ -74,6 +75,7 @@ app.include_router(income.router)
 app.include_router(goals.router)
 app.include_router(household.router)
 app.include_router(imports.router)
+app.include_router(subscriptions.router)   # before recurring: /api/recurring/suggestions
 app.include_router(recurring.router)
 app.include_router(budget.router)
 app.include_router(categories.router)

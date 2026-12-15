@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { environment } from '../../environments/environment';
-import { Recurring, RecurringInput } from './models';
+import { Recurring, RecurringInput, SubscriptionSuggestion } from './models';
 
 /** All calls to the /api/recurring endpoints. */
 @Injectable({ providedIn: 'root' })
@@ -26,6 +26,21 @@ export class RecurringService {
 
   delete(id: number): Observable<void> {
     return this.http.delete<void>(`${this.api}/${id}`);
+  }
+
+  /** Payments that came back every month (the subscription finder). */
+  suggestions(): Observable<SubscriptionSuggestion[]> {
+    return this.http.get<SubscriptionSuggestion[]>(`${this.api}/suggestions`);
+  }
+
+  /** Make a suggestion a recurring expense (starting at the next payment). */
+  acceptSuggestion(key: string): Observable<Recurring> {
+    return this.http.post<Recurring>(`${this.api}/suggestions/${key}/accept`, {});
+  }
+
+  /** "Not a subscription": don't suggest it again. */
+  dismissSuggestion(key: string): Observable<void> {
+    return this.http.post<void>(`${this.api}/suggestions/${key}/dismiss`, {});
   }
 
   /** Add any due expenses now and return how many were created. */

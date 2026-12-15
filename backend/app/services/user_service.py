@@ -8,6 +8,7 @@ from app.models import (
     Budget,
     CategoryBudget,
     CustomCategory,
+    DismissedSuggestion,
     Expense,
     GoalContribution,
     Income,
@@ -69,7 +70,7 @@ def change_password(db: Session, user: User, current: str, new: str) -> bool:
 # Contributions come before goals because they point to a goal.
 USER_TABLES = (Receipt, Expense, Income, Budget, CategoryBudget, RecurringExpense, RefreshToken,
                GoalContribution, SavingsGoal, PasswordResetToken, Transfer, Account,
-               BackupCode, CustomCategory)
+               BackupCode, CustomCategory, DismissedSuggestion)
 
 
 def delete_account(db: Session, user: User) -> None:

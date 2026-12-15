@@ -200,6 +200,21 @@ export interface CategoryBudgetStatus extends BudgetStatus {
 }
 
 // ---------- Recurring (monthly) expenses ----------
+/** A payment that came back every month and is not a recurring expense yet. */
+export interface SubscriptionSuggestion {
+  key: string;
+  description: string;
+  category: Category;
+  amount: number; // the usual amount
+  amount_varies: boolean;
+  day_of_month: number;
+  times: number; // how many payments were found
+  first_date: string;
+  last_date: string;
+  next_due: string; // when the recurring expense would start
+  yearly_cost: number;
+}
+
 export interface Recurring {
   id: number;
   amount: number;

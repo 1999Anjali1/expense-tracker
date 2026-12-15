@@ -6,7 +6,7 @@ import { errorMessage } from '../../core/api-error';
 import { CategoryService } from '../../core/category.service';
 import { MoneyPipe } from '../../core/money.pipe';
 import { ExpenseService } from '../../core/expense.service';
-import { Category, Recurring, RecurringInput } from '../../core/models';
+import { Category, Recurring, RecurringInput, SubscriptionSuggestion } from '../../core/models';
 import { RecurringService, ordinal } from '../../core/recurring.service';
 
 function today(): string {
@@ -29,6 +29,9 @@ export class RecurringPage implements OnInit {
   protected readonly cats = inject(CategoryService);
   protected readonly categories = this.cats.names;
   protected readonly items = signal<Recurring[]>([]);
+  // The subscription finder: repeating payments that are not recurring yet
+  protected readonly suggestions = signal<SubscriptionSuggestion[]>([]);
+  protected readonly suggestedMonthly = computed(() => this.suggestions().reduce((sum, s) => sum + s.amount, 0));
   protected readonly editing = signal<Recurring | null>(null);
   protected readonly loading = signal(true);
   protected readonly saving = signal(false);
@@ -59,6 +62,7 @@ export class RecurringPage implements OnInit {
 
   load(): void {
     this.loading.set(true);
+    this.api.suggestions().subscribe({ next: (found) => this.suggestions.set(found), error: () => this.suggestions.set([]) });
     this.api.list().subscribe({
       next: (items) => {
         this.items.set(items);
@@ -156,6 +160,27 @@ export class RecurringPage implements OnInit {
       next: ({ created }) => {
         this.message.set(created ? `${created} expense(s) added.` : 'Nothing is due yet.');
         this.load();
+      },
+      error: (err) => this.error.set(errorMessage(err)),
+    });
+  }
+
+  // ----- Subscription finder -----
+  acceptSuggestion(suggestion: SubscriptionSuggestion): void {
+    this.api.acceptSuggestion(suggestion.key).subscribe({
+      next: (item) => {
+        this.message.set(`"${item.description}" is now a recurring expense, from ${item.next_due}.`);
+        this.load();
+      },
+      error: (err) => this.error.set(errorMessage(err)),
+    });
+  }
+
+  dismissSuggestion(suggestion: SubscriptionSuggestion): void {
+    this.api.dismissSuggestion(suggestion.key).subscribe({
+      next: () => {
+        this.suggestions.update((list) => list.filter((s) => s.key !== suggestion.key));
+        this.message.set(`OK, "${suggestion.description}" won't be suggested again.`);
       },
       error: (err) => this.error.set(errorMessage(err)),
     });

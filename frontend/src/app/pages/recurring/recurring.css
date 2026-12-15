@@ -23,3 +23,14 @@ tr.paused td { color: #888; }
 tr.editing { background: #fff8e1; }
 .empty { text-align: center; padding: 24px; }
 @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
+
+.finder { margin-bottom: 16px; border-left: 4px solid #f5a623; }
+.finder h3 { margin: 0 0 6px; color: var(--blue); font-size: 16px; }
+.finder ul { list-style: none; margin: 10px 0 0; padding: 0; }
+.finder li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--border); }
+.finder .what { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.finder .what .muted { font-size: 12px; }
+.finder-buttons { display: flex; gap: 6px; flex-shrink: 0; }
+@media (max-width: 700px) {
+  .finder li { flex-direction: column; align-items: flex-start; }
+}

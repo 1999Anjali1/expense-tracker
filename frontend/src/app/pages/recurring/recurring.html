@@ -7,6 +7,36 @@
   that day each month.
 </p>
 
+@if (suggestions().length) {
+  <section class="card finder" aria-label="Repeating payments found">
+    <h3>💡 Repeating payments found in your expenses</h3>
+    <p class="muted">
+      These came back every month: {{ suggestedMonthly() | money }} a month, {{ suggestedMonthly() * 12 | money }} a year.
+      Make them recurring so they are added for you (and you get reminders), or say they are not subscriptions.
+    </p>
+    <ul>
+      @for (s of suggestions(); track s.key) {
+        <li>
+          <div class="what">
+            <strong>{{ s.description }}</strong>
+            <span class="muted">
+              {{ s.category }} · {{ s.amount_varies ? 'about ' : '' }}{{ s.amount | money }} on the {{ ordinal(s.day_of_month) }} ·
+              paid {{ s.times }} times ({{ s.first_date }} to {{ s.last_date }}) · {{ s.yearly_cost | money }} a year
+            </span>
+          </div>
+          <div class="finder-buttons">
+            <button type="button" (click)="acceptSuggestion(s)" [attr.aria-label]="'Make ' + s.description + ' recurring'">
+              Make it recurring
+            </button>
+            <button type="button" class="secondary" (click)="dismissSuggestion(s)"
+                    [attr.aria-label]="s.description + ' is not a subscription'">Not a subscription</button>
+          </div>
+        </li>
+      }
+    </ul>
+  </section>
+}
+
 <div class="grid">
   <section class="card">
     <h3>Every month</h3>
