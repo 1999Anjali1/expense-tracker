@@ -18,6 +18,7 @@ and **PostgreSQL**, with automated tests and CI/CD.
 - Dashboard with income, spending and savings, a category chart and a 12-month trend
 - Income tracking and savings rate
 - Your own categories (name, emoji icon, colour) next to the 6 built-in ones: rename, hide or delete
+- Scan a receipt: the shop, total and date are read (OCR) and filled in for you
 - Receipt photos and PDFs on expenses (shrunk, location data removed, 25 MB per user)
 - Split one receipt across categories (Lulu 500 = Food 300 + Shopping 150 + Health 50)
 - Tags across categories (`#trip-india`, `#work`): click one to filter, see the total per tag, rename/merge or remove
@@ -119,6 +120,7 @@ GitHub Actions runs on every push:
 | GET / PUT | `/api/budget` | ✔ |
 | GET | `/api/summary?month=` | ✔ |
 | PUT / GET / DELETE | `/api/expenses/{id}/receipt` | ✔ |
+| POST | `/api/receipts/read` | ✔ |
 | GET | `/api/receipts/usage` | ✔ |
 | POST | `/api/expenses/splits` | ✔ |
 | GET / PUT / DELETE | `/api/expenses/splits/{split_id}` | ✔ |
@@ -193,6 +195,14 @@ docker-compose.yml  app + PostgreSQL
   category is refused). Names are unique per user ignoring case, cannot copy a built-in name,
   and cannot contain URL characters (`/ \ ? # %`). Hidden categories are not offered when adding
   expenses but keep their history. Shared household expenses use only the built-in categories.
+- **Reading receipts (OCR):** Tesseract runs on our own server (free, and receipts never go
+  to another company); e-receipt PDFs are read with pypdf. Simple, tested rules find the fields:
+  "Grand total / Amount due" first, then "Total" (not "Subtotal", "Total VAT" or "Total items"),
+  else the biggest amount that is not cash or change; the first real date, day first as in
+  Qatar; the shop is the first line near the top that is mostly letters. Nothing is saved: the
+  form opens filled in, the user checks it, and the photo is attached on save. OCR runs in a
+  worker thread, at most 2 at a time (memory on a small server). Locally: `brew install tesseract`
+  (without it, the reading tests are skipped and the app says reading is not set up).
 - **Receipt photos:** stored in the database (Render's free disk is wiped on every deploy;
   the database is persistent and backed up). The file type is checked from the content, not
   the name. Photos are rotated the right way up, shrunk to 1600 px and saved again as JPEG with

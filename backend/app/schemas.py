@@ -164,6 +164,16 @@ class ReceiptInfo(BaseModel):
     created_at: datetime
 
 
+class ReceiptScan(BaseModel):
+    """What was read from a receipt. Any field can be missing: the user checks and fixes
+    them in the form before saving."""
+    merchant: str | None
+    total: float | None
+    spent_on: date | None
+    category: str            # suggested from the shop name (learned or keywords)
+    text: str                # what was read, so the user can see it
+
+
 class StorageUse(BaseModel):
     used: int       # bytes
     limit: int

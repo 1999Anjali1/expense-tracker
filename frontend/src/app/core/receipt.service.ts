@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { environment } from '../../environments/environment';
-import { ReceiptInfo, StorageUse } from './models';
+import { ReceiptInfo, ReceiptScan, StorageUse } from './models';
 
 /**
  * Receipt photos / PDFs of expenses.
@@ -27,6 +27,13 @@ export class ReceiptService {
 
   remove(expenseId: number): Observable<void> {
     return this.http.delete<void>(`${this.api}/expenses/${expenseId}/receipt`);
+  }
+
+  /** Read the shop, total and date from a receipt (nothing is saved). */
+  read(file: File): Observable<ReceiptScan> {
+    const form = new FormData();
+    form.append('file', file);
+    return this.http.post<ReceiptScan>(`${this.api}/receipts/read`, form);
   }
 
   usage(): Observable<StorageUse> {

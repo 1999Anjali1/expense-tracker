@@ -13,3 +13,5 @@ segno
 cryptography
 sentry-sdk
 pillow
+pytesseract
+pypdf

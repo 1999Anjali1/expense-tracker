@@ -43,6 +43,15 @@ export interface ReceiptInfo {
   created_at: string;
 }
 
+/** What was read from a receipt photo or PDF. Any field can be missing. */
+export interface ReceiptScan {
+  merchant: string | null;
+  total: number | null;
+  spent_on: string | null; // "2026-12-09"
+  category: string; // suggested from the shop name
+  text: string; // what was read
+}
+
 export interface StorageUse {
   used: number;
   limit: number;

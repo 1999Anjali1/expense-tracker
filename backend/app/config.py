@@ -36,6 +36,9 @@ class Settings(BaseSettings):
     # Shared demo logins: others must not be able to lock them (password, 2FA, deleting)
     demo_emails: list[str] = ["demo@example.com", "partner@example.com"]
 
+    # ---- Reading receipts (OCR with Tesseract) ----
+    ocr_languages: str = "eng"     # e.g. "eng+ara" if the Arabic language pack is installed
+
     # ---- Logs and error reporting ----
     log_format: Literal["text", "json"] = "text"   # json on the server, text on your computer
     log_level: str = "INFO"

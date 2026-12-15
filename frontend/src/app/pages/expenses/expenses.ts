@@ -6,6 +6,7 @@ import { catchError, debounceTime, of, switchMap, tap } from 'rxjs';
 
 import { ExpenseForm } from '../../components/expense-form/expense-form';
 import { ReceiptViewer } from '../../components/receipt-viewer/receipt-viewer';
+import { ReceiptService } from '../../core/receipt.service';
 import { SplitForm } from '../../components/split-form/split-form';
 import { AccountService } from '../../core/account.service';
 import { errorMessage } from '../../core/api-error';
@@ -16,6 +17,7 @@ import {
   Category,
   Expense,
   ExpenseInput,
+  ReceiptScan,
   ExpensePage,
   SearchParams,
   SortColumn,
@@ -61,6 +63,12 @@ export class ExpensesPage {
   protected readonly splitOpen = signal(false);
   /** The expense whose receipt is open (null = none). */
   protected readonly viewingReceipt = signal<Expense | null>(null);
+  // "Scan a receipt": the photo, what was read from it, and the values for the new expense
+  private readonly receipts = inject(ReceiptService);
+  protected readonly scanning = signal(false);
+  protected readonly scannedFile = signal<File | null>(null);
+  protected readonly scan = signal<ReceiptScan | null>(null);
+  protected readonly draft = signal<Partial<ExpenseInput> | null>(null);
   protected readonly editingSplit = signal<SplitReceipt | null>(null);
 
   /** All filters together. When any of them changes, this changes too. */
@@ -206,10 +214,14 @@ export class ExpensesPage {
   closeForm(): void {
     this.formOpen.set(false);
     this.editing.set(null);
+    this.scannedFile.set(null);
+    this.scan.set(null);
+    this.draft.set(null);
   }
 
   save(data: ExpenseInput): void {
     const editing = this.editing();
+    const photo = editing ? null : this.scannedFile();
     const request = editing ? this.api.update(editing.id, data) : this.api.create(data);
     this.saving.set(true);
     request.subscribe({
@@ -218,6 +230,16 @@ export class ExpensesPage {
         this.saving.set(false);
         this.closeForm();
         this.reloadCount.update((n) => n + 1);
+        if (photo) {
+          // A scanned receipt is attached to the new expense
+          this.receipts.upload(expense.id, photo).subscribe({
+            next: () => {
+              this.message.set(`Added expense #${expense.id} with its receipt.`);
+              this.reloadCount.update((n) => n + 1);
+            },
+            error: (err) => this.error.set(`The expense was saved, but not the receipt: ${errorMessage(err)}`),
+          });
+        }
       },
       error: (err) => {
         this.error.set(errorMessage(err));
@@ -309,5 +331,53 @@ export class ExpensesPage {
 
   receiptChanged(): void {
     this.reloadCount.update((n) => n + 1); // the 🧾 / 📎 icons update
+  }
+
+  // ----- Scan a receipt: read it, then open the form filled in -----
+  scanReceipt(event: Event): void {
+    const picker = event.target as HTMLInputElement;
+    const file = picker.files?.[0];
+    picker.value = '';
+    if (!file) {
+      return;
+    }
+    this.closeSplit();
+    this.closeForm();
+    this.viewingReceipt.set(null);
+    this.message.set('');
+    this.error.set('');
+    this.scanning.set(true);
+    this.receipts.read(file).subscribe({
+      next: (scan) => {
+        this.scanning.set(false);
+        this.openScanned(file, scan);
+      },
+      error: (err) => {
+        this.scanning.set(false);
+        this.error.set(errorMessage(err));
+        if (err.status === 503) {
+          this.openScanned(file, null); // can't read it now: type it in, the photo is still kept
+        }
+      },
+    });
+  }
+
+  private openScanned(file: File, scan: ReceiptScan | null): void {
+    const category = scan && this.categories().includes(scan.category) ? scan.category : 'Other';
+    const draft: Partial<ExpenseInput> = { category };
+    if (scan?.total) {
+      draft.amount = scan.total;
+    }
+    if (scan?.merchant) {
+      draft.description = scan.merchant;
+    }
+    if (scan?.spent_on) {
+      draft.spent_on = scan.spent_on;
+    }
+    this.editing.set(null);
+    this.scannedFile.set(file);
+    this.scan.set(scan);
+    this.draft.set(draft);
+    this.formOpen.set(true);
   }
 }

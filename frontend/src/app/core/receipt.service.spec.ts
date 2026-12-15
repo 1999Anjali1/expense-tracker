@@ -39,4 +39,15 @@ describe('ReceiptService', () => {
     service.usage().subscribe();
     backend.expectOne((r) => r.url.endsWith('/receipts/usage')).flush({ used: 1, limit: 2 });
   });
+
+  it('sends a receipt to be read (nothing is saved)', () => {
+    const { service, backend } = setup();
+    const file = new File(['fake'], 'lulu.jpg', { type: 'image/jpeg' });
+    service.read(file).subscribe();
+    const post = backend.expectOne((r) => r.url.endsWith('/receipts/read'));
+    expect(post.request.method).toBe('POST');
+    expect((post.request.body as FormData).get('file')).toBe(file);
+    post.flush({ merchant: 'Lulu', total: 85, spent_on: '2026-12-09', category: 'Food', text: '' });
+    backend.verify();
+  });
 });

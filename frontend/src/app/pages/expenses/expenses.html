@@ -1,6 +1,11 @@
 <div class="heading">
   <h2>Expenses</h2>
   <div class="head-buttons">
+    <label class="scan-button" [class.busy]="scanning()">
+      {{ scanning() ? 'Reading the receipt…' : '📷 Scan a receipt' }}
+      <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" (change)="scanReceipt($event)"
+             [disabled]="scanning()" aria-label="Scan a receipt" />
+    </label>
     <button type="button" class="secondary" (click)="openSplit()">✂ Split a receipt</button>
     <button type="button" (click)="openAdd()">+ Add expense</button>
   </div>
@@ -44,10 +49,30 @@
 <!-- Add / edit form (the same component as on the dashboard) -->
 @if (formOpen()) {
   <section class="card form-card">
-    <h3>{{ editing() ? 'Edit expense #' + editing()?.id : 'Add expense' }}</h3>
+    <h3>{{ editing() ? 'Edit expense #' + editing()?.id : scannedFile() ? 'Add expense from a receipt' : 'Add expense' }}</h3>
+    @if (scannedFile(); as file) {
+      <div class="scan-note" role="note">
+        @if (scan(); as scan) {
+          <p>
+            📷 Read from <strong>{{ file.name }}</strong>:
+            {{ scan.total ? 'amount' : '' }}{{ scan.total && (scan.merchant || scan.spent_on) ? ', ' : '' }}{{ scan.merchant ? 'shop' : '' }}{{ scan.merchant && scan.spent_on ? ', ' : '' }}{{ scan.spent_on ? 'date' : '' }}{{ !scan.total && !scan.merchant && !scan.spent_on ? 'nothing could be read' : '' }}.
+            <strong>Please check them</strong> before saving. The photo is attached when you save.
+          </p>
+          @if (scan.text) {
+            <details>
+              <summary>What was read</summary>
+              <pre>{{ scan.text }}</pre>
+            </details>
+          }
+        } @else {
+          <p>📷 <strong>{{ file.name }}</strong> could not be read now. Type the details; the photo is attached when you save.</p>
+        }
+      </div>
+    }
     <app-expense-form
       [categories]="categories()"
       [expense]="editing()"
+      [draft]="draft()"
       [saving]="saving()"
       (saved)="save($event)"
       (cancelled)="closeForm()"

@@ -141,7 +141,9 @@ def test_test_email_reports_a_missing_setup(client, monkeypatch):
 
 
 # ---------- Bill reminders (the background job's part) ----------
-TODAY = date(2026, 12, 13)
+# A "today" that is always in the future: the app's real clock must never reach these due
+# dates, or it would record the bills as paid and move them on before the test looks.
+TODAY = date.today() + timedelta(days=60)
 
 
 def add_bill(client, description, due, amount=100):

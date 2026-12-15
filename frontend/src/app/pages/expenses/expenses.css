@@ -121,3 +121,11 @@ tbody.faded {
 
 .receipt { font-size: 16px; padding: 0 4px; }
 app-receipt-viewer { display: block; margin-bottom: 16px; }
+
+.scan-button { display: inline-flex; align-items: center; background: #0b6e4f; color: #fff; border-radius: 8px; padding: 8px 14px; font-size: 14px; font-weight: 600; cursor: pointer; }
+.scan-button.busy { opacity: 0.7; cursor: wait; }
+.scan-button input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.scan-button:focus-within { outline: 2px solid var(--blue); outline-offset: 2px; }
+.scan-note { background: #e9f6f0; border-radius: 8px; padding: 8px 12px; margin-bottom: 12px; font-size: 13px; }
+.scan-note p { margin: 0; }
+.scan-note pre { white-space: pre-wrap; max-height: 200px; overflow: auto; background: #fff; padding: 8px; border-radius: 6px; font-size: 12px; }

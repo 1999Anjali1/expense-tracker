@@ -24,6 +24,8 @@ export class ExpenseForm {
   readonly categories = input.required<Category[]>();
   readonly expense = input<Expense | null>(null); // set = edit mode, null = add mode
   readonly saving = input(false);
+  /** Values to start a NEW expense with (e.g. read from a receipt photo). */
+  readonly draft = input<Partial<ExpenseInput> | null>(null);
 
   /** The choices; an expense in a now-hidden category keeps its own category as a choice. */
   protected readonly options = computed(() => {
@@ -61,6 +63,11 @@ export class ExpenseForm {
         });
       } else {
         this.reset();
+        const draft = this.draft();
+        if (draft) {
+          const { tags, ...rest } = draft; // e.g. what was read from a receipt
+          this.form.patchValue({ ...rest, ...(tags ? { tags: tags.join(', ') } : {}) });
+        }
       }
     });
   }
