@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { environment } from '../../environments/environment';
-import { MonthComparison, YearReport } from './models';
+import { CalendarMonth, MonthComparison, YearReport } from './models';
 
 /** All calls to the /api/reports endpoints used by the Reports page. */
 @Injectable({ providedIn: 'root' })
@@ -13,6 +13,11 @@ export class ReportService {
 
   year(year: number): Observable<YearReport> {
     return this.http.get<YearReport>(`${this.api}/year`, { params: { year } });
+  }
+
+  /** Every day of one month ("2026-12"): spent, income, and the bills to come. */
+  calendar(month: string): Observable<CalendarMonth> {
+    return this.http.get<CalendarMonth>(`${this.api}/calendar`, { params: { month } });
   }
 
   compare(month: string): Observable<MonthComparison> {

@@ -473,6 +473,32 @@ class CategoryChange(BaseModel):
     change_percent: float | None       # None when last month was 0 (no base to compare with)
 
 
+class CalendarDay(BaseModel):
+    date: date
+    spent: float
+    expenses: int          # how many expenses
+    income: float
+
+
+class CalendarBill(BaseModel):
+    """A recurring expense that will be added on this day (not paid yet)."""
+    date: date
+    recurring_id: int
+    description: str
+    category: str
+    amount: float
+
+
+class CalendarMonth(BaseModel):
+    month: str
+    days: list[CalendarDay]       # every day of the month, the 1st first
+    bills: list[CalendarBill]     # still to come this month, by date
+    total_spent: float
+    total_income: float
+    bills_total: float
+    busiest_day: float            # the most spent on one day (for the colours)
+
+
 class MonthComparison(BaseModel):
     month: str
     previous_month: str

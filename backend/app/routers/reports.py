@@ -7,8 +7,8 @@ from fastapi.responses import StreamingResponse
 
 from app.dependencies import CurrentUser, DbSession
 from app.routers.expenses import MONTH_PATTERN
-from app.schemas import MonthComparison, YearReport
-from app.services import report_service
+from app.schemas import CalendarMonth, MonthComparison, YearReport
+from app.services import calendar_service, report_service
 
 router = APIRouter(prefix="/api/reports", tags=["reports"])
 
@@ -31,6 +31,16 @@ def compare(
 ):
     """This month vs the month before, per category (default: this month)."""
     return report_service.compare_months(db, user.id, month or date.today().strftime("%Y-%m"))
+
+
+@router.get("/calendar", response_model=CalendarMonth)
+def calendar(
+    user: CurrentUser,
+    db: DbSession,
+    month: Annotated[str | None, Query(pattern=MONTH_PATTERN)] = None,
+):
+    """Every day of one month: spent, number of expenses, income; plus the bills to come."""
+    return calendar_service.month_calendar(db, user.id, month or date.today().strftime("%Y-%m"))
 
 
 @router.get("/expenses.csv", response_class=StreamingResponse)

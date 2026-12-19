@@ -1,0 +1,39 @@
+.heading { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+.heading h2 { margin: 0; color: var(--blue); }
+.nav { display: flex; align-items: center; gap: 8px; }
+.nav .month { min-width: 150px; text-align: center; }
+.totals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 14px 0; }
+.totals .card { display: flex; flex-direction: column; gap: 4px; }
+.totals strong { font-size: 20px; }
+.in, .income { color: var(--ok); }
+.bill { color: #b9770e; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; }
+.grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.weekdays div { text-align: center; font-size: 12px; font-weight: 600; color: #6b7785; padding: 4px 0; }
+.day {
+  position: relative; min-height: 78px; padding: 6px; border: 1px solid var(--border); border-radius: 8px;
+  background: rgba(46, 134, 222, var(--heat, 0)); color: inherit; text-align: left; cursor: pointer;
+  display: flex; flex-direction: column; gap: 2px; font: inherit; overflow: hidden;
+}
+.day:hover { border-color: var(--blue); }
+.day.today { outline: 2px solid var(--blue); outline-offset: -2px; }
+.day.selected { box-shadow: 0 0 0 3px #f5a623 inset; }
+.num { font-size: 12px; font-weight: 700; }
+.spent { font-size: 14px; font-weight: 700; }
+.income { font-size: 12px; font-weight: 600; }
+.bill-dot { font-size: 11px; color: #7e5109; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.blank { min-height: 78px; }
+.legend { font-size: 12px; margin: 10px 0 0; }
+.details h3 { margin: 0 0 8px; color: var(--blue); font-size: 16px; }
+.details h4 { margin: 14px 0 6px; font-size: 13px; }
+.list { list-style: none; margin: 0; padding: 0; }
+.list li { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+.amount { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sum { text-align: right; margin: 8px 0 0; font-size: 13px; }
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .day, .blank { min-height: 56px; }
+  .bill-dot { font-size: 0; }
+  .bill-dot::first-letter { font-size: 11px; }
+  .totals { grid-template-columns: minmax(0, 1fr); }
+}

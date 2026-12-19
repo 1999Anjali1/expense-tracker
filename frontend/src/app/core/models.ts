@@ -443,3 +443,30 @@ export interface Settlement {
   amount: number;
   made_on: string;
 }
+
+// ---------- Month calendar ----------
+export interface CalendarDay {
+  date: string; // "2026-12-09"
+  spent: number;
+  expenses: number; // how many
+  income: number;
+}
+
+/** A recurring expense that will be added on this day (not paid yet). */
+export interface CalendarBill {
+  date: string;
+  recurring_id: number;
+  description: string;
+  category: Category;
+  amount: number;
+}
+
+export interface CalendarMonth {
+  month: string;
+  days: CalendarDay[]; // every day, the 1st first
+  bills: CalendarBill[];
+  total_spent: number;
+  total_income: number;
+  bills_total: number;
+  busiest_day: number;
+}

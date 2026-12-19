@@ -75,6 +75,11 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/budgets/budgets').then((m) => m.BudgetsPage),
       },
       {
+        path: 'calendar',
+        title: 'Calendar · Expense Tracker',
+        loadComponent: () => import('./pages/calendar/calendar').then((m) => m.CalendarPage),
+      },
+      {
         path: 'reports',
         title: 'Reports · Expense Tracker',
         loadComponent: () => import('./pages/reports/reports').then((m) => m.ReportsPage),

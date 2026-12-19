@@ -38,4 +38,15 @@ describe('changeLabel', () => {
     expect(changeLabel(0)).toBe('0%');
     expect(changeLabel(null)).toBe('new');
   });
+
+  it('asks for the month calendar', () => {
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    const service = TestBed.inject(ReportService);
+    const backend = TestBed.inject(HttpTestingController);
+    service.calendar('2026-12').subscribe();
+    const request = backend.expectOne((r) => r.url.endsWith('/reports/calendar'));
+    expect(request.request.params.get('month')).toBe('2026-12');
+    request.flush({});
+    backend.verify();
+  });
 });

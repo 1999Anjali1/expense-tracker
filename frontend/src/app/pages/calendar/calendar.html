@@ -1,0 +1,96 @@
+<div class="heading">
+  <h2>Calendar</h2>
+  <div class="nav">
+    <button type="button" class="secondary" (click)="go(-1)" aria-label="Previous month">‹</button>
+    <strong class="month" aria-live="polite">{{ title() }}</strong>
+    <button type="button" class="secondary" (click)="go(1)" aria-label="Next month">›</button>
+    <button type="button" class="secondary" (click)="goToday()">Today</button>
+  </div>
+</div>
+
+@if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+}
+
+@if (data(); as data) {
+  <div class="totals">
+    <div class="card"><span class="muted">Spent</span><strong>{{ data.total_spent | money }}</strong></div>
+    <div class="card"><span class="muted">Received</span><strong class="in">{{ data.total_income | money }}</strong></div>
+    <div class="card"><span class="muted">Bills still to come</span><strong class="bill">{{ data.bills_total | money }}</strong></div>
+  </div>
+
+  <div class="layout">
+    <section class="card month-grid" aria-label="Days of the month">
+      <div class="grid weekdays" aria-hidden="true">
+        @for (name of weekdays; track name) {
+          <div>{{ name }}</div>
+        }
+      </div>
+      <div class="grid">
+        @for (cell of cells(); track $index) {
+          @if (cell.day; as day) {
+            <button type="button" class="day" [class.today]="day.date === today" [class.selected]="day.date === selected()"
+                    [style.--heat]="heat(day)" (click)="select(day.date)" [attr.aria-label]="label(cell)"
+                    [attr.aria-pressed]="day.date === selected()">
+              <span class="num">{{ dayNumber(day.date) }}</span>
+              @if (day.spent) {
+                <span class="spent">{{ short(day.spent) }}</span>
+              }
+              @if (day.income) {
+                <span class="income">+{{ short(day.income) }}</span>
+              }
+              @for (bill of cell.bills; track bill.recurring_id) {
+                <span class="bill-dot" [title]="bill.description + ' ' + bill.amount">🔔 {{ bill.description }}</span>
+              }
+            </button>
+          } @else {
+            <div class="blank" aria-hidden="true"></div>
+          }
+        }
+      </div>
+      <p class="muted legend">Darker = more spent that day · <span class="income">+ received</span> · 🔔 bill still to come</p>
+    </section>
+
+    <section class="card details" aria-label="Selected day">
+      @if (selectedDay(); as day) {
+        <h3>{{ dayNumber(day.date) }} {{ title() }}</h3>
+        @if (day.income) {
+          <p class="in">Received {{ day.income | money }}</p>
+        }
+        @if (loadingDay()) {
+          <p class="muted">Loading…</p>
+        } @else if (dayExpenses().length) {
+          <ul class="list">
+            @for (expense of dayExpenses(); track expense.id) {
+              <li>
+                <span>{{ cats.iconOf(expense.category) }} {{ expense.description }}</span>
+                <span class="amount">{{ expense.amount | money }}</span>
+              </li>
+            }
+          </ul>
+          <p class="sum">Total <strong>{{ day.spent | money }}</strong></p>
+        } @else {
+          <p class="muted">Nothing spent this day.</p>
+        }
+        @if (selectedBills().length) {
+          <h4>Bills due</h4>
+          <ul class="list">
+            @for (bill of selectedBills(); track bill.recurring_id) {
+              <li><span>🔔 {{ bill.description }}</span><span class="amount">{{ bill.amount | money }}</span></li>
+            }
+          </ul>
+        }
+      } @else {
+        <p class="muted">Click a day to see what was spent.</p>
+        @if (data.bills.length) {
+          <h4>Bills still to come this month</h4>
+          <ul class="list">
+            @for (bill of data.bills; track bill.recurring_id) {
+              <li><span>🔔 {{ dayNumber(bill.date) }} · {{ bill.description }}</span><span class="amount">{{ bill.amount | money }}</span></li>
+            }
+          </ul>
+        }
+      }
+    </section>
+  </div>
+}
