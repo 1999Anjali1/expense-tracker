@@ -6,6 +6,7 @@ import { map } from 'rxjs';
 
 import { errorMessage } from '../../core/api-error';
 import { AuthService } from '../../core/auth.service';
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
 
 function passwordsMatch(group: AbstractControl): ValidationErrors | null {
   return group.get('password')?.value === group.get('confirm')?.value ? null : { passwordsDiffer: true };
@@ -13,7 +14,7 @@ function passwordsMatch(group: AbstractControl): ValidationErrors | null {
 
 @Component({
   selector: 'app-reset-password',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, TranslatePipe],
   templateUrl: './reset-password.html',
   styleUrl: '../auth-page.css',
 })

@@ -1,8 +1,8 @@
 <div class="shell">
-  <nav class="sidebar" aria-label="Main menu">
+  <nav class="sidebar" [attr.aria-label]="'Main menu' | t">
     @for (link of links; track link.path) {
       <a [routerLink]="link.path" routerLinkActive="active">
-        <span class="icon" aria-hidden="true">{{ link.icon }}</span> {{ link.label }}
+        <span class="icon" aria-hidden="true">{{ link.icon }}</span> {{ link.label | t }}
       </a>
     }
   </nav>

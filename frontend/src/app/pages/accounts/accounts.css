@@ -1,7 +1,7 @@
 .heading { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
 .heading h2 { margin: 0; color: var(--blue); }
 .net { font-size: 15px; }
-.net strong { font-size: 20px; color: var(--blue); margin-left: 6px; }
+.net strong { font-size: 20px; color: var(--blue); margin-inline-start: 6px; }
 .intro { margin: 6px 0 14px; }
 .ok-message { color: var(--ok); font-size: 13px; }
 .banner { background: var(--bad-soft); padding: 10px; border-radius: 8px; }

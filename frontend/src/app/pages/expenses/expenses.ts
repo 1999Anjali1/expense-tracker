@@ -26,14 +26,17 @@ import {
   SplitReceipt,
 } from '../../core/models';
 import { nextSort, sortArrow } from '../../core/sorting';
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
+import { I18nService } from '../../core/i18n/i18n.service';
 
 @Component({
   selector: 'app-expenses',
-  imports: [MoneyPipe, FormsModule, ExpenseForm, ReceiptViewer, SplitForm],
+  imports: [ExpenseForm, FormsModule, MoneyPipe, ReceiptViewer, SplitForm, TranslatePipe],
   templateUrl: './expenses.html',
   styleUrl: './expenses.css',
 })
 export class ExpensesPage {
+  protected readonly i18n = inject(I18nService);
   private readonly api = inject(ExpenseService);
   protected readonly pageSize = 10;
 
@@ -95,7 +98,7 @@ export class ExpensesPage {
     }
     const first = (result.page - 1) * result.page_size + 1;
     const last = first + result.items.length - 1;
-    return `${first}–${last} of ${result.total}`;
+    return this.i18n.t('{first}–{last} of {total}', { first, last, total: result.total });
   });
 
   protected readonly pageTotal = computed(() =>
@@ -226,7 +229,7 @@ export class ExpensesPage {
     this.saving.set(true);
     request.subscribe({
       next: (expense) => {
-        this.message.set(`${editing ? 'Updated' : 'Added'} expense #${expense.id}.`);
+        this.message.set(this.i18n.t(editing ? 'Updated expense #{id}.' : 'Added expense #{id}.', { id: expense.id }));
         this.saving.set(false);
         this.closeForm();
         this.reloadCount.update((n) => n + 1);
@@ -234,10 +237,11 @@ export class ExpensesPage {
           // A scanned receipt is attached to the new expense
           this.receipts.upload(expense.id, photo).subscribe({
             next: () => {
-              this.message.set(`Added expense #${expense.id} with its receipt.`);
+              this.message.set(this.i18n.t('Added expense #{id} with its receipt.', { id: expense.id }));
               this.reloadCount.update((n) => n + 1);
             },
-            error: (err) => this.error.set(`The expense was saved, but not the receipt: ${errorMessage(err)}`),
+            error: (err) =>
+              this.error.set(this.i18n.t('The expense was saved, but not the receipt: {error}', { error: errorMessage(err) })),
           });
         }
       },
@@ -253,12 +257,12 @@ export class ExpensesPage {
       this.removeSplit(expense);
       return;
     }
-    if (!confirm(`Delete "${expense.description}"?`)) {
+    if (!confirm(this.i18n.t('Delete "{name}"?', { name: expense.description }))) {
       return;
     }
     this.api.delete(expense.id).subscribe({
       next: () => {
-        this.message.set(`Deleted "${expense.description}".`);
+        this.message.set(this.i18n.t('Deleted "{name}".', { name: expense.description }));
         this.reloadCount.update((n) => n + 1);
       },
       error: (err) => this.error.set(errorMessage(err)),
@@ -296,7 +300,12 @@ export class ExpensesPage {
     this.saving.set(true);
     request.subscribe({
       next: (receipt) => {
-        this.message.set(`${editing ? 'Updated' : 'Saved'} "${receipt.description}" as ${receipt.parts.length} expenses.`);
+        this.message.set(
+          this.i18n.t(editing ? 'Updated "{name}" as {count} expenses.' : 'Saved "{name}" as {count} expenses.', {
+            name: receipt.description,
+            count: receipt.parts.length,
+          }),
+        );
         this.saving.set(false);
         this.closeSplit();
         this.reloadCount.update((n) => n + 1);
@@ -309,12 +318,12 @@ export class ExpensesPage {
   }
 
   private removeSplit(expense: Expense): void {
-    if (!confirm(`"${expense.description}" is a split receipt. Delete the whole receipt (every line)?`)) {
+    if (!confirm(this.i18n.t('"{name}" is a split receipt. Delete the whole receipt (every line)?', { name: expense.description }))) {
       return;
     }
     this.api.deleteSplit(expense.split_id!).subscribe({
       next: () => {
-        this.message.set(`Deleted the split receipt "${expense.description}".`);
+        this.message.set(this.i18n.t('Deleted the split receipt "{name}".', { name: expense.description }));
         this.closeSplit();
         this.reloadCount.update((n) => n + 1);
       },
@@ -379,5 +388,13 @@ export class ExpensesPage {
     this.scan.set(scan);
     this.draft.set(draft);
     this.formOpen.set(true);
+  }
+
+  /** "amount, shop, date" (what the receipt scan found), in the current language. */
+  protected whatWasRead(scan: ReceiptScan): string {
+    const found = [scan.total ? 'amount' : '', scan.merchant ? 'shop' : '', scan.spent_on ? 'date' : '']
+      .filter(Boolean)
+      .map((word) => this.i18n.t(word));
+    return found.length ? found.join(this.i18n.rtl() ? '، ' : ', ') : this.i18n.t('nothing could be read');
   }
 }

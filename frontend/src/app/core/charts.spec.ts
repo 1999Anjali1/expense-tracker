@@ -44,4 +44,16 @@ describe('chart helpers', () => {
     const config = categoryChartConfig([{ category: 'Kids school', total: 50, percent: 100 }], 'QAR', (name) => colors[name]);
     expect(config.data.datasets[0].backgroundColor).toEqual(['#aa3366']);
   });
+
+  it('can show the chart texts in Arabic, keeping the colours of the real names', () => {
+    const arabic = { t: (text: string) => ({ Food: 'طعام', Spent: 'المصروف' })[text] ?? text, locale: 'ar-QA-u-nu-latn', rtl: true };
+    const pie = categoryChartConfig([{ category: 'Food', total: 50, percent: 100 }], 'QAR', undefined, arabic);
+    expect(pie.data.labels).toEqual(['طعام']);
+    expect(pie.data.datasets[0].backgroundColor).toEqual([CATEGORY_COLORS['Food']]);
+    expect(pie.options?.plugins?.legend?.position).toBe('left');
+    const bars = trendChartConfig([{ month: '2026-12', total: 100, income: 0 }], null, 'QAR', arabic);
+    expect(bars.data.datasets[0].label).toBe('المصروف');
+    expect(bars.data.labels).toEqual([shortMonth('2026-12', 'ar-QA-u-nu-latn')]);
+    expect(shortMonth('2026-12', 'ar-QA-u-nu-latn')).not.toBe('Dec 26');
+  });
 });

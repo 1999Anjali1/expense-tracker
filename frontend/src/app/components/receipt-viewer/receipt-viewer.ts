@@ -4,6 +4,8 @@ import { errorMessage } from '../../core/api-error';
 import { Expense } from '../../core/models';
 import { MoneyPipe } from '../../core/money.pipe';
 import { ReceiptService } from '../../core/receipt.service';
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
+import { I18nService } from '../../core/i18n/i18n.service';
 
 const MAX_BYTES = 5 * 1024 * 1024;
 
@@ -14,11 +16,12 @@ const MAX_BYTES = 5 * 1024 * 1024;
  */
 @Component({
   selector: 'app-receipt-viewer',
-  imports: [MoneyPipe],
+  imports: [MoneyPipe, TranslatePipe],
   templateUrl: './receipt-viewer.html',
   styleUrl: './receipt-viewer.css',
 })
 export class ReceiptViewer {
+  protected readonly i18n = inject(I18nService);
   readonly expense = input.required<Expense>();
   /** A receipt was added, replaced or removed (the page reloads its list). */
   readonly changed = output<void>();
@@ -78,7 +81,7 @@ export class ReceiptViewer {
       return;
     }
     if (file.size > MAX_BYTES) {
-      this.error.set('The file is too big (the limit is 5 MB).');
+      this.error.set(this.i18n.t('The file is too big (the limit is 5 MB).'));
       return;
     }
     this.busy.set(true);
@@ -98,7 +101,7 @@ export class ReceiptViewer {
   }
 
   remove(): void {
-    if (!confirm('Remove this receipt? The expense stays.')) {
+    if (!confirm(this.i18n.t('Remove this receipt? The expense stays.'))) {
       return;
     }
     this.api.remove(this.expense().id).subscribe({

@@ -6,6 +6,8 @@ import { MoneyPipe } from '../../core/money.pipe';
 import { CategoryBudgetService } from '../../core/category-budget.service';
 import { CategoryService } from '../../core/category.service';
 import { BudgetLevel, Category, CategoryBudgetStatus } from '../../core/models';
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
+import { I18nService } from '../../core/i18n/i18n.service';
 
 function currentMonth(): string {
   const now = new Date();
@@ -22,11 +24,12 @@ const LEVEL_TEXT: Record<BudgetLevel, string> = {
 
 @Component({
   selector: 'app-budgets',
-  imports: [MoneyPipe, FormsModule],
+  imports: [FormsModule, MoneyPipe, TranslatePipe],
   templateUrl: './budgets.html',
   styleUrl: './budgets.css',
 })
 export class BudgetsPage implements OnInit {
+  protected readonly i18n = inject(I18nService);
   private readonly api = inject(CategoryBudgetService);
   private readonly cats = inject(CategoryService);
 
@@ -79,13 +82,13 @@ export class BudgetsPage implements OnInit {
   save(row: CategoryBudgetStatus, input: HTMLInputElement): void {
     const amount = input.valueAsNumber;
     if (!(amount > 0)) {
-      this.error.set('Enter an amount above 0.');
+      this.error.set(this.i18n.t('Enter an amount above 0.'));
       return;
     }
     this.saving.set(row.category);
     this.api.set(row.category, amount).subscribe({
       next: () => {
-        this.message.set(`Limit for ${row.category} saved.`);
+        this.message.set(this.i18n.t('Limit for {category} saved.', { category: this.i18n.t(row.category) }));
         this.saving.set(null);
         this.load();
       },
@@ -97,12 +100,12 @@ export class BudgetsPage implements OnInit {
   }
 
   remove(row: CategoryBudgetStatus): void {
-    if (!confirm(`Remove the ${row.category} limit?`)) {
+    if (!confirm(this.i18n.t('Remove the {category} limit?', { category: this.i18n.t(row.category) }))) {
       return;
     }
     this.api.remove(row.category).subscribe({
       next: () => {
-        this.message.set(`Limit for ${row.category} removed.`);
+        this.message.set(this.i18n.t('Limit for {category} removed.', { category: this.i18n.t(row.category) }));
         this.load();
       },
       error: (err) => this.error.set(errorMessage(err)),

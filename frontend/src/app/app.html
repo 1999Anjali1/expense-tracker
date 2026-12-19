@@ -1,14 +1,20 @@
 <header class="topbar">
-  <h1>Smart Expense Tracker</h1>
+  <h1>{{ 'Smart Expense Tracker' | t }}</h1>
   <div class="user">
+    <!-- The button names the OTHER language, written in that language -->
+    <button type="button" class="language" (click)="i18n.toggle()"
+            [attr.lang]="i18n.rtl() ? 'en' : 'ar'"
+            [attr.aria-label]="i18n.rtl() ? 'Switch to English' : 'التبديل إلى العربية'">
+      {{ i18n.rtl() ? 'English' : 'عربي' }}
+    </button>
     <button type="button" class="theme" (click)="themes.toggle()"
-            [attr.aria-label]="themes.theme() === 'dark' ? 'Use light theme' : 'Use dark theme'"
-            [title]="themes.theme() === 'dark' ? 'Light theme' : 'Dark theme'">
+            [attr.aria-label]="(themes.theme() === 'dark' ? 'Use light theme' : 'Use dark theme') | t"
+            [title]="(themes.theme() === 'dark' ? 'Light theme' : 'Dark theme') | t">
       {{ themes.theme() === 'dark' ? '☀️' : '🌙' }}
     </button>
     @if (auth.isLoggedIn()) {
-      <a routerLink="/settings" class="email" title="Settings">{{ auth.user()?.email }}</a>
-      <button type="button" class="secondary" (click)="auth.logout()">Log out</button>
+      <a routerLink="/settings" class="email" [title]="'Settings' | t">{{ auth.user()?.email }}</a>
+      <button type="button" class="secondary" (click)="auth.logout()">{{ 'Log out' | t }}</button>
     }
   </div>
 </header>

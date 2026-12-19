@@ -1,19 +1,19 @@
 <div class="heading">
-  <h2>Budgets per category</h2>
+  <h2>{{ 'Budgets per category' | t }}</h2>
   <label class="month">
-    Month
+    {{ 'Month' | t }}
     <input type="month" [ngModel]="month()" (ngModelChange)="changeMonth($event)" />
   </label>
 </div>
 
 <p class="muted intro">
-  Set a monthly limit for each category. The bar shows how much of it is used this month.
+  {{ 'Set a monthly limit for each category. The bar shows how much of it is used this month.' | t }}
 </p>
 
 <div class="summary">
-  <span>{{ limitsSet() }} of {{ rows().length }} categories have a limit</span>
+  <span>{{ '{count} of {total} categories have a limit' | t: { count: limitsSet(), total: rows().length } }}</span>
   @if (overCount()) {
-    <span class="over">{{ overCount() }} over budget</span>
+    <span class="over">{{ '{count} over budget' | t: { count: overCount() } }}</span>
   }
 </div>
 
@@ -30,43 +30,44 @@
       <header>
         <h3>
           <span class="dot" [style.background]="colorOf(row.category)" aria-hidden="true"></span>
-          {{ row.category }}
+          {{ row.category | t }}
         </h3>
-        <span class="chip" [attr.data-level]="row.level">{{ levelText[row.level] }}</span>
+        <span class="chip" [attr.data-level]="row.level">{{ levelText[row.level] | t }}</span>
       </header>
 
       <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"
-           [attr.aria-valuenow]="fillWidth(row)" [attr.aria-label]="row.category + ' budget used'">
+           [attr.aria-valuenow]="fillWidth(row)" [attr.aria-label]="'{category} budget used' | t: { category: row.category | t }">
         <div class="fill" [style.width.%]="fillWidth(row)"></div>
       </div>
 
       <p class="numbers">
-        <strong>{{ row.spent | money }}</strong> spent
-        @if (row.budget !== null) {
-          of {{ row.budget | money }}
+        @if (row.budget === null) {
+          {{ '{amount} spent' | t: { amount: (row.spent | money) } }}
+        } @else {
+          {{ '{amount} spent of {budget}' | t: { amount: (row.spent | money), budget: (row.budget | money) } }}
           @if (row.remaining !== null && row.remaining >= 0) {
-            · <span>{{ row.remaining | money }} left</span>
+            · <span>{{ '{amount} left' | t: { amount: (row.remaining | money) } }}</span>
           } @else if (row.remaining !== null) {
-            · <span class="over">{{ -row.remaining | money }} over</span>
+            · <span class="over">{{ '{amount} over' | t: { amount: (-row.remaining | money) } }}</span>
           }
         }
       </p>
 
       <div class="limit-form">
-        <input #amount type="number" min="1" step="1" placeholder="Monthly limit"
-               [attr.aria-label]="'Monthly limit for ' + row.category"
+        <input #amount type="number" min="1" step="1" [placeholder]="'Monthly limit' | t"
+               [attr.aria-label]="'Monthly limit for {category}' | t: { category: row.category | t }"
                [value]="row.budget ?? ''" />
         <button type="button" (click)="save(row, amount)" [disabled]="saving() === row.category">
-          {{ row.budget === null ? 'Set limit' : 'Save' }}
+          {{ (row.budget === null ? 'Set limit' : 'Save') | t }}
         </button>
         @if (row.budget !== null) {
-          <button type="button" class="secondary" (click)="remove(row)">Remove</button>
+          <button type="button" class="secondary" (click)="remove(row)">{{ 'Remove' | t }}</button>
         }
       </div>
     </section>
   } @empty {
     @if (!loading()) {
-      <p class="muted">No categories to show.</p>
+      <p class="muted">{{ 'No categories to show.' | t }}</p>
     }
   }
 </div>

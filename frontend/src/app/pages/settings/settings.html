@@ -1,21 +1,20 @@
-<h2 class="title">Settings</h2>
+<h2 class="title">{{ 'Settings' | t }}</h2>
 
 <!-- Account -->
 <section class="card">
-  <h3>Account</h3>
-  <p class="row"><span class="label">Email</span> <strong>{{ auth.user()?.email }}</strong></p>
+  <h3>{{ 'Account' | t }}</h3>
+  <p class="row"><span class="label">{{ 'Email' | t }}</span> <strong>{{ auth.user()?.email }}</strong></p>
 </section>
 
 <!-- Currency -->
 <section class="card">
-  <h3>Currency</h3>
+  <h3>{{ 'Currency' | t }}</h3>
   <p class="muted">
-    Your own currency: every amount is kept in it, and expenses paid abroad are converted to it.
-    Changing it only changes the label of the amounts you already have (they are not converted).
+    {{ 'Your own currency: every amount is kept in it, and expenses paid abroad are converted to it. Changing it only changes the label of the amounts you already have (they are not converted).' | t }}
   </p>
   <label class="inline">
-    Show amounts in
-    <select [ngModel]="auth.currency()" (ngModelChange)="changeCurrency($event)" aria-label="Your currency">
+    {{ 'Show amounts in' | t }}
+    <select [ngModel]="auth.currency()" (ngModelChange)="changeCurrency($event)" [attr.aria-label]="'Your currency' | t">
       @for (code of currencies(); track code) {
         <option [value]="code">{{ code }}</option>
       }
@@ -26,29 +25,40 @@
   }
 </section>
 
-<section class="card" aria-label="Appearance">
-  <h3>Appearance</h3>
-  <p class="muted">Kept on this device. "System" follows your phone or computer (for example dark at night).</p>
-  <div class="themes" role="radiogroup" aria-label="Theme">
+<section class="card" [attr.aria-label]="'Appearance' | t">
+  <h3>{{ 'Appearance' | t }}</h3>
+  <p class="muted">{{ 'Kept on this device. "System" follows your phone or computer (for example dark at night).' | t }}</p>
+  <div class="themes" role="radiogroup" [attr.aria-label]="'Theme' | t">
     @for (option of themeOptions; track option.value) {
       <label class="check">
         <input type="radio" name="theme" [value]="option.value" [checked]="themes.choice() === option.value"
                (change)="themes.set(option.value)" />
-        {{ option.label }}
+        {{ option.label | t }}
       </label>
     }
+  </div>
+  <p class="muted language-label">{{ 'Language' | t }} · Language</p>
+  <div class="themes" role="radiogroup" [attr.aria-label]="'Language' | t">
+    <label class="check">
+      <input type="radio" name="lang" value="en" [checked]="i18n.lang() === 'en'" (change)="i18n.set('en')" />
+      <span lang="en">English</span>
+    </label>
+    <label class="check">
+      <input type="radio" name="lang" value="ar" [checked]="i18n.lang() === 'ar'" (change)="i18n.set('ar')" />
+      <span lang="ar">العربية</span>
+    </label>
   </div>
 </section>
 
 <!-- Email -->
 <section class="card">
-  <h3>Email</h3>
+  <h3>{{ 'Email' | t }}</h3>
   <label class="check">
     <input type="checkbox" [checked]="auth.user()?.bill_reminders" (change)="setBillReminders($any($event.target).checked)" />
-    Email me 3 days before a recurring expense (rent, subscriptions…) is due
+    {{ 'Email me 3 days before a recurring expense (rent, subscriptions…) is due' | t }}
   </label>
   <button type="button" class="secondary" (click)="sendTestEmail()" [disabled]="testing()">
-    {{ testing() ? 'Sending…' : 'Send me a test email' }}
+    {{ (testing() ? 'Sending…' : 'Send me a test email') | t }}
   </button>
   @if (emailMessage()) {
     <p class="ok-message">{{ emailMessage() }}</p>
@@ -60,28 +70,28 @@
 
 <!-- Two-factor login -->
 <section class="card">
-  <h3>Two-factor login</h3>
+  <h3>{{ 'Two-factor login' | t }}</h3>
   @if (auth.user()?.totp_enabled) {
-    <p><span class="badge">On ✓</span> Logging in needs your password <strong>and</strong> a code from your authenticator app.</p>
+    <p><span class="badge">{{ 'On ✓' | t }}</span> {{ 'Logging in needs your password' | t }} <strong>{{ 'and' | t }}</strong> {{ 'a code from your authenticator app.' | t }}</p>
     @if (codesLeft() !== null) {
-      <p class="muted small">{{ codesLeft() }} backup code(s) left.</p>
+      <p class="muted small">{{ '{count} backup code(s) left.' | t: { count: codesLeft() } }}</p>
     }
   } @else if (!tfSetup()) {
-    <p class="muted">Add a second step to logging in: a 6-digit code from an app such as Google Authenticator or Microsoft Authenticator.</p>
-    <button type="button" (click)="startTwoFactor()">Turn on two-factor login</button>
+    <p class="muted">{{ 'Add a second step to logging in: a 6-digit code from an app such as Google Authenticator or Microsoft Authenticator.' | t }}</p>
+    <button type="button" (click)="startTwoFactor()">{{ 'Turn on two-factor login' | t }}</button>
   }
 
   @if (tfSetup(); as setup) {
     <ol class="steps">
-      <li>Open your authenticator app and scan this QR code.
+      <li>{{ 'Open your authenticator app and scan this QR code.' | t }}
         <img [src]="setup.qr_png" alt="QR code for the authenticator app" class="qr" width="200" height="200" />
-        <span class="muted small">Can't scan it? Type this key instead: <code class="key">{{ setup.secret }}</code></span>
+        <span class="muted small">{{ 'Can\'t scan it? Type this key instead:' | t }} <code class="key">{{ setup.secret }}</code></span>
       </li>
-      <li>Type the 6-digit code the app shows:
+      <li>{{ 'Type the 6-digit code the app shows:' | t }}
         <form class="inline-form" (ngSubmit)="confirmTwoFactor()">
-          <input name="tfCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="Code from the app"
+          <input name="tfCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" [attr.aria-label]="'Code from the app' | t"
                  [ngModel]="tfCode()" (ngModelChange)="tfCode.set($event)" />
-          <button type="submit">Confirm</button>
+          <button type="submit">{{ 'Confirm' | t }}</button>
         </form>
       </li>
     </ol>
@@ -89,26 +99,26 @@
 
   @if (backupCodes(); as codes) {
     <div class="backup">
-      <p><strong>Save these backup codes now.</strong> Each one works once, if you lose your phone. They will not be shown again.</p>
+      <p><strong>{{ 'Save these backup codes now.' | t }}</strong> {{ 'Each one works once, if you lose your phone. They will not be shown again.' | t }}</p>
       <ul class="codes">
         @for (c of codes; track c) { <li><code>{{ c }}</code></li> }
       </ul>
-      <button type="button" class="secondary" (click)="downloadCodes()">Download as a text file</button>
+      <button type="button" class="secondary" (click)="downloadCodes()">{{ 'Download as a text file' | t }}</button>
     </div>
   }
 
   @if (auth.user()?.totp_enabled) {
     <form class="stack tf-manage" (ngSubmit)="$event.preventDefault()">
-      <label>Current code from the app (or a backup code)
-        <input name="manageCode" autocomplete="one-time-code" maxlength="20" aria-label="Current code"
+      <label>{{ 'Current code from the app (or a backup code)' | t }}
+        <input name="manageCode" autocomplete="one-time-code" maxlength="20" [attr.aria-label]="'Current code' | t"
                [ngModel]="tfCode()" (ngModelChange)="tfCode.set($event)" />
       </label>
-      <button type="button" class="secondary" (click)="regenerateCodes()">Make new backup codes</button>
-      <label>Password (needed to turn it off)
+      <button type="button" class="secondary" (click)="regenerateCodes()">{{ 'Make new backup codes' | t }}</button>
+      <label>{{ 'Password (needed to turn it off)' | t }}
         <input type="password" name="tfPassword" autocomplete="current-password"
                [ngModel]="tfPassword()" (ngModelChange)="tfPassword.set($event)" />
       </label>
-      <button type="button" class="delete" (click)="turnOffTwoFactor()">Turn off two-factor login</button>
+      <button type="button" class="delete" (click)="turnOffTwoFactor()">{{ 'Turn off two-factor login' | t }}</button>
     </form>
   }
 
@@ -118,23 +128,22 @@
 
 <!-- Sessions -->
 <section class="card">
-  <h3>Where you're logged in</h3>
-  <p class="muted">Each browser or device stays logged in for up to 7 days.</p>
+  <h3>{{ 'Where you\'re logged in' | t }}</h3>
+  <p class="muted">{{ 'Each browser or device stays logged in for up to 7 days.' | t }}</p>
   <ul class="sessions">
     @for (session of sessions(); track session.id) {
       <li>
         <div>
           <strong>{{ describeDevice(session.user_agent) }}</strong>
           @if (session.current) {
-            <span class="badge">This device</span>
+            <span class="badge">{{ 'This device' | t }}</span>
           }
           <div class="muted small">
-            Logged in {{ session.session_started | date: 'd MMM y, HH:mm' }} ·
-            last active {{ session.last_active | date: 'd MMM, HH:mm' }}
+            {{ 'Logged in {start} · last active {last}' | t: { start: (session.session_started | date: 'd MMM y, HH:mm'), last: (session.last_active | date: 'd MMM, HH:mm') } }}
           </div>
         </div>
         @if (!session.current) {
-          <button type="button" class="secondary" (click)="endSession(session)">Log out</button>
+          <button type="button" class="secondary" (click)="endSession(session)">{{ 'Log out' | t }}</button>
         }
       </li>
     }
@@ -142,21 +151,21 @@
   @if (sessionMessage()) {
     <p class="ok-message">{{ sessionMessage() }}</p>
   }
-  <button type="button" class="secondary everywhere" (click)="logoutEverywhere()">Log out everywhere</button>
+  <button type="button" class="secondary everywhere" (click)="logoutEverywhere()">{{ 'Log out everywhere' | t }}</button>
 </section>
 
 <!-- Password -->
 <section class="card">
-  <h3>Change password</h3>
+  <h3>{{ 'Change password' | t }}</h3>
   <form [formGroup]="passwordForm" (ngSubmit)="changePassword()" class="stack">
-    <label>Current password <input type="password" formControlName="current_password" autocomplete="current-password" /></label>
-    <label>New password (at least 8 characters) <input type="password" formControlName="new_password" autocomplete="new-password" /></label>
-    <label>Repeat the new password <input type="password" formControlName="confirm" autocomplete="new-password" /></label>
+    <label>{{ 'Current password' | t }} <input type="password" formControlName="current_password" autocomplete="current-password" /></label>
+    <label>{{ 'New password (at least 8 characters)' | t }} <input type="password" formControlName="new_password" autocomplete="new-password" /></label>
+    <label>{{ 'Repeat the new password' | t }} <input type="password" formControlName="confirm" autocomplete="new-password" /></label>
     @if (passwordForm.touched && passwordForm.get('new_password')?.hasError('minlength')) {
-      <p class="error">The new password must have at least 8 characters.</p>
+      <p class="error">{{ 'The new password must have at least 8 characters.' | t }}</p>
     }
     @if (passwordForm.touched && passwordForm.hasError('passwordsDiffer')) {
-      <p class="error">The two new passwords are not the same.</p>
+      <p class="error">{{ 'The two new passwords are not the same.' | t }}</p>
     }
     @if (passwordError()) {
       <p class="error">{{ passwordError() }}</p>
@@ -164,34 +173,33 @@
     @if (passwordMessage()) {
       <p class="ok-message">{{ passwordMessage() }}</p>
     }
-    <button type="submit" [disabled]="passwordSaving()">Change password</button>
+    <button type="submit" [disabled]="passwordSaving()">{{ 'Change password' | t }}</button>
   </form>
 </section>
 
-<section class="card" aria-label="Backup">
-  <h3>Backup</h3>
+<section class="card" [attr.aria-label]="'Backup' | t">
+  <h3>{{ 'Backup' | t }}</h3>
   <p class="muted">
-    Download all your data as one file: expenses (with tags), income, accounts, categories, budgets, recurring
-    expenses, goals and loans. Not included: your password, receipt photos and the shared household.
+    {{ 'Download all your data as one file: expenses (with tags), income, accounts, categories, budgets, recurring expenses, goals and loans. Not included: your password, receipt photos and the shared household.' | t }}
   </p>
-  <button type="button" (click)="downloadBackup()">⬇ Download backup</button>
+  <button type="button" (click)="downloadBackup()">{{ '⬇ Download backup' | t }}</button>
 
-  <h4>Restore from a backup</h4>
-  <p class="muted">This <strong>replaces</strong> all your current data with the file. If the file has a problem, nothing is changed.</p>
+  <h4>{{ 'Restore from a backup' | t }}</h4>
+  <p class="muted">{{ 'This' | t }} <strong>{{ 'replaces' | t }}</strong> {{ 'all your current data with the file. If the file has a problem, nothing is changed.' | t }}</p>
   <div class="stack">
-    <label>Backup file
-      <input type="file" accept="application/json,.json" (change)="chooseBackup($event)" aria-label="Backup file" />
+    <label>{{ 'Backup file' | t }}
+      <input type="file" accept="application/json,.json" (change)="chooseBackup($event)" [attr.aria-label]="'Backup file' | t" />
     </label>
-    <label>Your password
-      <input type="password" autocomplete="current-password" [ngModel]="restorePassword()" (ngModelChange)="restorePassword.set($event)" aria-label="Password to restore" />
+    <label>{{ 'Your password' | t }}
+      <input type="password" autocomplete="current-password" [ngModel]="restorePassword()" (ngModelChange)="restorePassword.set($event)" [attr.aria-label]="'Password to restore' | t" />
     </label>
     <label class="check">
       <input type="checkbox" [ngModel]="restoreSure()" (ngModelChange)="restoreSure.set($event)" />
-      I understand my current data will be replaced
+      {{ 'I understand my current data will be replaced' | t }}
     </label>
     <button type="button" class="secondary" (click)="restoreBackup()"
             [disabled]="!restoreFile() || !restorePassword() || !restoreSure() || restoring()">
-      {{ restoring() ? 'Restoring…' : 'Restore backup' }}
+      {{ (restoring() ? 'Restoring…' : 'Restore backup') | t }}
     </button>
   </div>
   @if (backupMessage()) {
@@ -204,20 +212,18 @@
 
 <!-- Danger zone -->
 <section class="card danger-zone">
-  <h3>Delete account</h3>
+  <h3>{{ 'Delete account' | t }}</h3>
   <p>
-    This permanently deletes your account and <strong>all</strong> your expenses, income,
-    budgets and recurring expenses. It cannot be undone.
-    Tip: download a backup first (above) if you want to keep a copy.
+    {{ 'This permanently deletes your account and' | t }} <strong>{{ 'all' | t }}</strong> {{ 'your expenses, income, budgets and recurring expenses. It cannot be undone. Tip: download a backup first (above) if you want to keep a copy.' | t }}
   </p>
   <form [formGroup]="deleteForm" (ngSubmit)="deleteAccount()" class="stack">
-    <label>Your password <input type="password" formControlName="password" autocomplete="current-password" /></label>
-    <label><span>Type <code>DELETE</code> to confirm</span> <input formControlName="confirmText" autocomplete="off" /></label>
+    <label>{{ 'Your password' | t }} <input type="password" formControlName="password" autocomplete="current-password" /></label>
+    <label><span>{{ 'Type' | t }} <code>{{ 'DELETE' | t }}</code> {{ 'to confirm' | t }}</span> <input formControlName="confirmText" autocomplete="off" /></label>
     @if (deleteError()) {
       <p class="error">{{ deleteError() }}</p>
     }
     <button type="submit" class="delete" [disabled]="deleteForm.invalid || deleting()">
-      {{ deleting() ? 'Deleting…' : 'Delete my account' }}
+      {{ (deleting() ? 'Deleting…' : 'Delete my account') | t }}
     </button>
   </form>
 </section>

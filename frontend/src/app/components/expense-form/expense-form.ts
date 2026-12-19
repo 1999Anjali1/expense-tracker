@@ -9,6 +9,8 @@ import { Category, Currency, Expense, ExpenseInput } from '../../core/models';
 import { MoneyPipe } from '../../core/money.pipe';
 import { RateService } from '../../core/rate.service';
 import { parseTags } from '../../core/tag.service';
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
+import { I18nService } from '../../core/i18n/i18n.service';
 
 function today(): string {
   const now = new Date();
@@ -26,11 +28,12 @@ const CURRENCIES: Currency[] = ['QAR', 'AED', 'SAR', 'KWD', 'BHD', 'OMR', 'INR',
  */
 @Component({
   selector: 'app-expense-form',
-  imports: [MoneyPipe, ReactiveFormsModule],
+  imports: [MoneyPipe, ReactiveFormsModule, TranslatePipe],
   templateUrl: './expense-form.html',
   styleUrl: './expense-form.css',
 })
 export class ExpenseForm {
+  protected readonly i18n = inject(I18nService);
   readonly categories = input.required<Category[]>();
   readonly expense = input<Expense | null>(null); // set = edit mode, null = add mode
   readonly saving = input(false);
@@ -123,7 +126,7 @@ export class ExpenseForm {
         },
         error: () => {
           this.rateLoading.set(false);
-          this.rateError.set('Could not get the rate. Type it yourself (e.g. from your bank).');
+          this.rateError.set(this.i18n.t('Could not get the rate. Type it yourself (e.g. from your bank).'));
         },
       });
   }

@@ -16,6 +16,8 @@ import { ThemeChoice, ThemeService } from '../../core/theme.service';
 import { downloadBlob } from '../../core/report.service';
 import { describeDevice } from '../../core/device';
 import { Currency, Session, TwoFactorSetup } from '../../core/models';
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
+import { I18nService } from '../../core/i18n/i18n.service';
 
 /** Form-level check: the new password and its confirmation must be the same. */
 function newPasswordsMatch(group: AbstractControl): ValidationErrors | null {
@@ -26,11 +28,12 @@ function newPasswordsMatch(group: AbstractControl): ValidationErrors | null {
 
 @Component({
   selector: 'app-settings',
-  imports: [DatePipe, FormsModule, ReactiveFormsModule],
+  imports: [DatePipe, FormsModule, ReactiveFormsModule, TranslatePipe],
   templateUrl: './settings.html',
   styleUrl: './settings.css',
 })
 export class SettingsPage implements OnInit {
+  protected readonly i18n = inject(I18nService);
   protected readonly auth = inject(AuthService);
   private readonly fb = inject(FormBuilder).nonNullable;
 
@@ -127,7 +130,7 @@ export class SettingsPage implements OnInit {
         this.tfSetup.set(null);
         this.backupCodes.set(codes);
         this.codesLeft.set(codes.length);
-        this.tfReset('Two-factor login is on.');
+        this.tfReset(this.i18n.t('Two-factor login is on.'));
       },
       error: (err) => this.tfError.set(errorMessage(err)),
     });
@@ -138,7 +141,7 @@ export class SettingsPage implements OnInit {
       next: (codes) => {
         this.backupCodes.set(codes);
         this.codesLeft.set(codes.length);
-        this.tfReset('New backup codes made. The old ones no longer work.');
+        this.tfReset(this.i18n.t('New backup codes made. The old ones no longer work.'));
       },
       error: (err) => this.tfError.set(errorMessage(err)),
     });
@@ -149,7 +152,7 @@ export class SettingsPage implements OnInit {
       next: () => {
         this.backupCodes.set(null);
         this.codesLeft.set(null);
-        this.tfReset('Two-factor login is off.');
+        this.tfReset(this.i18n.t('Two-factor login is off.'));
       },
       error: (err) => this.tfError.set(errorMessage(err)),
     });
@@ -177,7 +180,7 @@ export class SettingsPage implements OnInit {
   endSession(session: Session): void {
     this.auth.endSession(session.id).subscribe({
       next: () => {
-        this.sessionMessage.set(`${describeDevice(session.user_agent)} was logged out.`);
+        this.sessionMessage.set(this.i18n.t('{device} was logged out.', { device: describeDevice(session.user_agent) }));
         this.loadSessions();
       },
       error: (err) => this.sessionMessage.set(errorMessage(err)),
@@ -185,7 +188,7 @@ export class SettingsPage implements OnInit {
   }
 
   logoutEverywhere(): void {
-    if (!confirm('Log out on every browser and device, including this one?')) {
+    if (!confirm(this.i18n.t('Log out on every browser and device, including this one?'))) {
       return;
     }
     this.auth.logoutEverywhere().subscribe({
@@ -196,7 +199,7 @@ export class SettingsPage implements OnInit {
   changeCurrency(currency: Currency): void {
     this.currencyMessage.set('');
     this.auth.setCurrency(currency).subscribe({
-      next: () => this.currencyMessage.set(`Amounts are now shown in ${currency}.`),
+      next: () => this.currencyMessage.set(this.i18n.t('Amounts are now shown in {currency}.', { currency })),
       error: (err) => this.currencyMessage.set(errorMessage(err)),
     });
   }
@@ -205,7 +208,7 @@ export class SettingsPage implements OnInit {
     this.emailMessage.set('');
     this.emailError.set('');
     this.auth.setBillReminders(on).subscribe({
-      next: () => this.emailMessage.set(on ? 'Bill reminders are on.' : 'Bill reminders are off.'),
+      next: () => this.emailMessage.set(this.i18n.t(on ? 'Bill reminders are on.' : 'Bill reminders are off.')),
       error: (err) => this.emailError.set(errorMessage(err)),
     });
   }
@@ -237,7 +240,7 @@ export class SettingsPage implements OnInit {
     this.passwordError.set('');
     this.auth.changePassword(current_password, new_password).subscribe({
       next: () => {
-        this.passwordMessage.set('Password changed. Your other devices were logged out.');
+        this.passwordMessage.set(this.i18n.t('Password changed. Your other devices were logged out.'));
         this.loadSessions();
         this.passwordForm.reset();
         this.passwordSaving.set(false);
@@ -254,7 +257,7 @@ export class SettingsPage implements OnInit {
       this.deleteForm.markAllAsTouched();
       return;
     }
-    if (!confirm('Delete your account and ALL your data? This cannot be undone.')) {
+    if (!confirm(this.i18n.t('Delete your account and ALL your data? This cannot be undone.'))) {
       return;
     }
     this.deleting.set(true);
@@ -274,7 +277,7 @@ export class SettingsPage implements OnInit {
     this.backups.download().subscribe({
       next: (blob) => {
         downloadBlob(blob, `expense-tracker-backup-${new Date().toISOString().slice(0, 10)}.json`);
-        this.backupMessage.set('Backup downloaded. Keep the file somewhere safe: it has all your data.');
+        this.backupMessage.set(this.i18n.t('Backup downloaded. Keep the file somewhere safe: it has all your data.'));
       },
       error: (err) => this.backupError.set(errorMessage(err)),
     });
@@ -297,9 +300,16 @@ export class SettingsPage implements OnInit {
         this.restorePassword.set('');
         this.restoreSure.set(false);
         this.backupMessage.set(
-          `Restored ${result.expenses} expenses, ${result.income} income, ${result.accounts} accounts, ` +
-            `${result.goals} goals and ${result.loans} loans.` +
-            (result.receipts_removed ? ` ${result.receipts_removed} receipt photo(s) were removed (photos are not in backups).` : ''),
+          this.i18n.t('Restored {expenses} expenses, {income} income, {accounts} accounts, {goals} goals and {loans} loans.', {
+            expenses: result.expenses,
+            income: result.income,
+            accounts: result.accounts,
+            goals: result.goals,
+            loans: result.loans,
+          }) +
+            (result.receipts_removed
+              ? ' ' + this.i18n.t('{count} receipt photo(s) were removed (photos are not in backups).', { count: result.receipts_removed })
+              : ''),
         );
         this.auth.loadUser().subscribe(); // the currency may have changed
       },

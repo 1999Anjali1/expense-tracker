@@ -5,14 +5,17 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { errorMessage } from '../../core/api-error';
 import { AuthService } from '../../core/auth.service';
 import { safeReturnUrl } from '../../core/return-url';
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
+import { I18nService } from '../../core/i18n/i18n.service';
 
 @Component({
   selector: 'app-login',
-  imports: [FormsModule, ReactiveFormsModule, RouterLink],
+  imports: [FormsModule, ReactiveFormsModule, RouterLink, TranslatePipe],
   templateUrl: './login.html',
   styleUrl: '../auth-page.css',
 })
 export class LoginPage {
+  protected readonly i18n = inject(I18nService);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
@@ -54,7 +57,7 @@ export class LoginPage {
   submitCode(): void {
     const challenge = this.challenge();
     if (!challenge || this.code().trim().length < 6) {
-      this.error.set('Enter the 6-digit code from your app, or a backup code.');
+      this.error.set(this.i18n.t('Enter the 6-digit code from your app, or a backup code.'));
       return;
     }
     this.loading.set(true);

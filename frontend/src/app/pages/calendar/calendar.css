@@ -12,7 +12,7 @@
 .weekdays div { text-align: center; font-size: 12px; font-weight: 600; color: var(--muted-text); padding: 4px 0; }
 .day {
   position: relative; min-height: 78px; padding: 6px; border: 1px solid var(--border); border-radius: 8px;
-  background: rgba(46, 134, 222, var(--heat, 0)); color: inherit; text-align: left; cursor: pointer;
+  background: rgba(46, 134, 222, var(--heat, 0)); color: inherit; text-align: start; cursor: pointer;
   display: flex; flex-direction: column; gap: 2px; font: inherit; overflow: hidden;
 }
 .day:hover { border-color: var(--blue); }
@@ -29,7 +29,7 @@
 .list { list-style: none; margin: 0; padding: 0; }
 .list li { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
 .amount { font-variant-numeric: tabular-nums; white-space: nowrap; }
-.sum { text-align: right; margin: 8px 0 0; font-size: 13px; }
+.sum { text-align: end; margin: 8px 0 0; font-size: 13px; }
 @media (max-width: 900px) {
   .layout { grid-template-columns: minmax(0, 1fr); }
   .day, .blank { min-height: 56px; }

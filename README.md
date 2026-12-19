@@ -19,6 +19,7 @@ and **PostgreSQL**, with automated tests and CI/CD.
 - Income tracking and savings rate
 - Your own categories (name, emoji icon, colour) next to the 6 built-in ones: rename, hide or delete
 - Dark mode: light, dark, or follow the device
+- Arabic (العربية) with a right-to-left layout, switched with one button and remembered per device
 - Full backup: download all your data as one JSON file, and restore it
 - Loan and debt planner: debt-free date, avalanche vs snowball, interest saved by paying extra
 - Expenses paid in another currency (INR, USD, EUR...) converted at that day's rate
@@ -111,7 +112,7 @@ GitHub Actions runs on every push:
 | Job | What it checks |
 |---|---|
 | backend | ruff, mypy, tests on SQLite **and** PostgreSQL, migrations up/down + `alembic check` |
-| frontend | production build + unit tests |
+| frontend | every text has Arabic (`npm run check:translations`), production build + unit tests |
 | docker | builds the image, starts app + PostgreSQL with docker compose, tests register → login → add expense → summary |
 
 ## API
@@ -215,6 +216,15 @@ docker-compose.yml  app + PostgreSQL
   dark) is kept per device in localStorage; "system" follows `prefers-color-scheme` live.
   A tiny script in `index.html` sets the theme before Angular starts, so a dark screen never
   flashes white. Charts redraw with readable text and grid colours when the theme changes.
+- **Arabic / right-to-left:** the English text itself is the translation key
+  (`{{ 'Add expense' | t }}`, `i18n.t('Deleted "{name}".', { name })`), and `core/i18n/ar.ts`
+  holds the Arabic. A missing text simply stays English, and `scripts/check-translations.mjs`
+  (run in CI) fails if any text in the app has no Arabic. Arabic sets `<html dir="rtl" lang="ar">`;
+  the styles use logical properties (`margin-inline-start`, `text-align: end`), so the whole layout
+  mirrors without separate RTL styles. Dates and months use `Intl` with the `ar-QA` locale but
+  normal 0-9 digits. Built-in category names are translated on screen only; the data stays English.
+  The main pages (log in, dashboard, expenses, budgets, calendar, settings) are translated; the other
+  pages and server messages are still English, and adding them is just more `| t` and lines in `ar.ts`.
 - **Full backup:** one versioned JSON file (`"format"`, `"version": 1`) with every table of
   the user, keeping the links (accounts, tags, split receipts, goal contributions). Not in it:
   login data, receipt photos and the household. Restoring needs the password, validates the

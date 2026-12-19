@@ -31,11 +31,11 @@ legend { font-size: 12px; font-weight: 600; }
 .list-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
 .table-wrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-size: 14px; }
-th { text-align: left; background: var(--light); padding: 8px; color: var(--blue); white-space: nowrap; }
+th { text-align: start; background: var(--light); padding: 8px; color: var(--blue); white-space: nowrap; }
 td { padding: 7px 8px; border-bottom: 1px solid var(--border); }
-.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.num { text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .nowrap { white-space: nowrap; }
-.actions { text-align: right; }
+.actions { text-align: end; }
 .empty { text-align: center; padding: 18px; }
 .payments li { display: grid; grid-template-columns: 60px 1fr auto auto; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--border); }
 .plain li { padding: 6px 0; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }

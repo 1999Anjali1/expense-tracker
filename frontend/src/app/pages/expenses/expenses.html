@@ -1,13 +1,13 @@
 <div class="heading">
-  <h2>Expenses</h2>
+  <h2>{{ 'Expenses' | t }}</h2>
   <div class="head-buttons">
     <label class="scan-button" [class.busy]="scanning()">
-      {{ scanning() ? 'Reading the receipt…' : '📷 Scan a receipt' }}
+      {{ (scanning() ? 'Reading the receipt…' : '📷 Scan a receipt') | t }}
       <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" (change)="scanReceipt($event)"
-             [disabled]="scanning()" aria-label="Scan a receipt" />
+             [disabled]="scanning()" [attr.aria-label]="'Scan a receipt' | t" />
     </label>
-    <button type="button" class="secondary" (click)="openSplit()">✂ Split a receipt</button>
-    <button type="button" (click)="openAdd()">+ Add expense</button>
+    <button type="button" class="secondary" (click)="openSplit()">{{ '✂ Split a receipt' | t }}</button>
+    <button type="button" (click)="openAdd()">{{ '+ Add expense' | t }}</button>
   </div>
 </div>
 
@@ -15,57 +15,57 @@
 <section class="card filters">
   <input
     type="search"
-    placeholder="Search description..."
-    aria-label="Search"
+    [placeholder]="'Search description...' | t"
+    [attr.aria-label]="'Search' | t"
     [ngModel]="query()"
     (ngModelChange)="setQuery($event)"
   />
-  <select aria-label="Category" [ngModel]="category()" (ngModelChange)="setCategory($event)">
-    <option value="">All categories</option>
+  <select [attr.aria-label]="'Category' | t" [ngModel]="category()" (ngModelChange)="setCategory($event)">
+    <option value="">{{ 'All categories' | t }}</option>
     @for (item of cats.allNames(); track item) {
-      <option [value]="item">{{ item }}</option>
+      <option [value]="item">{{ item | t }}</option>
     }
   </select>
   @if (accounts.accounts().length) {
-    <select aria-label="Account" [ngModel]="accountId()" (ngModelChange)="setAccount($event)">
-      <option value="">All accounts</option>
+    <select [attr.aria-label]="'Account' | t" [ngModel]="accountId()" (ngModelChange)="setAccount($event)">
+      <option value="">{{ 'All accounts' | t }}</option>
       @for (account of accounts.accounts(); track account.id) {
         <option [ngValue]="account.id">{{ account.name }}</option>
       }
     </select>
   }
-  <label>From <input type="date" [ngModel]="dateFrom()" (ngModelChange)="setDateFrom($event)" /></label>
-  <label>To <input type="date" [ngModel]="dateTo()" (ngModelChange)="setDateTo($event)" /></label>
+  <label>{{ 'From' | t }} <input type="date" [ngModel]="dateFrom()" (ngModelChange)="setDateFrom($event)" /></label>
+  <label>{{ 'To' | t }} <input type="date" [ngModel]="dateTo()" (ngModelChange)="setDateTo($event)" /></label>
   @if (tag()) {
-    <span class="tag-filter">Tag: #{{ tag() }}
-      <button type="button" class="link" (click)="setTag('')" [attr.aria-label]="'Remove tag filter ' + tag()">✕</button>
+    <span class="tag-filter">{{ 'Tag:' | t }} #{{ tag() }}
+      <button type="button" class="link" (click)="setTag('')" [attr.aria-label]="'Remove tag filter {tag}' | t: { tag: tag() }">✕</button>
     </span>
   }
   @if (hasFilters()) {
-    <button type="button" class="secondary" (click)="clearFilters()">Clear filters</button>
+    <button type="button" class="secondary" (click)="clearFilters()">{{ 'Clear filters' | t }}</button>
   }
 </section>
 
 <!-- Add / edit form (the same component as on the dashboard) -->
 @if (formOpen()) {
   <section class="card form-card">
-    <h3>{{ editing() ? 'Edit expense #' + editing()?.id : scannedFile() ? 'Add expense from a receipt' : 'Add expense' }}</h3>
+    <h3>{{ editing() ? ('Edit expense #{id}' | t: { id: editing()?.id }) : ((scannedFile() ? 'Add expense from a receipt' : 'Add expense') | t) }}</h3>
     @if (scannedFile(); as file) {
       <div class="scan-note" role="note">
         @if (scan(); as scan) {
           <p>
-            📷 Read from <strong>{{ file.name }}</strong>:
-            {{ scan.total ? 'amount' : '' }}{{ scan.total && (scan.merchant || scan.spent_on) ? ', ' : '' }}{{ scan.merchant ? 'shop' : '' }}{{ scan.merchant && scan.spent_on ? ', ' : '' }}{{ scan.spent_on ? 'date' : '' }}{{ !scan.total && !scan.merchant && !scan.spent_on ? 'nothing could be read' : '' }}.
-            <strong>Please check them</strong> before saving. The photo is attached when you save.
+            {{ '📷 Read from' | t }} <strong>{{ file.name }}</strong>:
+            {{ whatWasRead(scan) }}.
+            <strong>{{ 'Please check them' | t }}</strong> {{ 'before saving. The photo is attached when you save.' | t }}
           </p>
           @if (scan.text) {
             <details>
-              <summary>What was read</summary>
+              <summary>{{ 'What was read' | t }}</summary>
               <pre>{{ scan.text }}</pre>
             </details>
           }
         } @else {
-          <p>📷 <strong>{{ file.name }}</strong> could not be read now. Type the details; the photo is attached when you save.</p>
+          <p>📷 <strong>{{ file.name }}</strong> {{ 'could not be read now. Type the details; the photo is attached when you save.' | t }}</p>
         }
       </div>
     }
@@ -78,7 +78,7 @@
       (cancelled)="closeForm()"
     />
     @if (!editing()) {
-      <button type="button" class="secondary close" (click)="closeForm()">Close</button>
+      <button type="button" class="secondary close" (click)="closeForm()">{{ 'Close' | t }}</button>
     }
   </section>
 }
@@ -90,10 +90,9 @@
 <!-- One receipt split across categories -->
 @if (splitOpen()) {
   <section class="card form-card">
-    <h3>{{ editingSplit() ? 'Edit split receipt' : 'Split a receipt across categories' }}</h3>
+    <h3>{{ (editingSplit() ? 'Edit split receipt' : 'Split a receipt across categories') | t }}</h3>
     <p class="muted hint">
-      One receipt, several categories: e.g. Lulu 500 = Food 300 + Shopping 150 + Health 50.
-      Each line is saved as its own expense, so budgets and reports count it in the right category.
+      {{ 'One receipt, several categories: e.g. Lulu 500 = Food 300 + Shopping 150 + Health 50. Each line is saved as its own expense, so budgets and reports count it in the right category.' | t }}
     </p>
     <app-split-form
       [categories]="categories()"
@@ -116,9 +115,9 @@
 <section class="card">
   <div class="summary-line">
     @if (loading()) {
-      <span class="muted">Loading...</span>
+      <span class="muted">{{ 'Loading...' | t }}</span>
     } @else if (showing()) {
-      <span class="muted">Showing {{ showing() }} · this page {{ pageTotal() | money }}</span>
+      <span class="muted">{{ 'Showing {range} · this page {total}' | t: { range: showing(), total: (pageTotal() | money) } }}</span>
     }
   </div>
 
@@ -126,10 +125,10 @@
     <table>
       <thead>
         <tr>
-          <th><button type="button" class="sort" (click)="sortBy('date')">Date {{ arrow('date') }}</button></th>
-          <th><button type="button" class="sort" (click)="sortBy('category')">Category {{ arrow('category') }}</button></th>
-          <th><button type="button" class="sort" (click)="sortBy('description')">Description {{ arrow('description') }}</button></th>
-          <th class="num"><button type="button" class="sort" (click)="sortBy('amount')">Amount {{ arrow('amount') }}</button></th>
+          <th><button type="button" class="sort" (click)="sortBy('date')">{{ 'Date' | t }} {{ arrow('date') }}</button></th>
+          <th><button type="button" class="sort" (click)="sortBy('category')">{{ 'Category' | t }} {{ arrow('category') }}</button></th>
+          <th><button type="button" class="sort" (click)="sortBy('description')">{{ 'Description' | t }} {{ arrow('description') }}</button></th>
+          <th class="num"><button type="button" class="sort" (click)="sortBy('amount')">{{ 'Amount' | t }} {{ arrow('amount') }}</button></th>
           <th></th>
         </tr>
       </thead>
@@ -137,17 +136,17 @@
         @for (expense of result()?.items ?? []; track expense.id) {
           <tr [class.editing]="editing()?.id === expense.id">
             <td>{{ expense.spent_on }}</td>
-            <td><span class="chip">{{ cats.iconOf(expense.category) }} {{ expense.category }}</span></td>
+            <td><span class="chip">{{ cats.iconOf(expense.category) }} {{ expense.category | t }}</span></td>
             <td>
             {{ expense.description }}
             @if (accounts.nameOf(expense.account_id); as account) {
               <span class="account-tag">{{ account }}</span>
             }
             @if (expense.split_id) {
-              <button type="button" class="split" (click)="editSplit(expense.split_id)" title="Part of a split receipt: open it">✂ split</button>
+              <button type="button" class="split" (click)="editSplit(expense.split_id)" [title]="'Part of a split receipt: open it' | t">{{ '✂ split' | t }}</button>
             }
             @for (t of expense.tags; track t) {
-              <button type="button" class="tag" (click)="setTag(t)" [title]="'Show only #' + t">#{{ t }}</button>
+              <button type="button" class="tag" (click)="setTag(t)" [title]="'Show only #{tag}' | t: { tag: t }">#{{ t }}</button>
             }
           </td>
             <td class="num">
@@ -160,19 +159,19 @@
             </td>
             <td class="actions">
               <button type="button" class="link receipt" (click)="openReceipt(expense)"
-                      [title]="expense.has_receipt ? 'View the receipt' : 'Attach a receipt'"
-                      [attr.aria-label]="(expense.has_receipt ? 'View receipt of ' : 'Attach receipt to ') + expense.description">
+                      [title]="(expense.has_receipt ? 'View the receipt' : 'Attach a receipt') | t"
+                      [attr.aria-label]="(expense.has_receipt ? 'View receipt of {name}' : 'Attach receipt to {name}') | t: { name: expense.description }">
                 {{ expense.has_receipt ? '🧾' : '📎' }}
               </button>
-              <button type="button" class="link" (click)="edit(expense)">Edit</button>
-              <button type="button" class="danger" (click)="remove(expense)">Delete</button>
+              <button type="button" class="link" (click)="edit(expense)">{{ 'Edit' | t }}</button>
+              <button type="button" class="danger" (click)="remove(expense)">{{ 'Delete' | t }}</button>
             </td>
           </tr>
         } @empty {
           @if (!loading()) {
             <tr>
               <td colspan="5" class="muted empty">
-                {{ hasFilters() ? 'No expenses match these filters.' : 'No expenses yet. Add your first one!' }}
+                {{ (hasFilters() ? 'No expenses match these filters.' : 'No expenses yet. Add your first one!') | t }}
               </td>
             </tr>
           }
@@ -183,18 +182,18 @@
 
   <!-- Pages -->
   @if ((result()?.pages ?? 1) > 1) {
-    <nav class="pager" aria-label="Pages">
+    <nav class="pager" [attr.aria-label]="'Pages' | t">
       <button type="button" class="secondary" [disabled]="page() === 1" (click)="goTo(page() - 1)">
-        ‹ Previous
+        {{ '‹ Previous' | t }}
       </button>
-      <span>Page {{ page() }} of {{ result()?.pages }}</span>
+      <span>{{ 'Page {page} of {pages}' | t: { page: page(), pages: result()?.pages } }}</span>
       <button
         type="button"
         class="secondary"
         [disabled]="page() === result()?.pages"
         (click)="goTo(page() + 1)"
       >
-        Next ›
+        {{ 'Next ›' | t }}
       </button>
     </nav>
   }

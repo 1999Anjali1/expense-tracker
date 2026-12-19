@@ -19,7 +19,7 @@ form input { width: 100%; min-width: 0; box-sizing: border-box; }
 .goal[data-status='ACHIEVED'] .fill { background: var(--ok); }
 .goal[data-status='OVERDUE'] .fill { background: var(--warn); }
 .numbers { margin: 10px 0 4px; font-size: 15px; display: flex; gap: 6px; align-items: baseline; }
-.percent { margin-left: auto; font-weight: 700; color: var(--blue); }
+.percent { margin-inline-start: auto; font-weight: 700; color: var(--blue); }
 .plan { font-size: 13px; color: var(--text-2); margin: 0 0 12px; min-height: 18px; }
 .move { display: flex; gap: 8px; }
 .move input { flex: 1; min-width: 0; }

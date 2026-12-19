@@ -1,60 +1,60 @@
 <form [formGroup]="form" (ngSubmit)="submit()">
   <div class="top">
-    <label>Receipt total <input type="number" formControlName="total" min="0.01" step="0.01" /></label>
-    <label class="wide">Description <input formControlName="description" placeholder="e.g. Lulu weekly shop" maxlength="100" /></label>
-    <label>Date <input type="date" formControlName="spent_on" /></label>
-    <label>Account
+    <label>{{ 'Receipt total' | t }} <input type="number" formControlName="total" min="0.01" step="0.01" /></label>
+    <label class="wide">{{ 'Description' | t }} <input formControlName="description" [placeholder]="'e.g. Lulu weekly shop' | t" maxlength="100" /></label>
+    <label>{{ 'Date' | t }} <input type="date" formControlName="spent_on" /></label>
+    <label>{{ 'Account' | t }}
       <select formControlName="account_id">
-        <option [ngValue]="null">No account</option>
+        <option [ngValue]="null">{{ 'No account' | t }}</option>
         @for (account of accounts.accounts(); track account.id) {
           <option [ngValue]="account.id">{{ account.name }}</option>
         }
       </select>
     </label>
-    <label class="wide">Tags <input formControlName="tags" placeholder="optional, e.g. weekly-shop" /></label>
+    <label class="wide">{{ 'Tags' | t }} <input formControlName="tags" [placeholder]="'optional, e.g. weekly-shop' | t" /></label>
   </div>
 
-  <h4>Split into</h4>
+  <h4>{{ 'Split into' | t }}</h4>
   <div formArrayName="parts" class="parts">
     @for (part of parts.controls; track part; let i = $index) {
       <div class="part" [formGroupName]="i">
-        <select formControlName="category" [attr.aria-label]="'Category of line ' + (i + 1)">
+        <select formControlName="category" [attr.aria-label]="'Category of line {n}' | t: { n: i + 1 }">
           @for (category of categories(); track category) {
-            <option [value]="category">{{ category }}</option>
+            <option [value]="category">{{ category | t }}</option>
           }
         </select>
-        <input type="number" formControlName="amount" min="0.01" step="0.01" [attr.aria-label]="'Amount of line ' + (i + 1)" />
+        <input type="number" formControlName="amount" min="0.01" step="0.01" [attr.aria-label]="'Amount of line {n}' | t: { n: i + 1 }" />
         @if (remaining() !== 0) {
-          <button type="button" class="link" (click)="fillRest(i)">{{ remaining() > 0 ? 'Add the rest' : 'Take off the extra' }}</button>
+          <button type="button" class="link" (click)="fillRest(i)">{{ (remaining() > 0 ? 'Add the rest' : 'Take off the extra') | t }}</button>
         }
         @if (parts.length > 2) {
-          <button type="button" class="danger" (click)="removePart(i)" [attr.aria-label]="'Remove line ' + (i + 1)">✕</button>
+          <button type="button" class="danger" (click)="removePart(i)" [attr.aria-label]="'Remove line {n}' | t: { n: i + 1 }">✕</button>
         }
       </div>
     }
   </div>
   @if (parts.length < 10) {
-    <button type="button" class="link add" (click)="addPart()">+ Add a line</button>
+    <button type="button" class="link add" (click)="addPart()">{{ '+ Add a line' | t }}</button>
   }
 
   <p class="status" role="status" [class.ok]="remaining() === 0" [class.bad]="remaining() < 0">
     @if (remaining() === 0) {
-      ✓ The lines add up to the receipt total.
+      {{ '✓ The lines add up to the receipt total.' | t }}
     } @else if (remaining() > 0) {
-      {{ remaining() | money }} of the receipt is not in a line yet.
+      {{ '{amount} of the receipt is not in a line yet.' | t: { amount: (remaining() | money) } }}
     } @else {
-      The lines are {{ -remaining() | money }} more than the receipt total.
+      {{ 'The lines are {amount} more than the receipt total.' | t: { amount: (-remaining() | money) } }}
     }
   </p>
   @if (duplicate()) {
-    <p class="error">Use each category only once.</p>
+    <p class="error">{{ 'Use each category only once.' | t }}</p>
   }
   @if (form.touched && form.invalid) {
-    <p class="error">The total and every line must be above 0, and a description is required.</p>
+    <p class="error">{{ 'The total and every line must be above 0, and a description is required.' | t }}</p>
   }
 
   <div class="buttons">
-    <button type="submit" [disabled]="saving()">{{ receipt() ? 'Save split' : 'Save split receipt' }}</button>
-    <button type="button" class="secondary" (click)="cancelled.emit()">Cancel</button>
+    <button type="submit" [disabled]="saving()">{{ (receipt() ? 'Save split' : 'Save split receipt') | t }}</button>
+    <button type="button" class="secondary" (click)="cancelled.emit()">{{ 'Cancel' | t }}</button>
   </div>
 </form>

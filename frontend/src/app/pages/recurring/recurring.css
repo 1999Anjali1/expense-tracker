@@ -12,10 +12,10 @@ form button[type='submit'] { align-self: end; }
 .banner { background: var(--bad-soft); padding: 10px; border-radius: 8px; }
 .card:has(table) { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-size: 14px; }
-th { text-align: left; background: var(--light); padding: 9px; color: var(--blue); white-space: nowrap; }
+th { text-align: start; background: var(--light); padding: 9px; color: var(--blue); white-space: nowrap; }
 td { padding: 9px; border-bottom: 1px solid var(--border); }
-.num { text-align: right; font-variant-numeric: tabular-nums; }
-.actions { white-space: nowrap; text-align: right; }
+.num { text-align: end; font-variant-numeric: tabular-nums; }
+.actions { white-space: nowrap; text-align: end; }
 .chip { background: var(--light); color: var(--blue); border-radius: 10px; padding: 2px 8px; font-size: 12px; }
 .status { font-size: 12px; border-radius: 10px; padding: 2px 8px; background: var(--soft); color: var(--text-2); }
 .status.on { background: var(--ok-soft); color: var(--ok); }
@@ -24,7 +24,7 @@ tr.editing { background: var(--warn-soft); }
 .empty { text-align: center; padding: 24px; }
 @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
 
-.finder { margin-bottom: 16px; border-left: 4px solid #f5a623; }
+.finder { margin-bottom: 16px; border-inline-start: 4px solid #f5a623; }
 .finder h3 { margin: 0 0 6px; color: var(--blue); font-size: 16px; }
 .finder ul { list-style: none; margin: 10px 0 0; padding: 0; }
 .finder li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--border); }

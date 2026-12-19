@@ -4,10 +4,11 @@ import { RouterLink } from '@angular/router';
 
 import { errorMessage } from '../../core/api-error';
 import { AuthService } from '../../core/auth.service';
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
 
 @Component({
   selector: 'app-forgot-password',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, TranslatePipe],
   templateUrl: './forgot-password.html',
   styleUrl: '../auth-page.css',
 })

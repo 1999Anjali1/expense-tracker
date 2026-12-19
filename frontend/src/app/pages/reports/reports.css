@@ -16,10 +16,10 @@ label { font-size: 13px; font-weight: 600; display: inline-flex; gap: 8px; align
 .split { display: grid; grid-template-columns: 3fr 2fr; gap: 24px; margin-top: 16px; }
 .table-wrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-size: 14px; }
-th { text-align: left; background: var(--light); padding: 8px; color: var(--blue); white-space: nowrap; }
+th { text-align: start; background: var(--light); padding: 8px; color: var(--blue); white-space: nowrap; }
 td { padding: 7px 8px; border-bottom: 1px solid var(--border); }
 tfoot td { font-weight: 700; border-top: 2px solid var(--border); border-bottom: none; }
-.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.num { text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
 tr.empty-row td { color: var(--muted-text); }
 .cat-row { display: grid; grid-template-columns: 80px 1fr 50px; gap: 8px; align-items: center; font-size: 14px; margin-bottom: 8px; }
 .bar { height: 10px; background: var(--soft); border-radius: 5px; overflow: hidden; }

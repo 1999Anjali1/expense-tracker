@@ -90,6 +90,9 @@ jobs:
       - name: Install packages
         run: npm ci
 
+      - name: Every text has Arabic
+        run: npm run check:translations
+
       - name: Build
         run: npx ng build
 

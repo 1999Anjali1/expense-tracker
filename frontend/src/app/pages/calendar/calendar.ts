@@ -6,8 +6,9 @@ import { ExpenseService } from '../../core/expense.service';
 import { CalendarBill, CalendarDay, CalendarMonth, Expense } from '../../core/models';
 import { MoneyPipe } from '../../core/money.pipe';
 import { ReportService } from '../../core/report.service';
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
+import { I18nService } from '../../core/i18n/i18n.service';
 
-const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']; // the week starts on Sunday, as in Qatar
 
 function thisMonth(): string {
   const now = new Date();
@@ -34,16 +35,22 @@ interface Cell {
 
 @Component({
   selector: 'app-calendar',
-  imports: [MoneyPipe],
+  imports: [MoneyPipe, TranslatePipe],
   templateUrl: './calendar.html',
   styleUrl: './calendar.css',
 })
 export class CalendarPage implements OnInit {
+  protected readonly i18n = inject(I18nService);
   private readonly reports = inject(ReportService);
   private readonly expenses = inject(ExpenseService);
   protected readonly cats = inject(CategoryService);
 
-  protected readonly weekdays = WEEKDAYS;
+  /** Sun..Sat in the current language (the week starts on Sunday, as in Qatar).
+   *  4 January 2026 was a Sunday, so it and the 6 days after it give the names. */
+  protected readonly weekdays = computed(() => {
+    const format = new Intl.DateTimeFormat(this.i18n.locale(), { weekday: 'short' });
+    return Array.from({ length: 7 }, (_, i) => format.format(new Date(2026, 0, 4 + i)));
+  });
   protected readonly today = todayText();
   protected readonly month = signal(thisMonth());
   protected readonly data = signal<CalendarMonth | null>(null);
@@ -54,7 +61,7 @@ export class CalendarPage implements OnInit {
 
   protected readonly title = computed(() => {
     const [year, mon] = this.month().split('-').map(Number);
-    return new Date(year, mon - 1, 1).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+    return new Date(year, mon - 1, 1).toLocaleDateString(this.i18n.locale(), { month: 'long', year: 'numeric' });
   });
 
   /** The squares: empty ones until the weekday of the 1st, then one per day. */
@@ -119,15 +126,23 @@ export class CalendarPage implements OnInit {
 
   label(cell: Cell): string {
     const day = cell.day!;
+    const i18n = this.i18n;
     const parts = [`${this.dayNumber(day.date)} ${this.title()}`];
-    parts.push(day.spent ? `spent ${day.spent.toFixed(2)} on ${day.expenses} expense${day.expenses === 1 ? '' : 's'}` : 'nothing spent');
+    parts.push(
+      day.spent
+        ? i18n.t(day.expenses === 1 ? 'spent {amount} on 1 expense' : 'spent {amount} on {count} expenses', {
+            amount: day.spent.toFixed(2),
+            count: day.expenses,
+          })
+        : i18n.t('nothing spent'),
+    );
     if (day.income) {
-      parts.push(`received ${day.income.toFixed(2)}`);
+      parts.push(i18n.t('received {amount}', { amount: day.income.toFixed(2) }));
     }
     if (cell.bills.length) {
-      parts.push(`${cell.bills.length} bill${cell.bills.length === 1 ? '' : 's'} due`);
+      parts.push(i18n.t(cell.bills.length === 1 ? '1 bill due' : '{count} bills due', { count: cell.bills.length }));
     }
-    return parts.join(', ');
+    return parts.join(this.i18n.rtl() ? '، ' : ', ');
   }
 
   select(date: string): void {

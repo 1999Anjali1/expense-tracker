@@ -16,11 +16,11 @@ code { background: var(--bad-soft); padding: 1px 5px; border-radius: 4px; }
 .sessions { list-style: none; padding: 0; margin: 0 0 12px; }
 .sessions li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
 .sessions li:last-child { border-bottom: none; }
-.badge { margin-left: 8px; font-size: 12px; background: var(--ok-soft); color: var(--ok); border-radius: 10px; padding: 2px 8px; }
+.badge { margin-inline-start: 8px; font-size: 12px; background: var(--ok-soft); color: var(--ok); border-radius: 10px; padding: 2px 8px; }
 .small { font-size: 12px; margin-top: 2px; }
 .everywhere { margin-top: 4px; }
 .check { display: flex; gap: 10px; align-items: center; font-size: 14px; margin-bottom: 12px; }
-.steps { padding-left: 18px; display: flex; flex-direction: column; gap: 14px; font-size: 14px; }
+.steps { padding-inline-start: 18px; display: flex; flex-direction: column; gap: 14px; font-size: 14px; }
 .qr { display: block; margin: 10px 0 6px; border: 1px solid var(--border); border-radius: 8px; }
 .key { word-break: break-all; background: var(--light); padding: 1px 6px; border-radius: 4px; }
 .inline-form { display: flex; gap: 8px; margin-top: 8px; }
@@ -33,3 +33,4 @@ code { background: var(--bad-soft); padding: 1px 5px; border-radius: 4px; }
 section h4 { margin: 18px 0 6px; font-size: 14px; }
 .themes { display: flex; gap: 18px; flex-wrap: wrap; }
 .themes .check { margin: 0; }
+.language-label { margin: 14px 0 6px; }

@@ -6,13 +6,17 @@
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
-  <!-- Pick the theme before the app loads, so a dark screen never flashes white first
+  <!-- Pick the theme (and language) before the app loads, so a dark screen never flashes white first
        (the same rule as ThemeService: a saved choice, else the device's setting) -->
   <script>
     try {
       var saved = localStorage.getItem('theme');
       var dark = saved === 'dark' || (saved !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
       document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      if (localStorage.getItem('lang') === 'ar') { // the same for Arabic: right-to-left from the first paint
+        document.documentElement.lang = 'ar';
+        document.documentElement.dir = 'rtl';
+      }
     } catch (e) {}
   </script>
 </head>

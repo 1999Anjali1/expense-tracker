@@ -6,6 +6,7 @@ import { AccountService } from '../../core/account.service';
 import { Category, SplitInput, SplitReceipt } from '../../core/models';
 import { MoneyPipe } from '../../core/money.pipe';
 import { parseTags } from '../../core/tag.service';
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
 
 function today(): string {
   const now = new Date();
@@ -22,7 +23,7 @@ const cents = (amount: number) => Math.round((Number(amount) || 0) * 100);
  */
 @Component({
   selector: 'app-split-form',
-  imports: [MoneyPipe, ReactiveFormsModule],
+  imports: [MoneyPipe, ReactiveFormsModule, TranslatePipe],
   templateUrl: './split-form.html',
   styleUrl: './split-form.css',
 })

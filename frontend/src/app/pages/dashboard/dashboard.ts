@@ -19,6 +19,8 @@ import {
   Summary,
   TrendMonth,
 } from '../../core/models';
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
+import { I18nService } from '../../core/i18n/i18n.service';
 
 function currentMonth(): string {
   const now = new Date();
@@ -34,11 +36,12 @@ const LEVEL_COLORS: Record<BudgetLevel, string> = {
 
 @Component({
   selector: 'app-dashboard',
-  imports: [MoneyPipe, FormsModule, RouterLink, ChartView, ExpenseForm],
+  imports: [ChartView, ExpenseForm, FormsModule, MoneyPipe, RouterLink, TranslatePipe],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css',
 })
 export class DashboardPage implements OnInit {
+  protected readonly i18n = inject(I18nService);
   private readonly api = inject(ExpenseService);
   private readonly auth = inject(AuthService);
 
@@ -66,13 +69,22 @@ export class DashboardPage implements OnInit {
   );
   protected readonly savingsNegative = computed(() => (this.summary()?.savings ?? 0) < 0);
 
+  /** Reading lang() here makes the charts redraw when the language changes. */
+  private readonly chartLanguage = computed(() => ({
+    lang: this.i18n.lang(),
+    t: (text: string) => this.i18n.t(text),
+    locale: this.i18n.locale(),
+    rtl: this.i18n.rtl(),
+  }));
+
   // Chart settings are computed from the data: new data -> new chart
   protected readonly categoryChart = computed(() => {
     const items = this.summary()?.by_category ?? [];
-    return items.length ? categoryChartConfig(items, this.auth.currency(), (name) => this.cats.colorOf(name)) : null;
+    const colorOf = (name: string) => this.cats.colorOf(name);
+    return items.length ? categoryChartConfig(items, this.auth.currency(), colorOf, this.chartLanguage()) : null;
   });
   protected readonly trendChart = computed(() =>
-    trendChartConfig(this.trend(), this.budget()?.budget ?? null, this.auth.currency()),
+    trendChartConfig(this.trend(), this.budget()?.budget ?? null, this.auth.currency(), this.chartLanguage()),
   );
 
   ngOnInit(): void {
@@ -118,7 +130,7 @@ export class DashboardPage implements OnInit {
     this.saving.set(true);
     request.subscribe({
       next: (expense) => {
-        this.message.set(`${editing ? 'Updated' : 'Added'} expense #${expense.id}.`);
+        this.message.set(this.i18n.t(editing ? 'Updated expense #{id}.' : 'Added expense #{id}.', { id: expense.id }));
         this.saving.set(false);
         this.editing.set(null);
         this.refresh();
@@ -132,7 +144,7 @@ export class DashboardPage implements OnInit {
   }
 
   remove(expense: Expense): void {
-    if (!confirm(`Delete "${expense.description}"?`)) {
+    if (!confirm(this.i18n.t('Delete "{name}"?', { name: expense.description }))) {
       return;
     }
     this.api.delete(expense.id).subscribe({

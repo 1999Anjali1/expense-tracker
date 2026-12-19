@@ -16,12 +16,12 @@
 .errors { font-size: 13px; margin-bottom: 10px; color: var(--over); }
 .table-wrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-size: 14px; }
-th { text-align: left; background: var(--light); padding: 8px; color: var(--blue); white-space: nowrap; }
+th { text-align: start; background: var(--light); padding: 8px; color: var(--blue); white-space: nowrap; }
 td { padding: 7px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
 tr.off td { color: var(--muted-text); }
-.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.num { text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .nowrap { white-space: nowrap; }
-.badge { font-size: 11px; border-radius: 8px; padding: 1px 6px; margin-left: 6px; white-space: nowrap; }
+.badge { font-size: 11px; border-radius: 8px; padding: 1px 6px; margin-inline-start: 6px; white-space: nowrap; }
 .badge.dup { background: var(--warn-soft); }
 .source { display: block; font-size: 11px; color: var(--muted-text); margin-top: 2px; }
 .source[data-source='learned'] { color: var(--ok); }

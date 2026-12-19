@@ -1,7 +1,7 @@
-<section class="card viewer" aria-label="Receipt">
+<section class="card viewer" [attr.aria-label]="'Receipt' | t">
   <header>
-    <h3>Receipt · {{ expense().description }} <span class="muted">{{ expense().spent_on }} · {{ expense().amount | money }}</span></h3>
-    <button type="button" class="secondary" (click)="closed.emit()">Close</button>
+    <h3>{{ 'Receipt' | t }} · {{ expense().description }} <span class="muted">{{ expense().spent_on }} · {{ expense().amount | money }}</span></h3>
+    <button type="button" class="secondary" (click)="closed.emit()">{{ 'Close' | t }}</button>
   </header>
 
   @if (error()) {
@@ -10,30 +10,30 @@
 
   <div class="body">
     @if (busy()) {
-      <p class="muted">Loading…</p>
+      <p class="muted">{{ 'Loading…' | t }}</p>
     } @else if (url(); as url) {
       @if (isPdf()) {
-        <p>📄 This receipt is a PDF. <a [href]="url" target="_blank" rel="noopener">Open the PDF</a></p>
+        <p>{{ '📄 This receipt is a PDF.' | t }} <a [href]="url" target="_blank" rel="noopener">{{ 'Open the PDF' | t }}</a></p>
       } @else {
-        <img [src]="url" [alt]="'Receipt for ' + expense().description" />
+        <img [src]="url" [alt]="'Receipt for {name}' | t: { name: expense().description }" />
       }
     } @else if (!hasFile()) {
-      <p class="muted">No receipt yet. Add a photo of the paper receipt, or an e-receipt PDF.</p>
+      <p class="muted">{{ 'No receipt yet. Add a photo of the paper receipt, or an e-receipt PDF.' | t }}</p>
     }
   </div>
 
   <div class="buttons">
     <label class="button">
-      📎 {{ hasFile() ? 'Replace' : 'Choose a photo or PDF' }}
+      📎 {{ (hasFile() ? 'Replace' : 'Choose a photo or PDF') | t }}
       <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" (change)="onFile($event)"
-             [disabled]="busy()" aria-label="Receipt file" />
+             [disabled]="busy()" [attr.aria-label]="'Receipt file' | t" />
     </label>
     @if (url(); as url) {
-      <a class="button secondary" [href]="url" [download]="'receipt-' + expense().id + (isPdf() ? '.pdf' : '.jpg')">Download</a>
+      <a class="button secondary" [href]="url" [download]="'receipt-' + expense().id + (isPdf() ? '.pdf' : '.jpg')">{{ 'Download' | t }}</a>
     }
     @if (hasFile()) {
-      <button type="button" class="danger" (click)="remove()">Remove</button>
+      <button type="button" class="danger" (click)="remove()">{{ 'Remove' | t }}</button>
     }
   </div>
-  <p class="muted small">Photos are made smaller and their hidden details (like where the photo was taken) are removed. Max 5 MB.</p>
+  <p class="muted small">{{ 'Photos are made smaller and their hidden details (like where the photo was taken) are removed. Max 5 MB.' | t }}</p>
 </section>

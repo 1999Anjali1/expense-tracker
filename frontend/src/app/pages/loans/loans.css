@@ -8,10 +8,10 @@
 .stack input { width: 100%; box-sizing: border-box; }
 .buttons { display: flex; gap: 8px; }
 table { width: 100%; border-collapse: collapse; font-size: 14px; }
-th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); }
+th, td { text-align: start; padding: 8px 6px; border-bottom: 1px solid var(--border); }
 th { font-size: 12px; color: var(--muted-text); }
-.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.actions { white-space: nowrap; text-align: right; }
+.num { text-align: end; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.actions { white-space: nowrap; text-align: end; }
 .warn { color: var(--over); font-weight: 600; }
 .plan-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
 .extra { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; }

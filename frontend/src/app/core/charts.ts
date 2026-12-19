@@ -26,10 +26,18 @@ export function qar(amount: number): string {
   return formatMoney(amount, 'QAR');
 }
 
-/** "2026-12" -> "Dec 26" */
-export function shortMonth(month: string): string {
+/** Chart texts in the user's language (English stays the default: tests and pages without it). */
+export interface ChartLanguage {
+  t: (text: string) => string;
+  locale: string;
+  rtl: boolean;
+}
+const ENGLISH: ChartLanguage = { t: (text) => text, locale: 'en-US', rtl: false };
+
+/** "2026-12" -> "Dec 26" (or "ديسمبر 26" in Arabic) */
+export function shortMonth(month: string, locale = 'en-US'): string {
   const [year, mon] = month.split('-').map(Number);
-  const name = new Date(year, mon - 1, 1).toLocaleString('en-US', { month: 'short' });
+  const name = new Date(year, mon - 1, 1).toLocaleString(locale, { month: 'short' });
   return `${name} ${String(year).slice(2)}`;
 }
 
@@ -38,11 +46,12 @@ export function categoryChartConfig(
   items: CategoryTotal[],
   currency: Currency = 'QAR',
   colorOf: (category: string) => string = (category) => CATEGORY_COLORS[category] ?? '#8395a7',
+  lang: ChartLanguage = ENGLISH,
 ): ChartConfiguration<'doughnut'> {
   return {
     type: 'doughnut',
     data: {
-      labels: items.map((item) => item.category),
+      labels: items.map((item) => lang.t(item.category)), // the colour still comes from the real name
       datasets: [
         {
           data: items.map((item) => item.total),
@@ -55,7 +64,7 @@ export function categoryChartConfig(
       maintainAspectRatio: false,
       cutout: '60%',
       plugins: {
-        legend: { position: 'right' },
+        legend: { position: lang.rtl ? 'left' : 'right', rtl: lang.rtl },
         tooltip: { callbacks: { label: (ctx) => ` ${ctx.label}: ${formatMoney(ctx.parsed, currency)}` } },
       },
     },
@@ -67,20 +76,21 @@ export function trendChartConfig(
   trend: TrendMonth[],
   budget: number | null,
   currency: Currency = 'QAR',
+  lang: ChartLanguage = ENGLISH,
 ): ChartConfiguration<'bar'> {
   return {
     type: 'bar',
     data: {
-      labels: trend.map((item) => shortMonth(item.month)),
+      labels: trend.map((item) => shortMonth(item.month, lang.locale)),
       datasets: [
         {
-          label: 'Spent',
+          label: lang.t('Spent'),
           data: trend.map((item) => item.total),
           backgroundColor: trend.map((item) => (budget && item.total > budget ? RED : BLUE)),
           borderRadius: 4,
         },
         {
-          label: 'Income',
+          label: lang.t('Income'),
           data: trend.map((item) => item.income),
           backgroundColor: GREEN,
           borderRadius: 4,
@@ -90,7 +100,7 @@ export function trendChartConfig(
     options: {
       maintainAspectRatio: false,
       plugins: {
-        legend: { position: 'bottom' },
+        legend: { position: 'bottom', rtl: lang.rtl },
         tooltip: {
           callbacks: { label: (ctx) => ` ${ctx.dataset.label}: ${formatMoney(ctx.parsed.y ?? 0, currency)}` },
         },

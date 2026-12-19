@@ -12,6 +12,7 @@ import { switchMap } from 'rxjs';
 import { errorMessage } from '../../core/api-error';
 import { AuthService } from '../../core/auth.service';
 import { safeReturnUrl } from '../../core/return-url';
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
 
 /** Form-level check: both password fields must be the same. */
 function passwordsMatch(group: AbstractControl): ValidationErrors | null {
@@ -22,7 +23,7 @@ function passwordsMatch(group: AbstractControl): ValidationErrors | null {
 
 @Component({
   selector: 'app-register',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, TranslatePipe],
   templateUrl: './register.html',
   styleUrl: '../auth-page.css',
 })
