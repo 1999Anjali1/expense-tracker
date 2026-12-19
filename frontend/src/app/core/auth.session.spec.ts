@@ -26,8 +26,12 @@ describe('AuthService session', () => {
     auth.login('a@b.com', 'secret-123').subscribe();
     backend.expectOne((r) => r.url.endsWith('/auth/login')).flush({ access_token: 'tok', token_type: 'bearer' });
     backend.expectOne((r) => r.url.endsWith('/auth/me')).flush({ id: 1, email: 'a@b.com', currency: 'QAR' });
+    TestBed.tick(); // let the profile be saved (for opening the app offline)
     expect(auth.token()).toBe('tok');
-    expect(sessionStorage.length + localStorage.length).toBe(0);
+    const stored = [localStorage, sessionStorage].flatMap((storage) =>
+      Object.keys(storage).map((key) => storage.getItem(key) ?? ''),
+    );
+    expect(stored.join(' ')).not.toContain('tok'); // the profile, never the token
   });
 
   it('restores the session after a page reload using the refresh cookie', () => {

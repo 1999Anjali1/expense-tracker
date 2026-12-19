@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
@@ -7,6 +7,7 @@ import { ChartView } from '../../components/chart-view/chart-view';
 import { ExpenseForm } from '../../components/expense-form/expense-form';
 import { errorMessage } from '../../core/api-error';
 import { MoneyPipe } from '../../core/money.pipe';
+import { OfflineQueueService } from '../../core/offline/offline-queue.service';
 import { AuthService } from '../../core/auth.service';
 import { categoryChartConfig, trendChartConfig } from '../../core/charts';
 import { CategoryService } from '../../core/category.service';
@@ -44,6 +45,7 @@ export class DashboardPage implements OnInit {
   protected readonly i18n = inject(I18nService);
   private readonly api = inject(ExpenseService);
   private readonly auth = inject(AuthService);
+  private readonly queue = inject(OfflineQueueService);
 
   // ----- State (signals): when one changes, the page updates automatically -----
   protected readonly month = signal(currentMonth());
@@ -87,6 +89,13 @@ export class DashboardPage implements OnInit {
     trendChartConfig(this.trend(), this.budget()?.budget ?? null, this.auth.currency(), this.chartLanguage()),
   );
 
+  constructor() {
+    // Expenses added offline were just sent: show them
+    effect(() => {
+      if (this.queue.syncedVersion()) untracked(() => this.refresh());
+    });
+  }
+
   ngOnInit(): void {
     this.cats.refresh().subscribe();
     this.refresh();
@@ -126,10 +135,14 @@ export class DashboardPage implements OnInit {
 
   save(data: ExpenseInput): void {
     const editing = this.editing();
-    const request = editing ? this.api.update(editing.id, data) : this.api.create(data);
+    const request = editing ? this.api.update(editing.id, data) : this.queue.createOrKeep(data);
     this.saving.set(true);
     request.subscribe({
       next: (expense) => {
+        if (!expense) {
+          this.keptOffline();
+          return;
+        }
         this.message.set(this.i18n.t(editing ? 'Updated expense #{id}.' : 'Added expense #{id}.', { id: expense.id }));
         this.saving.set(false);
         this.editing.set(null);
@@ -141,6 +154,13 @@ export class DashboardPage implements OnInit {
         this.saving.set(false);
       },
     });
+  }
+
+  /** No network: the expense waits on this device (the banner at the top shows it). */
+  private keptOffline(): void {
+    this.message.set(this.i18n.t('No network: the expense is kept on this device and sent when you are back online.'));
+    this.error.set('');
+    this.saving.set(false);
   }
 
   remove(expense: Expense): void {

@@ -5,8 +5,10 @@ export function errorMessage(error: unknown): string {
   if (!(error instanceof HttpErrorResponse)) {
     return 'Something went wrong. Please try again.';
   }
-  if (error.status === 0) {
-    return 'Cannot reach the server. Is the backend running?';
+  if (error.status === 0 || (error.status === 504 && !navigator.onLine)) {
+    return navigator.onLine
+      ? 'Cannot reach the server. Is the backend running?'
+      : 'You are offline. This needs the network: try again when you are back online.';
   }
   const detail = error.error?.detail;
   // On a server error (500 and up), add the request ID so the user can quote it

@@ -1,10 +1,14 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, catchError, finalize, map, of, shareReplay, switchMap, tap } from 'rxjs';
 
 import { environment } from '../../environments/environment';
 import { Currency, LoginResult, Session, TokenResponse, TwoFactorChallenge, TwoFactorSetup, User } from './models';
+import { clearSavedData, isNetworkError } from './offline/network';
+
+/** The logged-in user's profile (email, currency…: no password, no token), for opening the app offline. */
+const PROFILE_KEY = 'offline-profile';
 
 /**
  * Login state.
@@ -13,6 +17,10 @@ import { Currency, LoginResult, Session, TokenResponse, TwoFactorChallenge, TwoF
  *   sessionStorage, so a malicious script cannot steal it from storage.
  * - The REFRESH token is an httpOnly cookie that only the server can read. When the access
  *   token runs out (or after a page reload) we call /auth/refresh to get a new one.
+ * - OFFLINE: getting a token needs the server. If the app opens without network, the user
+ *   stays logged in with the profile saved on this device and the data saved by the service
+ *   worker. When the network is back, reconnect() gets a real token (or logs out if the
+ *   session has ended meanwhile).
  */
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -24,8 +32,10 @@ export class AuthService {
   private refreshInFlight: Observable<string> | null = null;
 
   readonly token = this.tokenSignal.asReadonly();
-  readonly isLoggedIn = computed(() => this.tokenSignal() !== null);
   readonly user = signal<User | null>(null);
+  /** Logged in from the saved profile, without a token (no network when the app opened). */
+  readonly offline = signal(false);
+  readonly isLoggedIn = computed(() => this.tokenSignal() !== null || this.offline());
   /** The currency to show amounts in. QAR until the user is loaded. */
   readonly currency = computed<Currency>(() => this.user()?.currency ?? 'QAR');
 
@@ -107,11 +117,47 @@ export class AuthService {
     return this.refreshInFlight;
   }
 
+  constructor() {
+    // Keep the profile up to date on this device (it is removed again when logging out)
+    effect(() => {
+      const user = this.user();
+      if (user) {
+        try {
+          localStorage.setItem(PROFILE_KEY, JSON.stringify(user));
+        } catch {
+          // storage blocked: the app just cannot open offline
+        }
+      }
+    });
+  }
+
   /** Runs once when the app starts: if the browser still has a session, log back in quietly. */
   restoreSession(): Observable<User | null> {
     return this.refresh().pipe(
       switchMap(() => this.loadUser()),
-      catchError(() => of(null)), // no cookie or it expired: show the login page
+      catchError((error) => {
+        const saved = isNetworkError(error) ? savedProfile() : null;
+        if (saved) {
+          // No network: open the app with what this device knows; reconnect() later
+          this.user.set(saved);
+          this.offline.set(true);
+        }
+        return of(saved); // else: no cookie or it expired: show the login page
+      }),
+    );
+  }
+
+  /** Back online after opening the app offline: get a real token again. */
+  reconnect(): Observable<boolean> {
+    if (!this.offline()) return of(true);
+    return this.refresh().pipe(
+      switchMap(() => this.loadUser()),
+      tap(() => this.offline.set(false)),
+      map(() => true),
+      catchError((error) => {
+        if (!isNetworkError(error)) this.endLocalSession(); // the session ended while offline
+        return of(false);
+      }),
     );
   }
 
@@ -181,12 +227,30 @@ export class AuthService {
 
   setToken(token: string): void {
     this.tokenSignal.set(token);
+    this.offline.set(false); // a real token: fully online again
   }
 
   /** Forget everything in this tab and go to the login page. */
   endLocalSession(): void {
     this.tokenSignal.set(null);
     this.user.set(null);
+    this.offline.set(false);
+    // Nothing of this user stays on the device for the next person
+    try {
+      localStorage.removeItem(PROFILE_KEY);
+    } catch {
+      // storage blocked: nothing was saved either
+    }
+    void clearSavedData();
     this.router.navigate(['/login']);
+  }
+}
+
+function savedProfile(): User | null {
+  try {
+    const text = localStorage.getItem(PROFILE_KEY);
+    return text ? (JSON.parse(text) as User) : null;
+  } catch {
+    return null;
   }
 }

@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
@@ -13,6 +13,7 @@ import { errorMessage } from '../../core/api-error';
 import { CategoryService } from '../../core/category.service';
 import { MoneyPipe } from '../../core/money.pipe';
 import { ExpenseService } from '../../core/expense.service';
+import { OfflineQueueService } from '../../core/offline/offline-queue.service';
 import {
   Category,
   Expense,
@@ -38,6 +39,7 @@ import { I18nService } from '../../core/i18n/i18n.service';
 export class ExpensesPage {
   protected readonly i18n = inject(I18nService);
   private readonly api = inject(ExpenseService);
+  private readonly queue = inject(OfflineQueueService);
   protected readonly pageSize = 10;
 
   // ----- Filters (each one is a signal) -----
@@ -106,6 +108,10 @@ export class ExpensesPage {
   );
 
   constructor() {
+    // Expenses added offline were just sent: load the page again
+    effect(() => {
+      if (this.queue.syncedVersion()) this.reloadCount.update((n) => n + 1);
+    });
     this.accounts.ensureLoaded();
     this.cats.refresh().subscribe();
 
@@ -225,10 +231,19 @@ export class ExpensesPage {
   save(data: ExpenseInput): void {
     const editing = this.editing();
     const photo = editing ? null : this.scannedFile();
-    const request = editing ? this.api.update(editing.id, data) : this.api.create(data);
+    const request = editing ? this.api.update(editing.id, data) : this.queue.createOrKeep(data);
     this.saving.set(true);
     request.subscribe({
       next: (expense) => {
+        if (!expense) {
+          // No network: kept on this device (a scanned photo is not kept: attach it later)
+          this.message.set(
+            this.i18n.t('No network: the expense is kept on this device and sent when you are back online.'),
+          );
+          this.saving.set(false);
+          this.closeForm();
+          return;
+        }
         this.message.set(this.i18n.t(editing ? 'Updated expense #{id}.' : 'Added expense #{id}.', { id: expense.id }));
         this.saving.set(false);
         this.closeForm();

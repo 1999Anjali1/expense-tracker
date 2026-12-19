@@ -23,10 +23,13 @@ def test_single_page_app(tmp_path, anon_client):
 
     (tmp_path / "index.html").write_text("<app-root></app-root>")
     (tmp_path / "main.js").write_text("console.log('hi')")
+    (tmp_path / "manifest.webmanifest").write_text('{"name": "Smart Expense Tracker"}')
     app.mount("/spa-test", SinglePageApp(directory=tmp_path, html=True))
     client = TestClient(app)
 
     assert client.get("/spa-test/main.js").text == "console.log('hi')"     # real file
     assert "app-root" in client.get("/spa-test/dashboard").text            # Angular route
     assert client.get("/spa-test/api/nope").status_code == 404             # API stays 404
+    manifest = client.get("/spa-test/manifest.webmanifest")                # installable app
+    assert manifest.headers["content-type"].startswith("application/manifest+json")
     app.routes.pop()   # remove the test mount again

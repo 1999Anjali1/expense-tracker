@@ -20,6 +20,8 @@ and **PostgreSQL**, with automated tests and CI/CD.
 - Your own categories (name, emoji icon, colour) next to the 6 built-in ones: rename, hide or delete
 - Dark mode: light, dark, or follow the device
 - Arabic (العربية) with a right-to-left layout, switched with one button and remembered per device
+- Installable app (PWA) that works offline: saved data opens without network, and expenses added
+  offline are sent by themselves when the network is back
 - Full backup: download all your data as one JSON file, and restore it
 - Loan and debt planner: debt-free date, avalanche vs snowball, interest saved by paying extra
 - Expenses paid in another currency (INR, USD, EUR...) converted at that day's rate
@@ -225,6 +227,17 @@ docker-compose.yml  app + PostgreSQL
   normal 0-9 digits. Built-in category names are translated on screen only; the data stays English.
   The main pages (log in, dashboard, expenses, budgets, calendar, settings) are translated; the other
   pages and server messages are still English, and adding them is just more `| t` and lines in `ar.ts`.
+- **Offline / installable (PWA):** the Angular service worker (`ngsw-config.json`) keeps the app
+  files, so the app opens without network, and saves the answers of the main GET calls
+  (network first, the saved copy only when there is no network). Auth calls, receipts, backups and
+  the household are never saved. Because the access token lives only in memory and the refresh
+  cookie needs the server, the app also keeps the user's profile (email, currency; no token) in
+  localStorage: opening offline uses it, and when the network is back `reconnect()` gets a real
+  token, or logs out if the session ended meanwhile. Expenses added offline wait in localStorage
+  per user and are sent one by one, in order, when the network returns; one the server refuses
+  is reported, not retried forever. Logging out removes the profile and empties the saved data,
+  so the next person on the device sees nothing. Editing, deleting and receipt photos need the
+  network.
 - **Full backup:** one versioned JSON file (`"format"`, `"version": 1`) with every table of
   the user, keeping the links (accounts, tags, split receipts, goal contributions). Not in it:
   login data, receipt photos and the household. Restoring needs the password, validates the

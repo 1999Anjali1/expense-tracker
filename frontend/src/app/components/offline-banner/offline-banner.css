@@ -1,0 +1,17 @@
+.banner {
+  margin: 0;
+  padding: 8px 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 14px;
+  border-bottom: 1px solid var(--border);
+}
+.offline { background: var(--warn-soft); color: var(--warn-text); }
+.waiting { background: var(--soft); color: var(--text); }
+.done { background: var(--ok-soft); color: var(--ok-text); }
+.update { background: var(--tag-soft); color: var(--tag-text); }
+.names { color: var(--text-2); }
+.banner button { padding: 4px 12px; font-size: 13px; }
+.close { margin-inline-start: auto; background: transparent; color: inherit; border: 0; font-size: 18px; }

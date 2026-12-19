@@ -1,4 +1,5 @@
 """Serve the built Angular app from FastAPI, so the whole app runs as ONE service."""
+import mimetypes
 from pathlib import Path
 
 from starlette.exceptions import HTTPException
@@ -8,6 +9,9 @@ from starlette.types import Scope
 
 # In the Docker image the Angular build is copied to backend/static
 STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
+
+# The installable-app (PWA) manifest; not every system knows this file type
+mimetypes.add_type("application/manifest+json", ".webmanifest")
 
 
 class SinglePageApp(StaticFiles):

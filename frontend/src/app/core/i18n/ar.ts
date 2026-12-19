@@ -375,4 +375,16 @@ export const AR: Record<string, string> = {
     'تمت استعادة {expenses} مصاريف و{income} دخل و{accounts} حسابات و{goals} أهداف و{loans} قروض.',
   '{count} receipt photo(s) were removed (photos are not in backups).':
     'تمت إزالة {count} من صور الإيصالات (الصور غير موجودة في النسخ الاحتياطية).',
+
+  // ---------- Offline (installable app) ----------
+  'You are offline. You see the data saved on this device; new expenses are kept here and sent later.':
+    'أنت غير متصل. تظهر لك البيانات المحفوظة على هذا الجهاز؛ والمصاريف الجديدة تُحفظ هنا وتُرسل لاحقاً.',
+  '{count} expense(s) waiting to be sent:': '{count} مصروف بانتظار الإرسال:',
+  'Send now': 'إرسال الآن',
+  '{count} expense(s) saved while offline were sent.': 'تم إرسال {count} مصروف حُفظ دون اتصال.',
+  'Not accepted by the server: {names}': 'لم يقبلها الخادم: {names}',
+  'A new version of the app is ready.': 'إصدار جديد من التطبيق جاهز.',
+  Reload: 'إعادة التحميل',
+  'No network: the expense is kept on this device and sent when you are back online.':
+    'لا يوجد اتصال: تم حفظ المصروف على هذا الجهاز وسيُرسل عند عودة الاتصال.',
 };

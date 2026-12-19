@@ -1,0 +1,87 @@
+{
+  "$schema": "./node_modules/@angular/service-worker/config/schema.json",
+  "index": "/index.html",
+  "assetGroups": [
+    {
+      "name": "app",
+      "installMode": "prefetch",
+      "resources": {
+        "files": [
+          "/favicon.ico",
+          "/index.html",
+          "/manifest.webmanifest",
+          "/*.css",
+          "/*.js"
+        ]
+      }
+    },
+    {
+      "name": "icons",
+      "installMode": "lazy",
+      "updateMode": "prefetch",
+      "resources": {
+        "files": [
+          "/icons/**"
+        ]
+      }
+    }
+  ],
+  "dataGroups": [
+    {
+      "name": "saved-data",
+      "urls": [
+        "/api/summary",
+        "/api/summary?**",
+        "/api/expenses",
+        "/api/expenses?**",
+        "/api/expenses/search",
+        "/api/expenses/search?**",
+        "/api/budget",
+        "/api/budget?**",
+        "/api/category-budgets",
+        "/api/category-budgets?**",
+        "/api/categories/mine",
+        "/api/categories/mine?**",
+        "/api/tags",
+        "/api/tags?**",
+        "/api/accounts",
+        "/api/accounts?**",
+        "/api/transfers",
+        "/api/transfers?**",
+        "/api/income",
+        "/api/income?**",
+        "/api/goals",
+        "/api/goals?**",
+        "/api/loans",
+        "/api/loans?**",
+        "/api/loans/plan",
+        "/api/loans/plan?**",
+        "/api/recurring",
+        "/api/recurring?**",
+        "/api/calendar",
+        "/api/calendar?**",
+        "/api/reports/trend",
+        "/api/reports/trend?**",
+        "/api/reports/year",
+        "/api/reports/year?**",
+        "/api/reports/compare",
+        "/api/reports/compare?**",
+        "/api/currencies",
+        "/api/goals/*/contributions",
+        "/api/expenses/splits/*"
+      ],
+      "cacheConfig": {
+        "strategy": "freshness",
+        "maxSize": 300,
+        "maxAge": "30d"
+      }
+    }
+  ],
+  "navigationUrls": [
+    "/**",
+    "!/api/**",
+    "!/**/*.*",
+    "!/**/*__*",
+    "!/**/*__*/**"
+  ]
+}

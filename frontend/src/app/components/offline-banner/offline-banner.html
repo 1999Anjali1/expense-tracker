@@ -1,0 +1,32 @@
+@if (!connection.online()) {
+  <p class="banner offline" role="status">
+    📴 {{ 'You are offline. You see the data saved on this device; new expenses are kept here and sent later.' | t }}
+  </p>
+}
+@if (queue.count() && auth.isLoggedIn()) {
+  <p class="banner waiting" role="status">
+    ⏳ {{ '{count} expense(s) waiting to be sent:' | t: { count: queue.count() } }} <span class="names">{{ names() }}</span>
+    @if (connection.online() && !auth.offline()) {
+      <button type="button" class="secondary" (click)="sendNow()" [disabled]="queue.syncing()">
+        {{ (queue.syncing() ? 'Sending…' : 'Send now') | t }}
+      </button>
+    }
+  </p>
+}
+@if (queue.lastResult(); as result) {
+  <p class="banner done" role="status">
+    @if (result.sent) {
+      ✅ {{ '{count} expense(s) saved while offline were sent.' | t: { count: result.sent } }}
+    }
+    @if (result.failed.length) {
+      ⚠️ {{ 'Not accepted by the server: {names}' | t: { names: result.failed.join(', ') } }}
+    }
+    <button type="button" class="close" (click)="queue.lastResult.set(null)" [attr.aria-label]="'Close' | t">×</button>
+  </p>
+}
+@if (updateReady()) {
+  <p class="banner update" role="status">
+    🆕 {{ 'A new version of the app is ready.' | t }}
+    <button type="button" (click)="reload()">{{ 'Reload' | t }}</button>
+  </p>
+}
