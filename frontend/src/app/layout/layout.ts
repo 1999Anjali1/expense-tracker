@@ -17,6 +17,7 @@ export class Layout {
     { path: '/budgets', label: 'Budgets', icon: '🎯' },
     { path: '/categories', label: 'Categories & tags', icon: '🏷️' },
     { path: '/goals', label: 'Goals', icon: '🏆' },
+    { path: '/loans', label: 'Loans', icon: '💳' },
     { path: '/recurring', label: 'Recurring', icon: '🔁' },
     { path: '/income', label: 'Income', icon: '💵' },
     { path: '/calendar', label: 'Calendar', icon: '📅' },

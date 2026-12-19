@@ -101,3 +101,40 @@ export function trendChartConfig(
     },
   };
 }
+
+/** Line chart: total still owed, month by month, for each way of paying. */
+export function payoffChartConfig(
+  lines: { label: string; balances: number[]; color: string }[],
+  currency: Currency = 'QAR',
+): ChartConfiguration<'line'> {
+  const longest = Math.max(0, ...lines.map((line) => line.balances.length));
+  return {
+    type: 'line',
+    data: {
+      labels: Array.from({ length: longest }, (_, i) => `Month ${i + 1}`),
+      datasets: lines.map((line) => ({
+        label: line.label,
+        data: line.balances,
+        borderColor: line.color,
+        backgroundColor: line.color,
+        pointRadius: 0,
+        borderWidth: 2,
+        tension: 0.2,
+      })),
+    },
+    options: {
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { position: 'bottom' },
+        tooltip: {
+          callbacks: { label: (ctx) => ` ${ctx.dataset.label}: ${formatMoney(ctx.parsed.y ?? 0, currency)}` },
+        },
+      },
+      scales: {
+        x: { ticks: { maxTicksLimit: 12 } },
+        y: { beginAtZero: true, ticks: { callback: (value) => Number(value).toLocaleString('en-US') } },
+      },
+    },
+  };
+}

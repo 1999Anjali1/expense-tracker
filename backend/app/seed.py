@@ -30,6 +30,7 @@ from app.schemas import (
     ExpenseCreate,
     GoalCreate,
     IncomeCreate,
+    LoanIn,
     RecurringCreate,
     SettlementIn,
     SharedExpenseIn,
@@ -45,6 +46,7 @@ from app.services import (
     goal_service,
     household_service,
     income_service,
+    loan_service,
     recurring_service,
     user_service,
 )
@@ -121,6 +123,14 @@ def add_subscription_history(db: Session, user_id: int, today: date) -> None:
             data = ExpenseCreate(amount=amount, category=category,
                                  description=f"{text} {when:%b}", spent_on=when)
             expense_service.create_expense(db, user_id, data)
+
+
+def add_loans(db: Session, user_id: int) -> None:
+    """Two loans for the debt planner."""
+    loan_service.save(db, user_id, LoanIn(name="Car loan", balance=38000, annual_rate=6.5,
+                                          monthly_payment=1150))
+    loan_service.save(db, user_id, LoanIn(name="Credit card", balance=6500, annual_rate=24,
+                                          monthly_payment=350))
 
 
 def add_categories(db: Session, user_id: int) -> None:
@@ -229,6 +239,10 @@ def seed() -> None:
         if has_history is None:
             add_subscription_history(db, user.id, today)
             print("Added 4 months of Ooredoo Fiber and Spotify (for the subscription finder).")
+
+        if not loan_service.list_loans(db, user.id):
+            add_loans(db, user.id)
+            print("Added 2 demo loans (car loan, credit card).")
 
         if not category_service.custom_categories(db, user.id):
             add_categories(db, user.id)

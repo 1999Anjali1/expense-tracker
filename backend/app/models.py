@@ -227,6 +227,19 @@ class CategoryBudget(Base):
     monthly_amount: Mapped[float] = mapped_column(Numeric(10, 2, asdecimal=False))
 
 
+class Loan(Base):
+    """A loan or debt the user is paying off (car loan, credit card, personal loan)."""
+    __tablename__ = "loans"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    name: Mapped[str] = mapped_column(String(60))
+    balance: Mapped[float] = mapped_column(Numeric(12, 2, asdecimal=False))       # still owed
+    annual_rate: Mapped[float] = mapped_column(Numeric(6, 3, asdecimal=False))   # % a year
+    monthly_payment: Mapped[float] = mapped_column(Numeric(12, 2, asdecimal=False))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
 class DismissedSuggestion(Base):
     """A repeating payment the user said is "not a subscription": don't suggest it again."""
     __tablename__ = "dismissed_suggestions"

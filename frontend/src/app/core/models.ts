@@ -482,3 +482,38 @@ export interface ExchangeRate {
   day: string;
   rate: number;
 }
+
+// ---------- Loans and the payoff plan ----------
+export interface LoanInput {
+  name: string;
+  balance: number; // still owed
+  annual_rate: number; // % a year
+  monthly_payment: number;
+}
+
+export interface Loan extends LoanInput {
+  id: number;
+  payoff_months: number | null; // with only the monthly payment (null = never)
+  covers_interest: boolean;
+}
+
+export type PayoffStrategy = 'minimum' | 'avalanche' | 'snowball';
+
+export interface StrategyResult {
+  strategy: PayoffStrategy;
+  months: number | null;
+  debt_free_on: string | null;
+  total_interest: number;
+  interest_saved: number;
+  months_saved: number | null;
+  order: string[];
+  balances: number[]; // total owed at the end of each month
+}
+
+export interface LoanPlan {
+  extra: number;
+  monthly_total: number;
+  total_owed: number;
+  strategies: StrategyResult[];
+  recommended: PayoffStrategy;
+}

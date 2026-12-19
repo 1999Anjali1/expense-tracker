@@ -308,6 +308,40 @@ class SubscriptionSuggestion(BaseModel):
     yearly_cost: float
 
 
+class LoanIn(BaseModel):
+    name: str = Field(min_length=1, max_length=60)
+    balance: float = Field(gt=0, le=100_000_000)              # still owed
+    annual_rate: float = Field(ge=0, le=100)                   # % a year, e.g. 7.5
+    monthly_payment: float = Field(gt=0, le=10_000_000)
+
+
+class LoanRead(LoanIn):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    payoff_months: int | None      # with only the monthly payment (None = never)
+    covers_interest: bool          # False: the payment is less than the monthly interest
+
+
+class StrategyResult(BaseModel):
+    strategy: Literal["minimum", "avalanche", "snowball"]
+    months: int | None             # until debt-free (None = never with these payments)
+    debt_free_on: date | None
+    total_interest: float
+    interest_saved: float          # compared with paying only the minimums
+    months_saved: int | None
+    order: list[str]               # loan names, in the order they are paid off
+    balances: list[float]          # total owed at the end of each month (for the chart)
+
+
+class LoanPlan(BaseModel):
+    extra: float                   # extra money per month on top of the payments
+    monthly_total: float           # all the monthly payments + extra
+    total_owed: float
+    strategies: list[StrategyResult]
+    recommended: Literal["minimum", "avalanche", "snowball"]
+
+
 class RecurringRun(BaseModel):
     created: int   # how many expenses were added
 

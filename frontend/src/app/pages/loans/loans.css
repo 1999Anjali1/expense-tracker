@@ -1,0 +1,26 @@
+.title { margin: 0; color: var(--blue); }
+.intro { margin: 6px 0 14px; max-width: 760px; }
+.ok-message { color: var(--ok); font-size: 13px; }
+.layout { display: grid; grid-template-columns: minmax(240px, 300px) minmax(0, 1fr); gap: 16px; align-items: start; margin-bottom: 16px; }
+.card h3 { margin: 0 0 10px; color: var(--blue); font-size: 16px; }
+.stack { display: flex; flex-direction: column; gap: 10px; }
+.stack label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; }
+.stack input { width: 100%; box-sizing: border-box; }
+.buttons { display: flex; gap: 8px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); }
+th { font-size: 12px; color: #6b7785; }
+.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.actions { white-space: nowrap; text-align: right; }
+.warn { color: var(--over); font-weight: 600; }
+.plan-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+.extra { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; }
+.extra input { width: 120px; }
+.headline { font-size: 16px; margin: 10px 0 14px; }
+.compare tr.best { background: #eaf4fd; font-weight: 600; }
+.small { font-size: 12px; }
+app-chart-view { margin-top: 16px; }
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  table { font-size: 12px; }
+}

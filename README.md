@@ -18,6 +18,7 @@ and **PostgreSQL**, with automated tests and CI/CD.
 - Dashboard with income, spending and savings, a category chart and a 12-month trend
 - Income tracking and savings rate
 - Your own categories (name, emoji icon, colour) next to the 6 built-in ones: rename, hide or delete
+- Loan and debt planner: debt-free date, avalanche vs snowball, interest saved by paying extra
 - Expenses paid in another currency (INR, USD, EUR...) converted at that day's rate
 - Calendar: what was spent and received on each day, and the bills still to come
 - Subscription finder: spots payments that come back every month and makes them recurring
@@ -123,6 +124,9 @@ GitHub Actions runs on every push:
 | GET / PUT | `/api/budget` | ✔ |
 | GET | `/api/summary?month=` | ✔ |
 | PUT / GET / DELETE | `/api/expenses/{id}/receipt` | ✔ |
+| GET / POST | `/api/loans` | ✔ |
+| PUT / DELETE | `/api/loans/{id}` | ✔ |
+| GET | `/api/loans/plan?extra=500` | ✔ |
 | GET | `/api/rates?base=INR&day=` | ✔ |
 | GET | `/api/reports/calendar?month=` | ✔ |
 | GET | `/api/recurring/suggestions` | ✔ |
@@ -202,6 +206,11 @@ docker-compose.yml  app + PostgreSQL
   category is refused). Names are unique per user ignoring case, cannot copy a built-in name,
   and cannot contain URL characters (`/ \ ? # %`). Hidden categories are not offered when adding
   expenses but keep their history. Shared household expenses use only the built-in categories.
+- **Loan planner:** a pure function simulates month by month, in cents: interest is added,
+  the monthly payments are made, then the extra money goes to the target loan, the highest
+  rate first (avalanche, least interest) or the smallest balance first (snowball, quick wins).
+  A paid-off loan's payment rolls over to the next one. It is checked against the textbook
+  loan formula, and a payment that does not even cover the interest is flagged as "never".
 - **Multi-currency:** `amount` is always stored in the user's own currency, so every report,
   budget and chart keeps working; an expense paid abroad also keeps `original_amount`,
   `original_currency` and `exchange_rate`. The day's rate comes from the free currency-api

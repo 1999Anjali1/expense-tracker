@@ -3,7 +3,7 @@ import { Chart, ChartConfiguration, registerables } from 'chart.js';
 
 Chart.register(...registerables);
 
-export type AnyChartConfig = ChartConfiguration<'doughnut'> | ChartConfiguration<'bar'>;
+export type AnyChartConfig = ChartConfiguration<'doughnut'> | ChartConfiguration<'bar'> | ChartConfiguration<'line'>;
 
 /**
  * Wraps the Chart.js library in an Angular component.

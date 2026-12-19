@@ -29,6 +29,7 @@ from app.routers import (
     household,
     imports,
     income,
+    loans,
     rates,
     receipts,
     recurring,
@@ -74,6 +75,7 @@ app.include_router(receipts.router)
 app.include_router(rates.router)
 app.include_router(accounts.router)
 app.include_router(income.router)
+app.include_router(loans.router)
 app.include_router(goals.router)
 app.include_router(household.router)
 app.include_router(imports.router)

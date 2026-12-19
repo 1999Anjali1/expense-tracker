@@ -1,0 +1,119 @@
+<h2 class="title">Loans &amp; debt planner</h2>
+<p class="muted intro">
+  Add what you still owe. See when you will be debt-free, and how much interest you save by paying a little extra
+  each month.
+</p>
+
+@if (message()) {
+  <p class="ok-message" role="status">{{ message() }}</p>
+}
+@if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+}
+
+<div class="layout">
+  <section class="card">
+    <h3>{{ editing() ? 'Edit "' + editing()?.name + '"' : 'Add a loan or debt' }}</h3>
+    <form [formGroup]="form" (ngSubmit)="save()" class="stack">
+      <label>Name <input formControlName="name" placeholder="e.g. Car loan" maxlength="60" /></label>
+      <label>Still owed <input type="number" formControlName="balance" min="0.01" step="0.01" /></label>
+      <label>Interest rate (% a year) <input type="number" formControlName="annual_rate" min="0" max="100" step="0.01" /></label>
+      <label>Monthly payment <input type="number" formControlName="monthly_payment" min="0.01" step="0.01" /></label>
+      @if (form.touched && form.invalid) {
+        <p class="error">Fill in a name, and amounts above 0 (the rate can be 0).</p>
+      }
+      <div class="buttons">
+        <button type="submit">{{ editing() ? 'Save' : 'Add loan' }}</button>
+        @if (editing()) {
+          <button type="button" class="secondary" (click)="cancel()">Cancel</button>
+        }
+      </div>
+    </form>
+  </section>
+
+  <section class="card" aria-label="Your loans">
+    <h3>Your loans</h3>
+    @if (loans().length === 0) {
+      <p class="muted">No loans yet. Add one to see your plan.</p>
+    } @else {
+      <table>
+        <thead>
+          <tr><th>Loan</th><th class="num">Still owed</th><th class="num">Rate</th><th class="num">Monthly</th><th>Paid off in</th><th></th></tr>
+        </thead>
+        <tbody>
+          @for (loan of loans(); track loan.id) {
+            <tr>
+              <td>{{ loan.name }}</td>
+              <td class="num">{{ loan.balance | money }}</td>
+              <td class="num">{{ loan.annual_rate }}%</td>
+              <td class="num">{{ loan.monthly_payment | money }}</td>
+              <td [class.warn]="!loan.covers_interest">
+                @if (loan.covers_interest) {
+                  {{ duration(loan.payoff_months) }}
+                } @else {
+                  ⚠ never: the payment is less than the interest
+                }
+              </td>
+              <td class="actions">
+                <button type="button" class="link" (click)="edit(loan)">Edit</button>
+                <button type="button" class="danger" (click)="remove(loan)">Delete</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </section>
+</div>
+
+@if (plan(); as plan) {
+  @if (loans().length) {
+    <section class="card plan" aria-label="Payoff plan">
+      <div class="plan-head">
+        <h3>Your plan</h3>
+        <label class="extra">
+          Extra money per month
+          <input type="number" min="0" step="50" [ngModel]="extra()" (ngModelChange)="setExtra($event)" aria-label="Extra money per month" />
+        </label>
+      </div>
+      <p class="muted">You owe {{ plan.total_owed | money }} and pay {{ plan.monthly_total | money }} a month in total.</p>
+
+      @if (best(); as best) {
+        <p class="headline">
+          @if (best.months !== null) {
+            🎉 Debt-free in <strong>{{ monthName(best.debt_free_on) }}</strong> ({{ duration(best.months) }})
+            @if (best.strategy !== 'minimum') {
+              with <strong>{{ names[best.strategy] }}</strong>, saving <strong>{{ best.interest_saved | money }}</strong> of interest.
+            }
+          } @else {
+            ⚠ With these payments the debt is never paid off. Pay more each month.
+          }
+        </p>
+      }
+
+      <table class="compare">
+        <thead>
+          <tr><th>Way to pay</th><th>Debt-free</th><th class="num">Interest</th><th class="num">Saved</th><th>Order</th></tr>
+        </thead>
+        <tbody>
+          @for (s of plan.strategies; track s.strategy) {
+            <tr [class.best]="s.strategy === plan.recommended && plan.extra > 0">
+              <td>{{ names[s.strategy] }}</td>
+              <td>{{ s.months === null ? 'never' : monthName(s.debt_free_on) }}</td>
+              <td class="num">{{ s.total_interest | money }}</td>
+              <td class="num">{{ s.interest_saved ? (s.interest_saved | money) : '–' }}</td>
+              <td class="muted small">{{ s.order.join(' → ') }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      @if (plan.extra === 0) {
+        <p class="muted small">Type an amount in "Extra money per month" to compare avalanche and snowball.</p>
+      }
+
+      @if (chart(); as config) {
+        <app-chart-view [config]="config" label="Debt left, month by month" />
+      }
+    </section>
+  }
+}
