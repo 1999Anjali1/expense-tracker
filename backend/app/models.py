@@ -121,6 +121,18 @@ class Receipt(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
+class ExchangeRate(Base):
+    """A day's exchange rate, saved once so the same day is never downloaded again."""
+    __tablename__ = "exchange_rates"
+    __table_args__ = (UniqueConstraint("base", "quote", "day", name="uq_exchange_rates_pair_day"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    base: Mapped[str] = mapped_column(String(3))      # 1 base = rate quote (1 INR = 0.0437 QAR)
+    quote: Mapped[str] = mapped_column(String(3))
+    day: Mapped[date] = mapped_column(Date)
+    rate: Mapped[float] = mapped_column(Numeric(18, 8, asdecimal=False))
+
+
 class Expense(Base):
     __tablename__ = "expenses"
 
@@ -134,6 +146,13 @@ class Expense(Base):
     account_id: Mapped[int | None] = mapped_column(
         ForeignKey("accounts.id", ondelete="SET NULL"), nullable=True, index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    # Paid in another currency (e.g. INR 1,000 on a trip): the original amount and the rate.
+    # `amount` above is always in the user's own currency, so every report keeps working.
+    original_amount: Mapped[float | None] = mapped_column(Numeric(12, 2, asdecimal=False),
+                                                          nullable=True)
+    original_currency: Mapped[str | None] = mapped_column(String(3), nullable=True)
+    exchange_rate: Mapped[float | None] = mapped_column(Numeric(18, 8, asdecimal=False),
+                                                        nullable=True)
     # Parts of ONE receipt split across categories share this id (None = a normal expense).
     # Each part is a normal expense, so totals, budgets and reports need no changes.
     split_id: Mapped[str | None] = mapped_column(String(32), nullable=True, index=True)

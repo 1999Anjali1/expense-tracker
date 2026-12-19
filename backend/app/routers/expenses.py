@@ -10,7 +10,7 @@ from app.models import Expense
 from app.routers.accounts import check_accounts
 from app.routers.categories import check_categories
 from app.schemas import ExpenseCreate, ExpensePage, ExpenseRead, ExpenseUpdate
-from app.services import expense_service
+from app.services import expense_service, rate_service
 
 router = APIRouter(prefix="/api/expenses", tags=["expenses"])
 
@@ -83,7 +83,16 @@ def read_expense(expense: FoundExpense):
 def create_expense(data: ExpenseCreate, user: CurrentUser, db: DbSession):
     check_accounts(db, user.id, data.account_id)
     check_categories(db, user.id, data.category)
+    convert_currency(db, data, user.currency)
     return expense_service.create_expense(db, user.id, data)
+
+
+def convert_currency(db: DbSession, data: ExpenseCreate | ExpenseUpdate, home: str) -> None:
+    """Paid in another currency: work out the amount in the user's own currency."""
+    try:
+        rate_service.convert(db, data, home)
+    except rate_service.RateUnavailable as error:
+        raise HTTPException(status_code=503, detail=str(error)) from None
 
 
 @router.put("/{expense_id}", response_model=ExpenseRead)
@@ -91,6 +100,7 @@ def update_expense(data: ExpenseUpdate, expense: FoundExpense, user: CurrentUser
                    db: DbSession):
     check_accounts(db, user.id, data.account_id)
     check_categories(db, user.id, data.category)
+    convert_currency(db, data, user.currency)
     return expense_service.update_expense(db, expense, data)
 
 

@@ -129,3 +129,5 @@ app-receipt-viewer { display: block; margin-bottom: 16px; }
 .scan-note { background: #e9f6f0; border-radius: 8px; padding: 8px 12px; margin-bottom: 12px; font-size: 13px; }
 .scan-note p { margin: 0; }
 .scan-note pre { white-space: pre-wrap; max-height: 200px; overflow: auto; background: #fff; padding: 8px; border-radius: 6px; font-size: 12px; }
+
+.paid-in { display: block; font-size: 11px; color: #6b7785; font-weight: 400; }

@@ -29,6 +29,7 @@ from app.routers import (
     household,
     imports,
     income,
+    rates,
     receipts,
     recurring,
     reports,
@@ -70,6 +71,7 @@ app.include_router(auth.router)
 app.include_router(splits.router)       # before expenses: /api/expenses/splits/...
 app.include_router(expenses.router)
 app.include_router(receipts.router)
+app.include_router(rates.router)
 app.include_router(accounts.router)
 app.include_router(income.router)
 app.include_router(goals.router)

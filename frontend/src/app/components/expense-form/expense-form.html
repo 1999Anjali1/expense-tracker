@@ -1,10 +1,39 @@
 <form [formGroup]="form" (ngSubmit)="submit()">
-  <input type="number" formControlName="amount" min="0.01" step="0.01" aria-label="Amount" />
+  <div class="money">
+    <input type="number" formControlName="amount" min="0.01" step="0.01"
+           [attr.aria-label]="foreign() ? 'Amount in ' + form.controls.currency.value : 'Amount'" />
+    <select formControlName="currency" aria-label="Currency" class="currency">
+      @for (c of currencies; track c) {
+        <option [value]="c">{{ c }}</option>
+      }
+    </select>
+  </div>
   <select formControlName="category" aria-label="Category">
     @for (category of options(); track category) {
       <option [value]="category">{{ category }}</option>
     }
   </select>
+  @if (foreign()) {
+    <div class="full rate" role="group" aria-label="Conversion">
+      <label>
+        1 {{ form.controls.currency.value }} =
+        <input type="number" formControlName="rate" min="0" step="any" aria-label="Exchange rate" />
+        {{ home() }}
+      </label>
+      <span class="converted" role="status">
+        @if (rateLoading()) {
+          Getting the rate…
+        } @else if (converted() !== null) {
+          = <strong>{{ converted() | money }}</strong>
+        }
+      </span>
+      @if (rateError()) {
+        <small class="error">{{ rateError() }}</small>
+      } @else {
+        <small class="muted">The rate of that day is filled in; change it to your bank's rate if you like.</small>
+      }
+    </div>
+  }
   <input class="full" formControlName="description" placeholder="Description" maxlength="100" />
   <input type="date" formControlName="spent_on" aria-label="Date" />
   <select formControlName="account_id" aria-label="Account">
@@ -14,13 +43,15 @@
     }
   </select>
   <input class="full" formControlName="tags" placeholder="Tags (optional), e.g. trip-india, work" aria-label="Tags" />
-  <button type="submit" [disabled]="saving()">
+  <button type="submit" [disabled]="saving() || rateLoading()">
     {{ expense() ? 'Save changes' : 'Add' }}
   </button>
   @if (expense()) {
     <button type="button" class="secondary full" (click)="cancelled.emit()">Cancel editing</button>
   }
-  @if (form.touched && form.invalid) {
-    <p class="error full">Amount must be above 0 and a description is required.</p>
+  @if (form.touched && (form.invalid || (foreign() && !form.controls.rate.value))) {
+    <p class="error full">
+      Amount must be above 0 and a description is required{{ foreign() ? ', and the exchange rate' : '' }}.
+    </p>
   }
 </form>

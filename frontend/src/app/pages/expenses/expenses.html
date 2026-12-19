@@ -150,7 +150,14 @@
               <button type="button" class="tag" (click)="setTag(t)" [title]="'Show only #' + t">#{{ t }}</button>
             }
           </td>
-            <td class="num">{{ expense.amount | money }}</td>
+            <td class="num">
+              {{ expense.amount | money }}
+              @if (expense.original_currency) {
+                <small class="paid-in" [title]="'1 ' + expense.original_currency + ' = ' + expense.exchange_rate">
+                  {{ expense.original_currency }} {{ expense.original_amount?.toFixed(2) }}
+                </small>
+              }
+            </td>
             <td class="actions">
               <button type="button" class="link receipt" (click)="openReceipt(expense)"
                       [title]="expense.has_receipt ? 'View the receipt' : 'Attach a receipt'"

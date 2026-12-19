@@ -18,6 +18,7 @@ and **PostgreSQL**, with automated tests and CI/CD.
 - Dashboard with income, spending and savings, a category chart and a 12-month trend
 - Income tracking and savings rate
 - Your own categories (name, emoji icon, colour) next to the 6 built-in ones: rename, hide or delete
+- Expenses paid in another currency (INR, USD, EUR...) converted at that day's rate
 - Calendar: what was spent and received on each day, and the bills still to come
 - Subscription finder: spots payments that come back every month and makes them recurring
 - Scan a receipt: the shop, total and date are read (OCR) and filled in for you
@@ -122,6 +123,7 @@ GitHub Actions runs on every push:
 | GET / PUT | `/api/budget` | ✔ |
 | GET | `/api/summary?month=` | ✔ |
 | PUT / GET / DELETE | `/api/expenses/{id}/receipt` | ✔ |
+| GET | `/api/rates?base=INR&day=` | ✔ |
 | GET | `/api/reports/calendar?month=` | ✔ |
 | GET | `/api/recurring/suggestions` | ✔ |
 | POST | `/api/recurring/suggestions/{key}/accept` or `/dismiss` | ✔ |
@@ -200,6 +202,12 @@ docker-compose.yml  app + PostgreSQL
   category is refused). Names are unique per user ignoring case, cannot copy a built-in name,
   and cannot contain URL characters (`/ \ ? # %`). Hidden categories are not offered when adding
   expenses but keep their history. Shared household expenses use only the built-in categories.
+- **Multi-currency:** `amount` is always stored in the user's own currency, so every report,
+  budget and chart keeps working; an expense paid abroad also keeps `original_amount`,
+  `original_currency` and `exchange_rate`. The day's rate comes from the free currency-api
+  (no key; dated daily files, QAR included) with its documented fallback address, and is saved
+  in `exchange_rates`, so a pair is downloaded at most once per day. The user can type their
+  bank's rate instead; if no rate can be found, the API says so (503) and the form asks for it.
 - **Calendar:** one request per month. Two `GROUP BY` day queries (expenses, income) fill every
   day; a day's colour shows how much was spent compared with the busiest day. A recurring
   expense shows as a 🔔 bill only on days it has not been added yet; once added it is a normal

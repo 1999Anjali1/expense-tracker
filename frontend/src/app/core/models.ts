@@ -32,6 +32,10 @@ export interface Expense {
   tags: string[]; // e.g. ["trip-india", "work"], A-Z
   split_id: string | null; // set when it is one part of a split receipt
   has_receipt: boolean; // a receipt photo / PDF is attached
+  // Paid in another currency: what was paid, in what, and the rate (`amount` is converted)
+  original_amount: number | null; // e.g. 1000
+  original_currency: Currency | null; // e.g. "INR"
+  exchange_rate: number | null; // e.g. 0.0437 (1 INR = 0.0437 QAR)
 }
 
 export type ExpenseInput = Omit<Expense, 'id' | 'split_id' | 'has_receipt'>;
@@ -122,7 +126,7 @@ export type Currency = 'QAR' | 'AED' | 'SAR' | 'KWD' | 'BHD' | 'OMR' | 'INR' | '
 export interface User {
   id: number;
   email: string;
-  currency: Currency; // shown next to amounts (display only, no conversion)
+  currency: Currency; // your own currency: every amount is in it (others are converted)
   bill_reminders: boolean; // email a few days before recurring expenses are due
   totp_enabled: boolean; // two-factor login is on
 }
@@ -469,4 +473,12 @@ export interface CalendarMonth {
   total_income: number;
   bills_total: number;
   busiest_day: number;
+}
+
+/** 1 base = rate quote on that day. */
+export interface ExchangeRate {
+  base: Currency;
+  quote: Currency;
+  day: string;
+  rate: number;
 }

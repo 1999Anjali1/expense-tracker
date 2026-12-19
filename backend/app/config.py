@@ -36,6 +36,12 @@ class Settings(BaseSettings):
     # Shared demo logins: others must not be able to lock them (password, 2FA, deleting)
     demo_emails: list[str] = ["demo@example.com", "partner@example.com"]
 
+    # ---- Exchange rates (free, no key; daily rates since 2024) ----
+    exchange_rates_urls: str = (
+        "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@{day}/v1/currencies/{base}.json,"
+        "https://{day}.currency-api.pages.dev/v1/currencies/{base}.json"
+    )
+
     # ---- Reading receipts (OCR with Tesseract) ----
     ocr_languages: str = "eng"     # e.g. "eng+ara" if the Arabic language pack is installed
 

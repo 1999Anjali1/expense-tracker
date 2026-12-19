@@ -4,9 +4,23 @@ from datetime import date, datetime
 from enum import StrEnum
 from typing import Annotated, Literal, get_args
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints, field_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    EmailStr,
+    Field,
+    StringConstraints,
+    field_validator,
+    model_validator,
+)
 
 from app.models import AccountKind, Category, IncomeSource
+
+# The currencies the app knows: the user's own currency (every amount is stored in it),
+# and the currency of an expense paid abroad (converted on the day it was paid).
+Currency = Literal["QAR", "AED", "SAR", "KWD", "BHD", "OMR", "INR", "USD", "EUR", "GBP"]
+CURRENCIES: tuple[str, ...] = get_args(Currency)
+
 
 # A category name: a built-in one ("Food") or one the user made ("Kids school").
 # The routers check that it really exists for this user.
@@ -84,6 +98,17 @@ def clean_tag(value: str) -> str:
 
 class TaggedExpense(ExpenseBase):
     tags: list[str] = Field(default_factory=list, max_length=10)
+    # Paid in another currency: send the original amount and currency. The rate is looked up
+    # for the day (or send your own, e.g. your bank's), and `amount` is worked out from them.
+    original_currency: Currency | None = None
+    original_amount: float | None = Field(default=None, gt=0, le=100_000_000)
+    exchange_rate: float | None = Field(default=None, gt=0, le=1_000_000)
+
+    @model_validator(mode="after")
+    def original_needs_both(self):
+        if (self.original_currency is None) != (self.original_amount is None):
+            raise ValueError("Send both original_currency and original_amount (or neither)")
+        return self
 
     @field_validator("tags")
     @classmethod
@@ -109,9 +134,19 @@ class ExpenseRead(ExpenseBase):
     tags: list[str] = []
     split_id: str | None = None   # set when this expense is one part of a split receipt
     has_receipt: bool = False     # a receipt photo / PDF is attached
+    original_amount: float | None = None      # e.g. 1000 (when paid in another currency)
+    original_currency: str | None = None      # e.g. "INR"
+    exchange_rate: float | None = None        # e.g. 0.0437 (1 INR = 0.0437 QAR)
 
 
 # ---------- Split one receipt across categories ----------
+class RateRead(BaseModel):
+    base: str
+    quote: str
+    day: date
+    rate: float       # 1 base = rate quote
+
+
 class SplitPart(BaseModel):
     category: CategoryName
     amount: float = Field(gt=0, le=1_000_000)
@@ -310,11 +345,6 @@ class UserCreate(BaseModel):
     @classmethod
     def lowercase_email(cls, value: str) -> str:
         return value.lower()
-
-
-# Shown next to amounts. Display only: the numbers are NOT converted between currencies.
-Currency = Literal["QAR", "AED", "SAR", "KWD", "BHD", "OMR", "INR", "USD", "EUR", "GBP"]
-CURRENCIES: tuple[str, ...] = get_args(Currency)
 
 
 class UserRead(BaseModel):
