@@ -9,7 +9,7 @@ form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .date { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; }
 form button[type='submit'] { align-self: end; }
 .ok-message { color: var(--ok); font-size: 13px; }
-.banner { background: #fdecea; padding: 10px; border-radius: 8px; }
+.banner { background: var(--bad-soft); padding: 10px; border-radius: 8px; }
 .card:has(table) { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-size: 14px; }
 th { text-align: left; background: var(--light); padding: 9px; color: var(--blue); white-space: nowrap; }
@@ -17,10 +17,10 @@ td { padding: 9px; border-bottom: 1px solid var(--border); }
 .num { text-align: right; font-variant-numeric: tabular-nums; }
 .actions { white-space: nowrap; text-align: right; }
 .chip { background: var(--light); color: var(--blue); border-radius: 10px; padding: 2px 8px; font-size: 12px; }
-.status { font-size: 12px; border-radius: 10px; padding: 2px 8px; background: #eceff1; color: #455a64; }
-.status.on { background: #e8f5e9; color: var(--ok); }
-tr.paused td { color: #888; }
-tr.editing { background: #fff8e1; }
+.status { font-size: 12px; border-radius: 10px; padding: 2px 8px; background: var(--soft); color: var(--text-2); }
+.status.on { background: var(--ok-soft); color: var(--ok); }
+tr.paused td { color: var(--muted-text); }
+tr.editing { background: var(--warn-soft); }
 .empty { text-align: center; padding: 24px; }
 @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
 

@@ -1,5 +1,7 @@
-import { Component, ElementRef, OnDestroy, effect, input, viewChild } from '@angular/core';
+import { Component, ElementRef, OnDestroy, effect, inject, input, viewChild } from '@angular/core';
 import { Chart, ChartConfiguration, registerables } from 'chart.js';
+
+import { ThemeService } from '../../core/theme.service';
 
 Chart.register(...registerables);
 
@@ -21,9 +23,16 @@ export class ChartView implements OnDestroy {
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
   private chart: Chart | null = null;
 
+  private readonly themes = inject(ThemeService);
+
   constructor() {
     effect(() => {
       const config = this.config();
+      // Text and grid lines that can be read on the current theme (redrawn when it changes)
+      const dark = this.themes.theme() === 'dark';
+      Chart.defaults.color = dark ? '#c4cfd9' : '#444444';
+      Chart.defaults.borderColor = dark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(0, 0, 0, 0.1)';
+      Chart.defaults.elements.arc.borderColor = dark ? '#17212b' : '#ffffff'; // between slices
       this.chart?.destroy(); // remove the old chart before drawing the new one
       this.chart = new Chart(this.canvas().nativeElement, config as ChartConfiguration);
     });

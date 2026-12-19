@@ -1,11 +1,16 @@
 <header class="topbar">
   <h1>Smart Expense Tracker</h1>
-  @if (auth.isLoggedIn()) {
-    <div class="user">
+  <div class="user">
+    <button type="button" class="theme" (click)="themes.toggle()"
+            [attr.aria-label]="themes.theme() === 'dark' ? 'Use light theme' : 'Use dark theme'"
+            [title]="themes.theme() === 'dark' ? 'Light theme' : 'Dark theme'">
+      {{ themes.theme() === 'dark' ? '☀️' : '🌙' }}
+    </button>
+    @if (auth.isLoggedIn()) {
       <a routerLink="/settings" class="email" title="Settings">{{ auth.user()?.email }}</a>
       <button type="button" class="secondary" (click)="auth.logout()">Log out</button>
-    </div>
-  }
+    }
+  </div>
 </header>
 
 <main>

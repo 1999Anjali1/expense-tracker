@@ -28,8 +28,8 @@ describe('chart helpers', () => {
     const colors = trendChartConfig(trend, 1000).data.datasets[0].backgroundColor as string[];
     expect(colors[0]).not.toBe(colors[1]);
     expect(trendChartConfig(trend, null).data.datasets[0].backgroundColor).toEqual([
-      '#1f4e79',
-      '#1f4e79',
+      '#2e86de',
+      '#2e86de',
     ]);
   });
 

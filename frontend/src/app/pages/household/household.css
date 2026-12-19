@@ -8,7 +8,7 @@
 .chip { font-size: 11px; background: var(--light); color: var(--blue); border-radius: 10px; padding: 2px 8px; }
 .role { font-size: 12px; }
 .ok-message { color: var(--ok); font-size: 13px; }
-.banner { background: #fdecea; padding: 10px; border-radius: 8px; }
+.banner { background: var(--bad-soft); padding: 10px; border-radius: 8px; }
 .card { margin-bottom: 16px; }
 .card h3 { margin: 0 0 12px; color: var(--blue); font-size: 16px; }
 h4 { margin: 16px 0 8px; font-size: 14px; color: var(--blue); }

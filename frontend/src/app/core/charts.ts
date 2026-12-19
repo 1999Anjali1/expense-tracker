@@ -6,13 +6,13 @@ import { CategoryTotal, Currency, TrendMonth } from './models';
 export const CATEGORY_COLORS: Record<string, string> = {
   Food: '#2e86de',
   Transport: '#10ac84',
-  Bills: '#1f4e79',
+  Bills: '#3d6fb6',
   Shopping: '#ee5253',
   Health: '#ff9f43',
   Other: '#8395a7',
 };
 
-const BLUE = '#1f4e79';
+const BLUE = '#2e86de'; // readable on light and dark backgrounds
 const RED = '#c62828';
 const GREEN = '#2e7d32';
 

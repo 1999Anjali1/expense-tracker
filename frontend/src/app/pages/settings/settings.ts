@@ -12,6 +12,7 @@ import {
 import { errorMessage } from '../../core/api-error';
 import { AuthService } from '../../core/auth.service';
 import { BackupService } from '../../core/backup.service';
+import { ThemeChoice, ThemeService } from '../../core/theme.service';
 import { downloadBlob } from '../../core/report.service';
 import { describeDevice } from '../../core/device';
 import { Currency, Session, TwoFactorSetup } from '../../core/models';
@@ -32,6 +33,14 @@ function newPasswordsMatch(group: AbstractControl): ValidationErrors | null {
 export class SettingsPage implements OnInit {
   protected readonly auth = inject(AuthService);
   private readonly fb = inject(FormBuilder).nonNullable;
+
+  // ---- Appearance ----
+  protected readonly themes = inject(ThemeService);
+  protected readonly themeOptions: { value: ThemeChoice; label: string }[] = [
+    { value: 'system', label: '🖥 System' },
+    { value: 'light', label: '☀️ Light' },
+    { value: 'dark', label: '🌙 Dark' },
+  ];
 
   // ---- Backup ----
   private readonly backups = inject(BackupService);

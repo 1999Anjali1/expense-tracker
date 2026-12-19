@@ -7,7 +7,7 @@ h4 { margin: 16px 0 8px; font-size: 14px; color: var(--blue); }
 .part { display: grid; grid-template-columns: minmax(0, 1fr) 140px auto auto; gap: 8px; align-items: center; }
 .part input, .part select { width: 100%; box-sizing: border-box; }
 .add { margin-top: 6px; }
-.status { font-size: 13px; margin: 12px 0 4px; color: #8a6d00; }
+.status { font-size: 13px; margin: 12px 0 4px; color: var(--warn-text); }
 .status.ok { color: var(--ok); }
 .status.bad { color: var(--over); }
 .buttons { display: flex; gap: 8px; margin-top: 10px; }

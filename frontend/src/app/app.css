@@ -1,6 +1,6 @@
 .topbar {
-  background: var(--blue);
-  color: white;
+  background: var(--primary);
+  color: var(--on-primary);
   padding: 14px 28px;
   display: flex;
   align-items: center;
@@ -21,5 +21,7 @@ main {
   margin: 24px auto;
   padding: 0 16px;
 }
-.email { color: white; text-decoration: none; }
+.email { color: var(--on-primary); text-decoration: none; }
 .email:hover { text-decoration: underline; }
+.theme { background: transparent; border: 1px solid rgba(255, 255, 255, 0.4); padding: 6px 10px; font-size: 16px; line-height: 1; }
+.theme:hover { background: rgba(255, 255, 255, 0.12); }

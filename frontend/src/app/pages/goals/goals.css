@@ -8,19 +8,19 @@ form label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; f
 form input { width: 100%; min-width: 0; box-sizing: border-box; }
 .buttons { display: flex; gap: 8px; }
 .ok-message { color: var(--ok); font-size: 13px; }
-.banner { background: #fdecea; padding: 10px; border-radius: 8px; }
+.banner { background: var(--bad-soft); padding: 10px; border-radius: 8px; }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; align-items: start; }
 .goal header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
-.chip { font-size: 12px; border-radius: 10px; padding: 2px 8px; background: #e3f2fd; color: var(--blue); white-space: nowrap; }
-.chip[data-status='ACHIEVED'] { background: #e8f5e9; color: var(--ok); }
-.chip[data-status='OVERDUE'] { background: #fff3e0; color: #8a5300; }
-.bar { height: 14px; background: #e9edf2; border-radius: 7px; overflow: hidden; }
-.fill { height: 100%; background: var(--blue); border-radius: 7px; transition: width 0.4s; }
+.chip { font-size: 12px; border-radius: 10px; padding: 2px 8px; background: var(--light); color: var(--blue); white-space: nowrap; }
+.chip[data-status='ACHIEVED'] { background: var(--ok-soft); color: var(--ok); }
+.chip[data-status='OVERDUE'] { background: var(--warn-soft); color: var(--warn-text); }
+.bar { height: 14px; background: var(--soft); border-radius: 7px; overflow: hidden; }
+.fill { height: 100%; background: var(--primary); border-radius: 7px; transition: width 0.4s; }
 .goal[data-status='ACHIEVED'] .fill { background: var(--ok); }
 .goal[data-status='OVERDUE'] .fill { background: var(--warn); }
 .numbers { margin: 10px 0 4px; font-size: 15px; display: flex; gap: 6px; align-items: baseline; }
 .percent { margin-left: auto; font-weight: 700; color: var(--blue); }
-.plan { font-size: 13px; color: #444; margin: 0 0 12px; min-height: 18px; }
+.plan { font-size: 13px; color: var(--text-2); margin: 0 0 12px; min-height: 18px; }
 .move { display: flex; gap: 8px; }
 .move input { flex: 1; min-width: 0; }
 .links { display: flex; gap: 14px; margin-top: 10px; }

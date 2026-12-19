@@ -9,10 +9,13 @@
 <!-- Currency -->
 <section class="card">
   <h3>Currency</h3>
-  <p class="muted">The currency shown next to every amount. Amounts are not converted, only the label changes.</p>
+  <p class="muted">
+    Your own currency: every amount is kept in it, and expenses paid abroad are converted to it.
+    Changing it only changes the label of the amounts you already have (they are not converted).
+  </p>
   <label class="inline">
     Show amounts in
-    <select [ngModel]="auth.currency()" (ngModelChange)="changeCurrency($event)" aria-label="Currency">
+    <select [ngModel]="auth.currency()" (ngModelChange)="changeCurrency($event)" aria-label="Your currency">
       @for (code of currencies(); track code) {
         <option [value]="code">{{ code }}</option>
       }
@@ -21,6 +24,20 @@
   @if (currencyMessage()) {
     <p class="ok-message">{{ currencyMessage() }}</p>
   }
+</section>
+
+<section class="card" aria-label="Appearance">
+  <h3>Appearance</h3>
+  <p class="muted">Kept on this device. "System" follows your phone or computer (for example dark at night).</p>
+  <div class="themes" role="radiogroup" aria-label="Theme">
+    @for (option of themeOptions; track option.value) {
+      <label class="check">
+        <input type="radio" name="theme" [value]="option.value" [checked]="themes.choice() === option.value"
+               (change)="themes.set(option.value)" />
+        {{ option.label }}
+      </label>
+    }
+  </div>
 </section>
 
 <!-- Email -->

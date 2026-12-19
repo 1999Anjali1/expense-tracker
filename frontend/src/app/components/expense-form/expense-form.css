@@ -21,7 +21,7 @@ form {
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 12px;
-  background: #f1f6fc;
+  background: var(--light);
   border-radius: 8px;
   padding: 8px 10px;
   font-size: 13px;

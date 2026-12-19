@@ -18,6 +18,7 @@ and **PostgreSQL**, with automated tests and CI/CD.
 - Dashboard with income, spending and savings, a category chart and a 12-month trend
 - Income tracking and savings rate
 - Your own categories (name, emoji icon, colour) next to the 6 built-in ones: rename, hide or delete
+- Dark mode: light, dark, or follow the device
 - Full backup: download all your data as one JSON file, and restore it
 - Loan and debt planner: debt-free date, avalanche vs snowball, interest saved by paying extra
 - Expenses paid in another currency (INR, USD, EUR...) converted at that day's rate
@@ -209,6 +210,11 @@ docker-compose.yml  app + PostgreSQL
   category is refused). Names are unique per user ignoring case, cannot copy a built-in name,
   and cannot contain URL characters (`/ \ ? # %`). Hidden categories are not offered when adding
   expenses but keep their history. Shared household expenses use only the built-in categories.
+- **Dark mode:** every colour is a CSS variable in `styles.css`; `data-theme="dark"` on `<html>`
+  gives them other values, so no component needs theme code. The choice (system / light /
+  dark) is kept per device in localStorage; "system" follows `prefers-color-scheme` live.
+  A tiny script in `index.html` sets the theme before Angular starts, so a dark screen never
+  flashes white. Charts redraw with readable text and grid colours when the theme changes.
 - **Full backup:** one versioned JSON file (`"format"`, `"version": 1`) with every table of
   the user, keeping the links (accounts, tags, split receipts, goal contributions). Not in it:
   login data, receipt photos and the household. Restoring needs the password, validates the

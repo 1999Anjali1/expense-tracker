@@ -41,7 +41,7 @@
   font-size: 14px;
 }
 .banner {
-  background: #fdecea;
+  background: var(--bad-soft);
   padding: 10px;
   border-radius: 8px;
 }
@@ -92,7 +92,7 @@ th.num .sort {
   font-size: 12px;
 }
 tr.editing {
-  background: #fff8e1;
+  background: var(--warn-soft);
 }
 tbody.faded {
   opacity: 0.5;
@@ -109,25 +109,25 @@ tbody.faded {
   margin-top: 14px;
   font-size: 14px;
 }
-.account-tag { display: inline-block; margin-left: 6px; font-size: 11px; color: #555; background: #eef2f6; border-radius: 8px; padding: 1px 6px; }
+.account-tag { display: inline-block; margin-left: 6px; font-size: 11px; color: var(--text-2); background: var(--soft); border-radius: 8px; padding: 1px 6px; }
 
-.tag { margin-left: 4px; font-size: 11px; color: #6c3483; background: #f4ecf7; border: 0; border-radius: 8px; padding: 1px 6px; cursor: pointer; }
-.tag:hover { background: #e8daef; }
-.tag-filter { display: inline-flex; align-items: center; gap: 2px; font-size: 13px; color: #6c3483; background: #f4ecf7; border-radius: 8px; padding: 2px 4px 2px 8px; }
+.tag { margin-left: 4px; font-size: 11px; color: var(--tag-text); background: var(--tag-soft); border: 0; border-radius: 8px; padding: 1px 6px; cursor: pointer; }
+.tag:hover { background: var(--tag-soft); }
+.tag-filter { display: inline-flex; align-items: center; gap: 2px; font-size: 13px; color: var(--tag-text); background: var(--tag-soft); border-radius: 8px; padding: 2px 4px 2px 8px; }
 
 .head-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
 .hint { margin: -4px 0 12px; font-size: 13px; }
-.split { margin-left: 4px; font-size: 11px; color: #0b6e4f; background: #e3f4ec; border: 0; border-radius: 8px; padding: 1px 6px; cursor: pointer; }
+.split { margin-left: 4px; font-size: 11px; color: var(--ok-text); background: var(--ok-soft); border: 0; border-radius: 8px; padding: 1px 6px; cursor: pointer; }
 
 .receipt { font-size: 16px; padding: 0 4px; }
 app-receipt-viewer { display: block; margin-bottom: 16px; }
 
-.scan-button { display: inline-flex; align-items: center; background: #0b6e4f; color: #fff; border-radius: 8px; padding: 8px 14px; font-size: 14px; font-weight: 600; cursor: pointer; }
+.scan-button { display: inline-flex; align-items: center; background: var(--green-button); color: var(--on-primary); border-radius: 8px; padding: 8px 14px; font-size: 14px; font-weight: 600; cursor: pointer; }
 .scan-button.busy { opacity: 0.7; cursor: wait; }
 .scan-button input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .scan-button:focus-within { outline: 2px solid var(--blue); outline-offset: 2px; }
-.scan-note { background: #e9f6f0; border-radius: 8px; padding: 8px 12px; margin-bottom: 12px; font-size: 13px; }
+.scan-note { background: var(--ok-soft); border-radius: 8px; padding: 8px 12px; margin-bottom: 12px; font-size: 13px; }
 .scan-note p { margin: 0; }
-.scan-note pre { white-space: pre-wrap; max-height: 200px; overflow: auto; background: #fff; padding: 8px; border-radius: 6px; font-size: 12px; }
+.scan-note pre { white-space: pre-wrap; max-height: 200px; overflow: auto; background: var(--card); padding: 8px; border-radius: 6px; font-size: 12px; }
 
-.paid-in { display: block; font-size: 11px; color: #6b7785; font-weight: 400; }
+.paid-in { display: block; font-size: 11px; color: var(--muted-text); font-weight: 400; }

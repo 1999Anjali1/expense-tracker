@@ -2,21 +2,21 @@
 .card { margin-bottom: 16px; max-width: 640px; }
 .card h3 { margin: 0 0 10px; color: var(--blue); font-size: 16px; }
 .row { margin: 0; display: flex; gap: 12px; }
-.label { color: #555; min-width: 60px; }
+.label { color: var(--text-2); min-width: 60px; }
 .inline { display: inline-flex; gap: 10px; align-items: center; font-weight: 600; font-size: 14px; }
 .stack { display: flex; flex-direction: column; gap: 10px; max-width: 360px; }
 .stack label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; }
 .stack button { align-self: flex-start; }
 .ok-message { color: var(--ok); font-size: 13px; margin: 8px 0 0; }
-.danger-zone { border-color: #f3b6b1; }
+.danger-zone { border-color: var(--bad-border); }
 .danger-zone h3 { color: var(--over); }
 .danger-zone p { font-size: 14px; }
 button.delete { background: var(--over); }
-code { background: #fdecea; padding: 1px 5px; border-radius: 4px; }
+code { background: var(--bad-soft); padding: 1px 5px; border-radius: 4px; }
 .sessions { list-style: none; padding: 0; margin: 0 0 12px; }
 .sessions li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
 .sessions li:last-child { border-bottom: none; }
-.badge { margin-left: 8px; font-size: 12px; background: #e8f5e9; color: var(--ok); border-radius: 10px; padding: 2px 8px; }
+.badge { margin-left: 8px; font-size: 12px; background: var(--ok-soft); color: var(--ok); border-radius: 10px; padding: 2px 8px; }
 .small { font-size: 12px; margin-top: 2px; }
 .everywhere { margin-top: 4px; }
 .check { display: flex; gap: 10px; align-items: center; font-size: 14px; margin-bottom: 12px; }
@@ -25,9 +25,11 @@ code { background: #fdecea; padding: 1px 5px; border-radius: 4px; }
 .key { word-break: break-all; background: var(--light); padding: 1px 6px; border-radius: 4px; }
 .inline-form { display: flex; gap: 8px; margin-top: 8px; }
 .inline-form input { width: 120px; letter-spacing: 3px; font-size: 16px; }
-.backup { background: #fff8e1; border-radius: 8px; padding: 12px 14px; margin: 12px 0; font-size: 14px; }
+.backup { background: var(--warn-soft); border-radius: 8px; padding: 12px 14px; margin: 12px 0; font-size: 14px; }
 .codes { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, max-content); gap: 6px 24px; margin: 10px 0; }
 .codes code { font-size: 15px; letter-spacing: 1px; }
 .tf-manage { margin-top: 12px; }
 .stack label.check { flex-direction: row; align-items: center; font-weight: 400; margin: 0; }
 section h4 { margin: 18px 0 6px; font-size: 14px; }
+.themes { display: flex; gap: 18px; flex-wrap: wrap; }
+.themes .check { margin: 0; }

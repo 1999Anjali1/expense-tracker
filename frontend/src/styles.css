@@ -1,21 +1,72 @@
 /* Global styles shared by all pages */
 :root {
-  --blue: #1f4e79;
-  --light: #eaf1f8;
+  /* Light theme (the default). Every colour of the app comes from these variables, so the
+     dark theme below only has to give them other values. */
+  color-scheme: light;
+  --blue: #1f4e79;          /* headings, links, accents */
+  --primary: #1f4e79;       /* button background */
+  --on-primary: #ffffff;    /* text on buttons */
+  --secondary: #8a94a3;     /* grey buttons */
+  --light: #eaf1f8;         /* soft blue background */
   --ok: #2e7d32;
   --warn: #e08a00;
   --over: #c62828;
   --border: #d9e1ea;
+  --bg: #f5f7fa;            /* page */
+  --card: #ffffff;          /* cards, inputs */
+  --text: #222222;
+  --text-2: #444444;        /* secondary text */
+  --muted-text: #666666;
+  --soft: #eceff1;          /* neutral soft background */
+  --ok-soft: #e8f5e9;
+  --ok-text: #0b6e4f;
+  --warn-soft: #fff8e1;
+  --warn-text: #8a5300;
+  --bad-soft: #fdecea;
+  --bad-border: #f3b6b1;
+  --tag-soft: #f4ecf7;
+  --tag-text: #6c3483;
+  --green-button: #0b6e4f; /* the "Scan a receipt" button */
+}
+
+/* Dark theme: chosen in Settings, or by the device when "System" is chosen */
+:root[data-theme='dark'] {
+  color-scheme: dark;       /* dark scrollbars, date pickers and form controls */
+  --blue: #7ab8f5;
+  --primary: #2f6fb0;
+  --on-primary: #ffffff;
+  --secondary: #4a5868;
+  --light: #1c2a38;
+  --ok: #6fcf7f;
+  --warn: #f0b04a;
+  --over: #ff7b72;
+  --border: #2c3a48;
+  --bg: #0f1720;
+  --card: #17212b;
+  --text: #e6edf3;
+  --text-2: #c4cfd9;
+  --muted-text: #9aa7b4;
+  --soft: #222e3a;
+  --ok-soft: #16301d;
+  --ok-text: #6fd3a8;
+  --warn-soft: #33290f;
+  --warn-text: #f0c36d;
+  --bad-soft: #3a1d1d;
+  --bad-border: #6b2e2a;
+  --tag-soft: #2e2238;
+  --tag-text: #d2a8e8;
+  --green-button: #187a5a;
 }
 * { box-sizing: border-box; }
+a { color: var(--blue); }
 body {
   margin: 0;
   font-family: -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
-  background: #f5f7fa;
-  color: #222;
+  background: var(--bg);
+  color: var(--text);
 }
 .card {
-  background: white;
+  background: var(--card);
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 18px 20px;
@@ -28,18 +79,22 @@ input, select, button {
   font-size: 14px;
   font-family: inherit;
 }
+input, select, textarea {
+  background: var(--card);
+  color: var(--text);
+}
 button {
-  background: var(--blue);
-  color: white;
+  background: var(--primary);
+  color: var(--on-primary);
   border: none;
   cursor: pointer;
   font-weight: 600;
 }
 button:disabled { opacity: 0.6; cursor: default; }
-button.secondary { background: #8a94a3; }
+button.secondary { background: var(--secondary); }
 button.link { background: none; color: var(--blue); padding: 2px 6px; }
 button.danger { background: none; color: var(--over); padding: 2px 6px; }
 .error { color: var(--over); font-size: 13px; margin: 6px 0 0; }
-.muted { color: #666; font-size: 13px; }
+.muted { color: var(--muted-text); font-size: 13px; }
 .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
 .field label { font-size: 13px; font-weight: 600; }

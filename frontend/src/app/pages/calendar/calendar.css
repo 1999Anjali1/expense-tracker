@@ -6,10 +6,10 @@
 .totals .card { display: flex; flex-direction: column; gap: 4px; }
 .totals strong { font-size: 20px; }
 .in, .income { color: var(--ok); }
-.bill { color: #b9770e; }
+.bill { color: var(--warn-text); }
 .layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; }
 .grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
-.weekdays div { text-align: center; font-size: 12px; font-weight: 600; color: #6b7785; padding: 4px 0; }
+.weekdays div { text-align: center; font-size: 12px; font-weight: 600; color: var(--muted-text); padding: 4px 0; }
 .day {
   position: relative; min-height: 78px; padding: 6px; border: 1px solid var(--border); border-radius: 8px;
   background: rgba(46, 134, 222, var(--heat, 0)); color: inherit; text-align: left; cursor: pointer;
@@ -21,7 +21,7 @@
 .num { font-size: 12px; font-weight: 700; }
 .spent { font-size: 14px; font-weight: 700; }
 .income { font-size: 12px; font-weight: 600; }
-.bill-dot { font-size: 11px; color: #7e5109; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bill-dot { font-size: 11px; color: var(--warn-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .blank { min-height: 78px; }
 .legend { font-size: 12px; margin: 10px 0 0; }
 .details h3 { margin: 0 0 8px; color: var(--blue); font-size: 16px; }

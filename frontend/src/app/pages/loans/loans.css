@@ -9,7 +9,7 @@
 .buttons { display: flex; gap: 8px; }
 table { width: 100%; border-collapse: collapse; font-size: 14px; }
 th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); }
-th { font-size: 12px; color: #6b7785; }
+th { font-size: 12px; color: var(--muted-text); }
 .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .actions { white-space: nowrap; text-align: right; }
 .warn { color: var(--over); font-weight: 600; }
@@ -17,7 +17,7 @@ th { font-size: 12px; color: #6b7785; }
 .extra { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; }
 .extra input { width: 120px; }
 .headline { font-size: 16px; margin: 10px 0 14px; }
-.compare tr.best { background: #eaf4fd; font-weight: 600; }
+.compare tr.best { background: var(--light); font-weight: 600; }
 .small { font-size: 12px; }
 app-chart-view { margin-top: 16px; }
 @media (max-width: 900px) {
