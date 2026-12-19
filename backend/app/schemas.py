@@ -868,3 +868,101 @@ class SettlementRead(BaseModel):
     to_user_id: int | None
     amount: float
     made_on: date
+
+
+# ---------- Full backup (export / restore as one JSON file) ----------
+# Every list item is checked with the same rules as when it is typed in the app.
+class BackupCategory(BaseModel):
+    name: CategoryName
+    color: str = Field(pattern=r"^#[0-9a-fA-F]{6}$")
+    icon: str = Field(min_length=1, max_length=16)
+    hidden: bool = False
+
+
+class BackupAccount(AccountIn):
+    id: int                       # the id in the file, used by expenses/income/transfers
+
+
+class BackupTransfer(TransferIn):
+    made_on: date
+
+
+class BackupExpense(TaggedExpense):
+    split_id: str | None = Field(default=None, pattern=r"^[0-9a-f]{32}$")
+
+
+class BackupIncome(IncomeBase):
+    pass
+
+
+class BackupRecurring(BaseModel):
+    amount: float = Field(gt=0, le=10_000_000)
+    category: CategoryName
+    description: str = Field(min_length=1, max_length=100)
+    account_id: int | None = None
+    day_of_month: int = Field(ge=1, le=31)
+    next_due: date
+    active: bool = True
+
+
+class BackupCategoryBudget(CategoryBudgetIn):
+    category: CategoryName
+
+
+class BackupContribution(ContributionIn):
+    made_on: date
+
+
+class BackupGoal(GoalIn):
+    contributions: list[BackupContribution] = Field(default_factory=list, max_length=5000)
+
+
+class BackupLoan(LoanIn):
+    pass
+
+
+class BackupFile(BaseModel):
+    """Everything of one user, except login data, receipt photos and the household."""
+    format: Literal["smart-expense-tracker-backup"]
+    version: Literal[1]
+    exported_at: datetime
+    currency: Currency
+    categories: list[BackupCategory] = Field(default_factory=list, max_length=30)
+    accounts: list[BackupAccount] = Field(default_factory=list, max_length=50)
+    transfers: list[BackupTransfer] = Field(default_factory=list, max_length=20_000)
+    expenses: list[BackupExpense] = Field(default_factory=list, max_length=100_000)
+    income: list[BackupIncome] = Field(default_factory=list, max_length=20_000)
+    recurring: list[BackupRecurring] = Field(default_factory=list, max_length=200)
+    monthly_budget: float | None = Field(default=None, gt=0, le=10_000_000)
+    category_budgets: list[BackupCategoryBudget] = Field(default_factory=list, max_length=60)
+    goals: list[BackupGoal] = Field(default_factory=list, max_length=50)
+    loans: list[BackupLoan] = Field(default_factory=list, max_length=20)
+    dismissed_suggestions: list[str] = Field(default_factory=list, max_length=1000)
+
+    @model_validator(mode="after")
+    def references_exist(self):
+        """Accounts and categories used in the file must be in the file (or built in)."""
+        account_ids = {account.id for account in self.accounts}
+        if len(account_ids) != len(self.accounts):
+            raise ValueError("Two accounts have the same id")
+        used_accounts = {item.account_id for item in [*self.expenses, *self.income,
+                                                      *self.recurring]}
+        used_accounts |= {t.from_account_id for t in self.transfers}
+        used_accounts |= {t.to_account_id for t in self.transfers}
+        if missing := used_accounts - account_ids - {None}:
+            raise ValueError(f"Unknown account id(s): {sorted(missing)}")
+        names = {c.name for c in self.categories} | {c.value for c in Category}
+        used = {item.category for item in [*self.expenses, *self.recurring,
+                                           *self.category_budgets]}
+        if missing_names := used - names:
+            raise ValueError(f"Unknown categories: {sorted(missing_names)}")
+        return self
+
+
+class RestoreResult(BaseModel):
+    expenses: int
+    income: int
+    accounts: int
+    goals: int
+    loans: int
+    receipts_removed: int     # photos are not in the file: the old ones are gone

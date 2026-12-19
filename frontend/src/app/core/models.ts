@@ -517,3 +517,13 @@ export interface LoanPlan {
   strategies: StrategyResult[];
   recommended: PayoffStrategy;
 }
+
+/** What a restore put back. */
+export interface RestoreResult {
+  expenses: number;
+  income: number;
+  accounts: number;
+  goals: number;
+  loans: number;
+  receipts_removed: number; // receipt photos are not in the file
+}

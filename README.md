@@ -18,6 +18,7 @@ and **PostgreSQL**, with automated tests and CI/CD.
 - Dashboard with income, spending and savings, a category chart and a 12-month trend
 - Income tracking and savings rate
 - Your own categories (name, emoji icon, colour) next to the 6 built-in ones: rename, hide or delete
+- Full backup: download all your data as one JSON file, and restore it
 - Loan and debt planner: debt-free date, avalanche vs snowball, interest saved by paying extra
 - Expenses paid in another currency (INR, USD, EUR...) converted at that day's rate
 - Calendar: what was spent and received on each day, and the bills still to come
@@ -124,6 +125,8 @@ GitHub Actions runs on every push:
 | GET / PUT | `/api/budget` | ✔ |
 | GET | `/api/summary?month=` | ✔ |
 | PUT / GET / DELETE | `/api/expenses/{id}/receipt` | ✔ |
+| GET | `/api/backup` (download) | ✔ |
+| POST | `/api/backup/restore` (file + password) | ✔ |
 | GET / POST | `/api/loans` | ✔ |
 | PUT / DELETE | `/api/loans/{id}` | ✔ |
 | GET | `/api/loans/plan?extra=500` | ✔ |
@@ -206,6 +209,13 @@ docker-compose.yml  app + PostgreSQL
   category is refused). Names are unique per user ignoring case, cannot copy a built-in name,
   and cannot contain URL characters (`/ \ ? # %`). Hidden categories are not offered when adding
   expenses but keep their history. Shared household expenses use only the built-in categories.
+- **Full backup:** one versioned JSON file (`"format"`, `"version": 1`) with every table of
+  the user, keeping the links (accounts, tags, split receipts, goal contributions). Not in it:
+  login data, receipt photos and the household. Restoring needs the password, validates the
+  whole file with the same rules as the app (plus "every account and category it uses
+  exists"), then replaces the data in ONE transaction: a bad file changes nothing. Ids in the
+  file are only labels; new ids are mapped. A round-trip test exports, changes everything,
+  restores and checks the app shows exactly what it showed before.
 - **Loan planner:** a pure function simulates month by month, in cents: interest is added,
   the monthly payments are made, then the extra money goes to the target loan, the highest
   rate first (avalanche, least interest) or the smallest balance first (snowball, quick wins).

@@ -21,6 +21,7 @@ from app.jobs import recurring_loop
 from app.routers import (
     accounts,
     auth,
+    backup,
     budget,
     categories,
     category_budgets,
@@ -69,6 +70,7 @@ app.add_middleware(
 observability.install(app)      # added last = runs first: every request gets an ID
 
 app.include_router(auth.router)
+app.include_router(backup.router)
 app.include_router(splits.router)       # before expenses: /api/expenses/splits/...
 app.include_router(expenses.router)
 app.include_router(receipts.router)

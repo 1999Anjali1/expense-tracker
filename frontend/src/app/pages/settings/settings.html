@@ -151,13 +151,47 @@
   </form>
 </section>
 
+<section class="card" aria-label="Backup">
+  <h3>Backup</h3>
+  <p class="muted">
+    Download all your data as one file: expenses (with tags), income, accounts, categories, budgets, recurring
+    expenses, goals and loans. Not included: your password, receipt photos and the shared household.
+  </p>
+  <button type="button" (click)="downloadBackup()">⬇ Download backup</button>
+
+  <h4>Restore from a backup</h4>
+  <p class="muted">This <strong>replaces</strong> all your current data with the file. If the file has a problem, nothing is changed.</p>
+  <div class="stack">
+    <label>Backup file
+      <input type="file" accept="application/json,.json" (change)="chooseBackup($event)" aria-label="Backup file" />
+    </label>
+    <label>Your password
+      <input type="password" autocomplete="current-password" [ngModel]="restorePassword()" (ngModelChange)="restorePassword.set($event)" aria-label="Password to restore" />
+    </label>
+    <label class="check">
+      <input type="checkbox" [ngModel]="restoreSure()" (ngModelChange)="restoreSure.set($event)" />
+      I understand my current data will be replaced
+    </label>
+    <button type="button" class="secondary" (click)="restoreBackup()"
+            [disabled]="!restoreFile() || !restorePassword() || !restoreSure() || restoring()">
+      {{ restoring() ? 'Restoring…' : 'Restore backup' }}
+    </button>
+  </div>
+  @if (backupMessage()) {
+    <p class="ok-message" role="status">{{ backupMessage() }}</p>
+  }
+  @if (backupError()) {
+    <p class="error" role="alert">{{ backupError() }}</p>
+  }
+</section>
+
 <!-- Danger zone -->
 <section class="card danger-zone">
   <h3>Delete account</h3>
   <p>
     This permanently deletes your account and <strong>all</strong> your expenses, income,
     budgets and recurring expenses. It cannot be undone.
-    Tip: download a CSV from Reports first if you want to keep a copy.
+    Tip: download a backup first (above) if you want to keep a copy.
   </p>
   <form [formGroup]="deleteForm" (ngSubmit)="deleteAccount()" class="stack">
     <label>Your password <input type="password" formControlName="password" autocomplete="current-password" /></label>

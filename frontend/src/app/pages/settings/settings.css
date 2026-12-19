@@ -29,3 +29,5 @@ code { background: #fdecea; padding: 1px 5px; border-radius: 4px; }
 .codes { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, max-content); gap: 6px 24px; margin: 10px 0; }
 .codes code { font-size: 15px; letter-spacing: 1px; }
 .tf-manage { margin-top: 12px; }
+.stack label.check { flex-direction: row; align-items: center; font-weight: 400; margin: 0; }
+section h4 { margin: 18px 0 6px; font-size: 14px; }

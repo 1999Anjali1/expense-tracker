@@ -11,6 +11,8 @@ import {
 
 import { errorMessage } from '../../core/api-error';
 import { AuthService } from '../../core/auth.service';
+import { BackupService } from '../../core/backup.service';
+import { downloadBlob } from '../../core/report.service';
 import { describeDevice } from '../../core/device';
 import { Currency, Session, TwoFactorSetup } from '../../core/models';
 
@@ -30,6 +32,15 @@ function newPasswordsMatch(group: AbstractControl): ValidationErrors | null {
 export class SettingsPage implements OnInit {
   protected readonly auth = inject(AuthService);
   private readonly fb = inject(FormBuilder).nonNullable;
+
+  // ---- Backup ----
+  private readonly backups = inject(BackupService);
+  protected readonly backupMessage = signal('');
+  protected readonly backupError = signal('');
+  protected readonly restoring = signal(false);
+  protected readonly restoreFile = signal<File | null>(null);
+  protected readonly restorePassword = signal('');
+  protected readonly restoreSure = signal(false);
 
   // ---- Currency ----
   protected readonly currencies = signal<Currency[]>([]);
@@ -244,6 +255,48 @@ export class SettingsPage implements OnInit {
       error: (err) => {
         this.deleteError.set(errorMessage(err));
         this.deleting.set(false);
+      },
+    });
+  }
+
+  // ----- Backup -----
+  downloadBackup(): void {
+    this.backupError.set('');
+    this.backups.download().subscribe({
+      next: (blob) => {
+        downloadBlob(blob, `expense-tracker-backup-${new Date().toISOString().slice(0, 10)}.json`);
+        this.backupMessage.set('Backup downloaded. Keep the file somewhere safe: it has all your data.');
+      },
+      error: (err) => this.backupError.set(errorMessage(err)),
+    });
+  }
+
+  chooseBackup(event: Event): void {
+    this.restoreFile.set((event.target as HTMLInputElement).files?.[0] ?? null);
+  }
+
+  restoreBackup(): void {
+    const file = this.restoreFile();
+    if (!file || !this.restorePassword() || !this.restoreSure()) {
+      return;
+    }
+    this.restoring.set(true);
+    this.backupError.set('');
+    this.backups.restore(file, this.restorePassword()).subscribe({
+      next: (result) => {
+        this.restoring.set(false);
+        this.restorePassword.set('');
+        this.restoreSure.set(false);
+        this.backupMessage.set(
+          `Restored ${result.expenses} expenses, ${result.income} income, ${result.accounts} accounts, ` +
+            `${result.goals} goals and ${result.loans} loans.` +
+            (result.receipts_removed ? ` ${result.receipts_removed} receipt photo(s) were removed (photos are not in backups).` : ''),
+        );
+        this.auth.loadUser().subscribe(); // the currency may have changed
+      },
+      error: (err) => {
+        this.restoring.set(false);
+        this.backupError.set(errorMessage(err));
       },
     });
   }
