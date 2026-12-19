@@ -1,0 +1,60 @@
+<main class="mx-auto flex max-w-4xl flex-col gap-5 p-6">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h1 class="m-0 text-2xl font-bold text-accent">UI components</h1>
+    <div class="flex gap-2">
+      <button appButton variant="secondary" size="sm" (click)="theme.toggle()">Light / dark</button>
+      <button appButton variant="secondary" size="sm" (click)="i18n.toggle()">English / عربي</button>
+    </div>
+  </div>
+
+  <app-card heading="Buttons">
+    <div class="flex flex-wrap items-center gap-3">
+      <button appButton>Save</button>
+      <button appButton variant="secondary">Cancel</button>
+      <button appButton variant="danger">Delete</button>
+      <button appButton variant="ghost">See all</button>
+      <button appButton size="sm"><svg lucidePlus [size]="16" aria-hidden="true"></svg> Add expense</button>
+      <button appButton disabled>Disabled</button>
+    </div>
+  </app-card>
+
+  <app-card heading="Icon buttons">
+    <div class="flex flex-wrap items-center gap-1">
+      <button appIconButton [icon]="Pencil" label="Edit" tone="accent"></button>
+      <button appIconButton [icon]="Trash" label="Delete" tone="danger" (click)="askDelete()"></button>
+      <button appIconButton [icon]="Receipt" label="View the receipt"></button>
+      <button appIconButton [icon]="i18n.rtl() ? Next : Previous" label="Previous month"></button>
+      <button appIconButton [icon]="i18n.rtl() ? Previous : Next" label="Next month"></button>
+    </div>
+    <p class="mt-3 mb-0 text-sm text-muted">Hover for the tooltip. The bin opens the confirm dialog. {{ answer() }}</p>
+  </app-card>
+
+  <app-card heading="Form fields (Angular reactive forms)">
+    <form [formGroup]="form" class="grid gap-4 sm:grid-cols-2">
+      <app-text-field label="Description" formControlName="description"
+                      [error]="form.controls.description.invalid ? 'A description is required.' : ''" />
+      <app-text-field label="Amount" type="number" step="0.01" formControlName="amount" hint="In QAR" />
+      <app-select-field label="Category" [options]="categories" formControlName="category" />
+      <app-select-field label="Account" [options]="accounts" formControlName="account_id" />
+      <app-search-field class="sm:col-span-2" placeholder="Search description..." formControlName="search" />
+    </form>
+    <pre class="mt-4 mb-0 overflow-auto rounded-lg bg-soft p-3 text-xs text-ink-2">{{ form.value | json }}</pre>
+  </app-card>
+
+  <app-card heading="Badges">
+    <div class="flex flex-wrap gap-2">
+      <app-badge [color]="'#e67e22'" dot>Food</app-badge>
+      <app-badge [color]="'#2e86de'" dot>Transport</app-badge>
+      <app-badge [color]="'#3d6fb6'" dot>Bills</app-badge>
+      <app-badge [color]="'#10ac84'" dot>Health</app-badge>
+      <app-badge tone="ok">On track</app-badge>
+      <app-badge tone="warn">Close to limit</app-badge>
+      <app-badge tone="bad">Over budget</app-badge>
+      <app-badge tone="tag">#trip-india</app-badge>
+    </div>
+  </app-card>
+
+  <app-card heading="Empty state">
+    <app-empty-state heading="No expenses yet">Add your first one!</app-empty-state>
+  </app-card>
+</main>

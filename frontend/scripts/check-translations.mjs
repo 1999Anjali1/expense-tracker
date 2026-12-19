@@ -73,8 +73,10 @@ for (const path of files(APP)) {
   if (path.endsWith('.spec.ts') || path.includes('/i18n/')) continue;
   const source = readFileSync(path, 'utf8');
   const short = path.slice(APP.length);
-  if (path.endsWith('.html')) {
-    for (const m of source.matchAll(/\|\s*t\b(?!\w)/g)) before(source, m.index).forEach((t) => note(t, short));
+  // Templates: .html files, and inline `template:` in components (e.g. shared/ui)
+  const template = path.endsWith('.html') ? source : (source.match(/template:\s*`([\s\S]*?)`/) ?? [])[1];
+  if (template) {
+    for (const m of template.matchAll(/\|\s*t\b(?!\w)/g)) before(template, m.index).forEach((t) => note(t, short));
   }
   if (path.endsWith('.ts')) {
     for (const m of source.matchAll(/i18n\.t\(/g)) literals(firstArgument(source, m.index + m[0].length)).forEach((t) => note(t, short));

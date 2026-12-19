@@ -72,7 +72,7 @@ Request → Router (HTTP) → Service (business logic) → Model (SQLAlchemy) �
 | Backend | Python 3.13, FastAPI, Pydantic v2, SQLAlchemy 2.0, Alembic |
 | Auth | OAuth2 password flow, JWT (PyJWT), Argon2 (pwdlib) |
 | Database | PostgreSQL in production, SQLite for local development |
-| Frontend | Angular 22 (standalone, zoneless, signals), reactive forms, RxJS |
+| Frontend | Angular 22 (standalone, zoneless, signals), reactive forms, RxJS, Tailwind CSS 4, Lucide icons |
 | Testing | pytest (SQLite + PostgreSQL), Vitest for Angular |
 | Quality | ruff (lint), mypy (types), test coverage |
 | DevOps | Docker (multi-stage), docker compose, GitHub Actions, Render, Neon |
@@ -238,6 +238,16 @@ docker-compose.yml  app + PostgreSQL
   is reported, not retried forever. Logging out removes the profile and empties the saved data,
   so the next person on the device sees nothing. Editing, deleting and receipt photos need the
   network.
+- **Tailwind CSS + shared UI components:** Tailwind v4 (built in with PostCSS, no CDN, so it
+  works offline) uses the app's colour variables as its theme colours (`bg-surface`, `text-ink`,
+  `text-accent`…), so dark mode and Arabic keep working with no extra classes. The reusable pieces
+  live in `src/app/shared/ui`: `appButton` and `appIconButton` are put on a real `<button>` (submit,
+  disabled, keyboard and screen readers work as usual); the text, select and search fields
+  implement `ControlValueAccessor`, so they work with `formControlName` like a normal input, and
+  link their label to the input; `app-confirm-dialog` uses the native `<dialog>` (focus trap, Esc)
+  instead of the browser's `confirm()`. Icons are Lucide, imported one by one. All of them can be
+  seen at `/ui`. The pages move to these components step by step; until then the old CSS sits in
+  a lower CSS layer, so Tailwind classes always win over it.
 - **Full backup:** one versioned JSON file (`"format"`, `"version": 1`) with every table of
   the user, keeping the links (accounts, tags, split receipts, goal contributions). Not in it:
   login data, receipt photos and the household. Restoring needs the password, validates the

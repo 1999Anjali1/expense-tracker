@@ -28,6 +28,12 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/register/register').then((m) => m.RegisterPage),
   },
   {
+    // The shared UI components on one page (style guide); no user data, so no login needed
+    path: 'ui',
+    title: 'UI components · Expense Tracker',
+    loadComponent: () => import('./pages/ui-kit/ui-kit').then((m) => m.UiKitPage),
+  },
+  {
     // Every page in "children" is shown inside the layout (sidebar + page)
     path: '',
     canActivate: [authGuard],

@@ -1,4 +1,47 @@
 /* Global styles shared by all pages */
+
+/* ---------- Tailwind CSS ----------
+   The order of the layers decides who wins: utilities (Tailwind classes) beat the old global
+   styles (base). Tailwind's "preflight" reset is left out until every page uses Tailwind, so
+   the pages not moved yet keep their look. */
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
+@source '../src';
+
+/* `dark:` classes follow the app's own theme switch (Settings / header button) */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* Tailwind colours = the app's colour variables below, so `bg-surface`, `text-ink`… switch by
+   themselves in dark mode ("inline" keeps the var() in the class). */
+@theme inline {
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-accent: var(--blue);
+  --color-secondary: var(--secondary);
+  --color-page: var(--bg);
+  --color-surface: var(--card);
+  --color-line: var(--border);
+  --color-ink: var(--text);
+  --color-ink-2: var(--text-2);
+  --color-muted: var(--muted-text);
+  --color-soft: var(--soft);
+  --color-light: var(--light);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-ok-ink: var(--ok-text);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-warn-ink: var(--warn-text);
+  --color-bad: var(--over);
+  --color-bad-soft: var(--bad-soft);
+  --color-bad-line: var(--bad-border);
+  --color-danger: var(--danger);
+  --color-tag-soft: var(--tag-soft);
+  --color-tag-ink: var(--tag-text);
+  --font-sans: -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+}
+
 :root {
   /* Light theme (the default). Every colour of the app comes from these variables, so the
      dark theme below only has to give them other values. */
@@ -27,6 +70,7 @@
   --tag-soft: #f4ecf7;
   --tag-text: #6c3483;
   --green-button: #0b6e4f; /* the "Scan a receipt" button */
+  --danger: #c62828;        /* red buttons (white text on it) */
 }
 
 /* Dark theme: chosen in Settings, or by the device when "System" is chosen */
@@ -56,7 +100,10 @@
   --tag-soft: #2e2238;
   --tag-text: #d2a8e8;
   --green-button: #187a5a;
+  --danger: #c0392b;        /* darker than --over, so white text stays readable */
 }
+/* The old global styles: in the base layer, so Tailwind classes win over them */
+@layer base {
 * { box-sizing: border-box; }
 a { color: var(--blue); }
 body {
@@ -101,3 +148,4 @@ button.danger { background: none; color: var(--over); padding: 2px 6px; }
 
 /* Arabic page, English words: "#work" and "QAR 12.50" keep their own left-to-right order */
 .tag, .account-tag, .chip { unicode-bidi: plaintext; }
+} /* end of @layer base */

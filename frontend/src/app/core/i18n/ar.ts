@@ -387,4 +387,7 @@ export const AR: Record<string, string> = {
   Reload: 'إعادة التحميل',
   'No network: the expense is kept on this device and sent when you are back online.':
     'لا يوجد اتصال: تم حفظ المصروف على هذا الجهاز وسيُرسل عند عودة الاتصال.',
+
+  // ---------- Shared UI components ----------
+  'Clear search': 'مسح البحث',
 };
