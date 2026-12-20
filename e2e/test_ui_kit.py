@@ -9,17 +9,22 @@ def test_confirm_dialog_and_form_fields(page: Page):
     # Icon button -> confirm dialog: Cancel, Esc and Delete
     page.get_by_role("button", name="Delete", exact=True).last.click()
     dialog = page.get_by_role("dialog", name='Delete "Karak tea"?')
+    # The <dialog> element itself: it must really close, or it blocks every click on the page
+    dialog_element = page.locator("app-confirm-dialog dialog")
     expect(dialog).to_be_visible()
     dialog.get_by_role("button", name="Cancel").click()
-    expect(dialog).to_be_hidden()
+    expect(dialog_element).to_be_hidden()
     expect(page.get_by_text("You chose Cancel")).to_be_visible()
 
     page.get_by_role("button", name="Delete", exact=True).last.click()
+    expect(dialog).to_be_visible()          # Esc only means something once the dialog is open
     page.keyboard.press("Escape")
-    expect(dialog).to_be_hidden()
+    expect(dialog_element).to_be_hidden()
 
     page.get_by_role("button", name="Delete", exact=True).last.click()
+    expect(dialog).to_be_visible()
     dialog.get_by_role("button", name="Delete").click()
+    expect(dialog_element).to_be_hidden()
     expect(page.get_by_text("You chose Delete")).to_be_visible()
 
     # Fields are found by their label, and feed the Angular form

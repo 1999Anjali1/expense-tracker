@@ -186,6 +186,7 @@ describe('Confirm dialog', () => {
     };
     HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
       this.open = false;
+      this.dispatchEvent(new Event('close')); // as browsers do
     };
     fixture = TestBed.createComponent(ConfirmDialog);
     service = TestBed.inject(ConfirmService);
@@ -210,11 +211,12 @@ describe('Confirm dialog', () => {
     expect(await answer).toBe(false);
   });
 
-  it('Esc answers false', async () => {
+  it('Esc (the browser closes the dialog) answers false', async () => {
     const answer = service.ask({ title: 'Delete?' });
     await fixture.whenStable();
-    dialog().dispatchEvent(new Event('cancel', { cancelable: true }));
+    dialog().close();
     expect(await answer).toBe(false);
+    expect(dialog().open).toBe(false);
   });
 
   it('a new question answers the old one with false', async () => {

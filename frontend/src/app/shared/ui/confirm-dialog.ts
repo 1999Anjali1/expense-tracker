@@ -8,6 +8,8 @@ import { ConfirmService } from './confirm.service';
 /**
  * Shows the question from ConfirmService. Uses the native <dialog> element: it traps the
  * keyboard focus inside, closes with Esc, and screen readers announce it as a dialog.
+ * The browser always closes the dialog itself (a button calls close(), Esc closes it), and the
+ * answer is given from its "close" event, so the dialog can never stay open by mistake.
  */
 @Component({
   selector: 'app-confirm-dialog',
@@ -18,7 +20,7 @@ import { ConfirmService } from './confirm.service';
       class="m-auto w-[min(92vw,420px)] rounded-2xl border border-line bg-surface p-6 text-ink shadow-2xl
              backdrop:bg-black/50"
       [attr.aria-labelledby]="'confirm-title'"
-      (cancel)="$event.preventDefault(); confirm.answer(false)"
+      (close)="closed()"
     >
       @if (confirm.current(); as question) {
         <div class="flex items-start gap-3">
@@ -35,11 +37,11 @@ import { ConfirmService } from './confirm.service';
           </div>
         </div>
         <div class="mt-6 flex justify-end gap-2">
-          <button appButton variant="secondary" type="button" (click)="confirm.answer(false)">
+          <button appButton variant="secondary" type="button" (click)="choose(false)">
             {{ question.cancelText || ('Cancel' | t) }}
           </button>
           <button appButton type="button" [variant]="question.danger ? 'danger' : 'primary'"
-                  (click)="confirm.answer(true)" autofocus>
+                  (click)="choose(true)" autofocus>
             {{ question.confirmText || ((question.danger ? 'Delete' : 'Confirm') | t) }}
           </button>
         </div>
@@ -50,12 +52,24 @@ import { ConfirmService } from './confirm.service';
 export class ConfirmDialog {
   protected readonly confirm = inject(ConfirmService);
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
+  private choice = false;
 
   constructor() {
     effect(() => {
       const element = this.dialog().nativeElement;
       if (this.confirm.current() && !element.open) element.showModal();
-      if (!this.confirm.current() && element.open) element.close();
     });
+  }
+
+  protected choose(answer: boolean): void {
+    this.choice = answer;
+    this.dialog().nativeElement.close(); // -> "close" event -> closed()
+  }
+
+  /** The dialog closed: by a button (its choice) or by Esc (no). */
+  protected closed(): void {
+    const answer = this.choice;
+    this.choice = false;
+    this.confirm.answer(answer);
   }
 }
