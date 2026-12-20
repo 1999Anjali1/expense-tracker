@@ -1,4 +1,5 @@
 import { Component, inject, input, output } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { LucidePaperclip, LucidePencil, LucideReceipt, LucideScissors, LucideTrash2 } from '@lucide/angular';
 
 import { AccountService } from '../../core/account.service';
@@ -18,7 +19,7 @@ import { Badge, EmptyState, IconButton } from '../../shared/ui';
  */
 @Component({
   selector: 'app-expense-table',
-  imports: [Badge, EmptyState, IconButton, LucideScissors, MoneyPipe, TranslatePipe],
+  imports: [Badge, EmptyState, IconButton, LucideScissors, MoneyPipe, RouterLink, TranslatePipe],
   templateUrl: './expense-table.html',
 })
 export class ExpenseTable {

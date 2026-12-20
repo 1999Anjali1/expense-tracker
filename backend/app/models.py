@@ -156,6 +156,8 @@ class Expense(Base):
     # Parts of ONE receipt split across categories share this id (None = a normal expense).
     # Each part is a normal expense, so totals, budgets and reports need no changes.
     split_id: Mapped[str | None] = mapped_column(String(32), nullable=True, index=True)
+    # Where it came from: None = typed in the app, "sms" = read from a bank SMS
+    source: Mapped[str | None] = mapped_column(String(10), nullable=True)
     # selectin: the tags of a whole page of expenses are loaded in ONE extra query
     tag_list: Mapped[list[Tag]] = relationship(secondary=expense_tags, lazy="selectin")
 
@@ -466,3 +468,54 @@ class BackupCode(Base):
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     code_hash: Mapped[str] = mapped_column(String(64))
     used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class SmsLink(Base):
+    """The personal key a phone uses to send bank SMS to the app (one per user).
+    Only a hash is stored: the key itself is shown once, when it is made."""
+    __tablename__ = "sms_links"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), unique=True)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    last_used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class SmsMessage(Base):
+    """A bank SMS the app received, what was read from it, and what was done with it."""
+    __tablename__ = "sms_messages"
+    __table_args__ = (
+        UniqueConstraint("user_id", "fingerprint", name="uq_sms_messages_user_fingerprint"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    received_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    sender: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    text: Mapped[str] = mapped_column(String(1000))            # card numbers and balance hidden
+    # payment, refund, withdrawal, ignored or unclear
+    kind: Mapped[str] = mapped_column(String(12))
+    status: Mapped[str] = mapped_column(String(10), index=True)  # added, check, ignored, removed
+    reason: Mapped[str] = mapped_column(String(120), default="")
+    amount: Mapped[float | None] = mapped_column(Numeric(12, 2, asdecimal=False), nullable=True)
+    currency: Mapped[str | None] = mapped_column(String(3), nullable=True)
+    merchant: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    card_last4: Mapped[str | None] = mapped_column(String(4), nullable=True)
+    paid_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)  # bank's local time
+    fingerprint: Mapped[str] = mapped_column(String(64))        # the same payment is added once
+    expense_id: Mapped[int | None] = mapped_column(
+        ForeignKey("expenses.id", ondelete="SET NULL"), nullable=True)
+    income_id: Mapped[int | None] = mapped_column(
+        ForeignKey("incomes.id", ondelete="SET NULL"), nullable=True)
+
+
+class MerchantRule(Base):
+    """'Talabat is Food': learned when the user changes the category of an SMS expense."""
+    __tablename__ = "merchant_rules"
+    __table_args__ = (
+        UniqueConstraint("user_id", "merchant_key", name="uq_merchant_rules_user_merchant"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    merchant_key: Mapped[str] = mapped_column(String(100))
+    category: Mapped[str] = mapped_column(String(20))

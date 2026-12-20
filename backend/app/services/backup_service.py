@@ -27,6 +27,7 @@ from app.models import (
     Receipt,
     RecurringExpense,
     SavingsGoal,
+    SmsMessage,
     Transfer,
     User,
 )
@@ -34,7 +35,9 @@ from app.schemas import BackupFile, RestoreResult
 from app.services import tag_service
 
 # Rows that belong to the user's own data (not the login, not the household)
-DATA_TABLES = (Receipt, Expense, Income, Budget, CategoryBudget, RecurringExpense,
+# The received bank SMS point to the old expenses: they go too (they are not in backups).
+# The phone link and the learned shop categories stay.
+DATA_TABLES = (SmsMessage, Receipt, Expense, Income, Budget, CategoryBudget, RecurringExpense,
                GoalContribution, SavingsGoal, Transfer, Account, CustomCategory,
                DismissedSuggestion, Loan)
 

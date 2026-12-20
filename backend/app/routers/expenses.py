@@ -10,7 +10,7 @@ from app.models import Expense
 from app.routers.accounts import check_accounts
 from app.routers.categories import check_categories
 from app.schemas import ExpenseCreate, ExpensePage, ExpenseRead, ExpenseUpdate
-from app.services import expense_service, rate_service
+from app.services import expense_service, rate_service, sms_service
 
 router = APIRouter(prefix="/api/expenses", tags=["expenses"])
 
@@ -101,7 +101,10 @@ def update_expense(data: ExpenseUpdate, expense: FoundExpense, user: CurrentUser
     check_accounts(db, user.id, data.account_id)
     check_categories(db, user.id, data.category)
     convert_currency(db, data, user.currency)
-    return expense_service.update_expense(db, expense, data)
+    old_category = expense.category
+    updated = expense_service.update_expense(db, expense, data)
+    sms_service.learn(db, updated, old_category)   # from a bank SMS: remember the shop's category
+    return updated
 
 
 @router.delete("/{expense_id}", status_code=status.HTTP_204_NO_CONTENT)

@@ -13,11 +13,14 @@ from app.models import (
     GoalContribution,
     Income,
     Loan,
+    MerchantRule,
     PasswordResetToken,
     Receipt,
     RecurringExpense,
     RefreshToken,
     SavingsGoal,
+    SmsLink,
+    SmsMessage,
     Transfer,
     User,
 )
@@ -69,7 +72,8 @@ def change_password(db: Session, user: User, current: str, new: str) -> bool:
 # Every table that holds a user's data. Deleted explicitly (not only by ON DELETE CASCADE),
 # so it also works on SQLite, where foreign keys are not enforced by default.
 # Contributions come before goals because they point to a goal.
-USER_TABLES = (Receipt, Expense, Income, Budget, CategoryBudget, RecurringExpense, RefreshToken,
+USER_TABLES = (SmsMessage, SmsLink, MerchantRule,   # SMS rows point to expenses: first
+               Receipt, Expense, Income, Budget, CategoryBudget, RecurringExpense, RefreshToken,
                GoalContribution, SavingsGoal, PasswordResetToken, Transfer, Account,
                BackupCode, CustomCategory, DismissedSuggestion, Loan)
 

@@ -20,6 +20,7 @@ and **PostgreSQL**, with automated tests and CI/CD.
 - Your own categories (name, emoji icon, colour) next to the 6 built-in ones: rename, hide or delete
 - Dark mode: light, dark, or follow the device
 - Arabic (العربية) with a right-to-left layout, switched with one button and remembered per device
+- Bank SMS: payments from bank SMS (e.g. CBQ) become expenses by themselves, on iPhone and Android
 - Installable app (PWA) that works offline: saved data opens without network, and expenses added
   offline are sent by themselves when the network is back
 - Full backup: download all your data as one JSON file, and restore it
@@ -248,6 +249,20 @@ docker-compose.yml  app + PostgreSQL
   instead of the browser's `confirm()`. Icons are Lucide, imported one by one. All of them can be
   seen at `/ui`. The pages move to these components step by step; until then the old CSS sits in
   a lower CSS layer, so Tailwind classes always win over it.
+- **Bank SMS -> expenses:** a website cannot read SMS on any phone, so the phone sends them:
+  an iPhone Shortcuts automation ("message contains *was used for*" -> Get Contents of URL) or
+  Android MacroDroid ("SMS received" -> HTTP request) posts each bank SMS to
+  `POST /api/sms/inbox` with a personal key in the `X-SMS-Key` header (only its SHA-256 hash is
+  stored; one click unlinks it; it can only add SMS, not read data). `sms_parser.py` is a pure
+  function: the CBQ format word for word, plus the usual wording of other banks ("purchase of",
+  "debited"…); one-time passwords, declined payments and adverts are ignored. Payments are added
+  at once (no approval), refunds become income, ATM withdrawals and unclear ones wait in "Please
+  check". Paid abroad: converted like any expense. The same payment is never added twice (a
+  fingerprint of card, amount, time and shop). The stored text hides the balance and long
+  numbers. The category comes from the shop ("Talabat" -> Food); when the user changes it, the
+  app remembers that shop. Every SMS stays in a list (Added / Please check / Ignored / Removed)
+  where a wrong or spam one is removed with one click and the reason can be edited. At most 200
+  SMS a day per key, so a broken automation cannot flood the account.
 - **Full backup:** one versioned JSON file (`"format"`, `"version": 1`) with every table of
   the user, keeping the links (accounts, tags, split receipts, goal contributions). Not in it:
   login data, receipt photos and the household. Restoring needs the password, validates the

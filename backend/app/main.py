@@ -35,6 +35,7 @@ from app.routers import (
     receipts,
     recurring,
     reports,
+    sms,
     splits,
     subscriptions,
     summary,
@@ -89,6 +90,7 @@ app.include_router(category_budgets.router)
 app.include_router(summary.router)
 app.include_router(tags.router)
 app.include_router(reports.router)
+app.include_router(sms.router)
 
 
 @app.get("/api/health", tags=["health"])

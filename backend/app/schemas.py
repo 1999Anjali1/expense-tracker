@@ -137,6 +137,7 @@ class ExpenseRead(ExpenseBase):
     original_amount: float | None = None      # e.g. 1000 (when paid in another currency)
     original_currency: str | None = None      # e.g. "INR"
     exchange_rate: float | None = None        # e.g. 0.0437 (1 INR = 0.0437 QAR)
+    source: str | None = None                 # "sms" when it was read from a bank SMS
 
 
 # ---------- Split one receipt across categories ----------
@@ -966,3 +967,70 @@ class RestoreResult(BaseModel):
     goals: int
     loans: int
     receipts_removed: int     # photos are not in the file: the old ones are gone
+
+
+# ---------- Bank SMS ----------
+
+SmsStatus = Literal["added", "check", "ignored", "removed"]
+
+
+class SmsLinkStatus(BaseModel):
+    """Is a phone linked, and when did it last send something?"""
+    enabled: bool
+    created_at: datetime | None = None
+    last_used_at: datetime | None = None
+
+
+class SmsLinkCreated(BaseModel):
+    """Shown ONCE: the personal key and the address the phone sends the SMS to."""
+    key: str
+    inbox_url: str
+
+
+class SmsText(BaseModel):
+    """One SMS, as the phone (or the paste box) sends it."""
+    text: str = Field(min_length=1, max_length=1000)
+    sender: str | None = Field(default=None, max_length=40)
+
+
+class SmsResult(BaseModel):
+    """What happened to one SMS: short, for the phone automation's log."""
+    id: int
+    status: SmsStatus
+    reason: str = ""
+    duplicate: bool = False         # this SMS was already received: nothing added again
+    amount: float | None = None
+    currency: str | None = None
+    merchant: str | None = None
+    expense_id: int | None = None
+
+
+class SmsMessageRead(BaseModel):
+    """A received SMS for the app's list: what was read, and the expense it became."""
+    id: int
+    received_at: datetime
+    sender: str | None
+    text: str                       # card numbers and the balance are hidden
+    kind: str
+    status: SmsStatus
+    reason: str
+    amount: float | None
+    currency: str | None
+    merchant: str | None
+    card_last4: str | None
+    paid_at: datetime | None
+    expense_id: int | None
+    income_id: int | None
+    category: str | None = None     # of the expense it became
+    description: str | None = None  # the expense's description (the "reason" the user can edit)
+
+
+class SmsAdd(BaseModel):
+    """Add an SMS that was not added automatically (optionally with another category / text)."""
+    category: CategoryName | None = None
+    description: str | None = Field(default=None, min_length=1, max_length=100)
+
+
+class SmsList(BaseModel):
+    messages: list[SmsMessageRead]
+    counts: dict[str, int]          # how many per status, for the tabs

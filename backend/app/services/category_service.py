@@ -17,6 +17,7 @@ from app.models import (
     CategoryBudget,
     CustomCategory,
     Expense,
+    MerchantRule,
     RecurringExpense,
 )
 from app.schemas import CategoryIn, CategoryRead, CategoryUpdate
@@ -101,7 +102,7 @@ def create(db: Session, user_id: int, data: CategoryIn) -> CustomCategory:
 
 def _rename_everywhere(db: Session, user_id: int, old: str, new: str) -> None:
     """Change the category name on every row of this user that uses it."""
-    for table in (Expense, RecurringExpense, CategoryBudget):
+    for table in (Expense, RecurringExpense, CategoryBudget, MerchantRule):
         db.execute(update(table).where(table.user_id == user_id, table.category == old)
                    .values(category=new))
 
@@ -135,6 +136,9 @@ def remove(db: Session, category: CustomCategory, move_to: str) -> int:
                .values(category=move_to))
     db.execute(update(RecurringExpense).where(RecurringExpense.user_id == user_id,
                                               RecurringExpense.category == category.name)
+               .values(category=move_to))
+    db.execute(update(MerchantRule).where(MerchantRule.user_id == user_id,   # learned from SMS
+                                          MerchantRule.category == category.name)
                .values(category=move_to))
     db.execute(delete(CategoryBudget).where(CategoryBudget.user_id == user_id,
                                             CategoryBudget.category == category.name))

@@ -51,6 +51,11 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/expenses/expenses').then((m) => m.ExpensesPage),
       },
       {
+        path: 'sms',
+        title: 'Bank SMS · Expense Tracker',
+        loadComponent: () => import('./pages/sms/sms').then((m) => m.SmsPage),
+      },
+      {
         path: 'loans',
         title: 'Loans · Expense Tracker',
         loadComponent: () => import('./pages/loans/loans').then((m) => m.LoansPage),

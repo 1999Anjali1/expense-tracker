@@ -12,6 +12,11 @@ const DATA_KEYS = [
   'Food', 'Transport', 'Bills', 'Shopping', 'Health', 'Other',
   'OK', 'WARNING', 'OVER_BUDGET', 'NO_BUDGET',
   'amount', 'shop', 'date', // what a receipt scan found (expenses page)
+  // why a bank SMS was not added (sent by the server: backend/app/services/sms_*.py)
+  'Empty message', 'One-time password', 'Declined or failed payment', 'Advertisement',
+  'No amount in the message', 'Could not tell if this is a payment', 'No amount found',
+  'ATM cash withdrawal: add it as an expense if you like', 'Refund in another currency: add it yourself',
+  'Removed by you',
 ];
 
 function files(dir) {
@@ -80,7 +85,7 @@ for (const path of files(APP)) {
   }
   if (path.endsWith('.ts')) {
     for (const m of source.matchAll(/i18n\.t\(/g)) literals(firstArgument(source, m.index + m[0].length)).forEach((t) => note(t, short));
-    if (/layout\.ts$|settings\.ts$/.test(short)) {
+    if (/layout\.ts$|settings\.ts$|sms\.ts$/.test(short)) {
       for (const m of source.matchAll(/\blabel: '((?:[^'\\]|\\.)*)'/g)) note(m[1], short); // menu, theme choices
     }
     const levels = source.match(/LEVEL_TEXT[^=]*=\s*\{([\s\S]*?)\};/);

@@ -36,9 +36,10 @@ export interface Expense {
   original_amount: number | null; // e.g. 1000
   original_currency: Currency | null; // e.g. "INR"
   exchange_rate: number | null; // e.g. 0.0437 (1 INR = 0.0437 QAR)
+  source?: 'sms' | null; // "sms": read from a bank SMS
 }
 
-export type ExpenseInput = Omit<Expense, 'id' | 'split_id' | 'has_receipt'>;
+export type ExpenseInput = Omit<Expense, 'id' | 'split_id' | 'has_receipt' | 'source'>;
 
 export interface ReceiptInfo {
   content_type: string; // "image/jpeg" or "application/pdf"
@@ -526,4 +527,63 @@ export interface RestoreResult {
   goals: number;
   loans: number;
   receipts_removed: number; // receipt photos are not in the file
+}
+
+// ---------- Bank SMS ----------
+
+export type SmsStatus = 'added' | 'check' | 'ignored' | 'removed';
+
+/** Is a phone linked to send bank SMS? */
+export interface SmsLinkStatus {
+  enabled: boolean;
+  created_at: string | null;
+  last_used_at: string | null; // the last SMS the phone sent
+}
+
+/** Shown once, right after making a key. */
+export interface SmsLinkCreated {
+  key: string;
+  inbox_url: string;
+}
+
+/** What happened to one SMS. */
+export interface SmsResult {
+  id: number;
+  status: SmsStatus;
+  reason: string;
+  duplicate: boolean;
+  amount: number | null;
+  currency: string | null;
+  merchant: string | null;
+  expense_id: number | null;
+}
+
+/** A received SMS, what was read from it and the expense it became. */
+export interface SmsMessage {
+  id: number;
+  received_at: string;
+  sender: string | null;
+  text: string; // card number and balance hidden
+  kind: 'payment' | 'refund' | 'withdrawal' | 'ignored' | 'unclear';
+  status: SmsStatus;
+  reason: string;
+  amount: number | null;
+  currency: string | null;
+  merchant: string | null;
+  card_last4: string | null;
+  paid_at: string | null; // "2026-12-19T18:14:00" (the bank's local time)
+  expense_id: number | null;
+  income_id: number | null;
+  category: string | null;
+  description: string | null; // the expense's description: the "reason", editable
+}
+
+export interface SmsList {
+  messages: SmsMessage[];
+  counts: Partial<Record<SmsStatus, number>>;
+}
+
+export interface SmsChange {
+  category?: string;
+  description?: string;
 }

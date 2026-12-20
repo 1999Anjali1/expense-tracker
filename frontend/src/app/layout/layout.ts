@@ -14,6 +14,7 @@ export class Layout {
     { path: '/dashboard', label: 'Dashboard', icon: '🏠' },
     { path: '/expenses', label: 'Expenses', icon: '📋' },
     { path: '/import', label: 'Import', icon: '📥' },
+    { path: '/sms', label: 'Bank SMS', icon: '📩' },
     { path: '/accounts', label: 'Accounts', icon: '🏦' },
     { path: '/budgets', label: 'Budgets', icon: '🎯' },
     { path: '/categories', label: 'Categories & tags', icon: '🏷️' },

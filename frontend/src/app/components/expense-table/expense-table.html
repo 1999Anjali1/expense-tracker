@@ -40,6 +40,11 @@
           <td class="px-3 py-3 max-sm:order-1 max-sm:p-0">
             <div class="flex flex-wrap items-center gap-1.5">
               <span class="font-medium text-ink">{{ expense.description }}</span>
+              @if (expense.source === 'sms') {
+                <a routerLink="/sms" class="no-underline" [title]="'Added from a bank SMS' | t">
+                  <app-badge tone="accent">📩 {{ 'SMS' | t }}</app-badge>
+                </a>
+              }
               @if (detailed()) {
                 @if (accounts.nameOf(expense.account_id); as account) {
                   <app-badge tone="neutral">{{ account }}</app-badge>
