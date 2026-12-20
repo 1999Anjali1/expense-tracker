@@ -1,26 +1,22 @@
-<form [formGroup]="form" (ngSubmit)="submit()">
-  <div class="money">
-    <input type="number" formControlName="amount" min="0.01" step="0.01"
-           [attr.aria-label]="foreign() ? ('Amount in {currency}' | t: { currency: form.controls.currency.value }) : ('Amount' | t)" />
-    <select formControlName="currency" [attr.aria-label]="'Currency' | t" class="currency">
-      @for (c of currencies; track c) {
-        <option [value]="c">{{ c }}</option>
-      }
-    </select>
+<form [formGroup]="form" (ngSubmit)="submit()" class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+  <!-- Amount + the currency it was paid in -->
+  <div class="grid grid-cols-[minmax(0,1fr)_92px] gap-2">
+    <app-text-field type="number" step="0.01" [min]="0.01" formControlName="amount"
+                    [label]="foreign() ? ('Amount in {currency}' | t: { currency: form.controls.currency.value }) : ('Amount' | t)" />
+    <app-select-field [label]="'Currency' | t" [options]="currencyOptions" formControlName="currency" />
   </div>
-  <select formControlName="category" [attr.aria-label]="'Category' | t">
-    @for (category of options(); track category) {
-      <option [value]="category">{{ category | t }}</option>
-    }
-  </select>
+  <app-select-field [label]="'Category' | t" [options]="categoryOptions()" formControlName="category" />
+
   @if (foreign()) {
-    <div class="full rate" role="group" [attr.aria-label]="'Conversion' | t">
-      <label>
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-xl bg-light px-3 py-2.5 text-[13px] sm:col-span-2"
+         role="group" [attr.aria-label]="'Conversion' | t">
+      <label class="flex items-center gap-2 text-ink-2">
         1 {{ form.controls.currency.value }} =
-        <input type="number" formControlName="rate" min="0" step="any" [attr.aria-label]="'Exchange rate' | t" />
+        <input type="number" formControlName="rate" min="0" step="any" [attr.aria-label]="'Exchange rate' | t"
+               [class]="fieldClasses + ' !w-28'" />
         {{ home() }}
       </label>
-      <span class="converted" role="status">
+      <span class="text-sm text-ink" role="status">
         @if (rateLoading()) {
           {{ 'Getting the rate…' | t }}
         } @else if (converted() !== null) {
@@ -28,30 +24,31 @@
         }
       </span>
       @if (rateError()) {
-        <small class="error">{{ rateError() }}</small>
+        <small class="basis-full text-bad">{{ rateError() }}</small>
       } @else {
-        <small class="muted">{{ 'The rate of that day is filled in; change it to your bank\'s rate if you like.' | t }}</small>
+        <small class="basis-full text-muted">{{ 'The rate of that day is filled in; change it to your bank\'s rate if you like.' | t }}</small>
       }
     </div>
   }
-  <input class="full" formControlName="description" [placeholder]="'Description' | t" maxlength="100" />
-  <input type="date" formControlName="spent_on" [attr.aria-label]="'Date' | t" />
-  <select formControlName="account_id" [attr.aria-label]="'Account' | t">
-    <option [ngValue]="null">{{ 'No account' | t }}</option>
-    @for (account of accounts.accounts(); track account.id) {
-      <option [ngValue]="account.id">{{ account.name }}</option>
-    }
-  </select>
-  <input class="full" formControlName="tags" [placeholder]="'Tags (optional), e.g. trip-india, work' | t" [attr.aria-label]="'Tags' | t" />
-  <button type="submit" [disabled]="saving() || rateLoading()">
-    {{ (expense() ? 'Save changes' : 'Add') | t }}
-  </button>
-  @if (expense()) {
-    <button type="button" class="secondary full" (click)="cancelled.emit()">{{ 'Cancel editing' | t }}</button>
-  }
+
+  <app-text-field class="sm:col-span-2" [label]="'Description' | t" formControlName="description" />
+  <app-text-field type="date" [label]="'Date' | t" formControlName="spent_on" />
+  <app-select-field [label]="'Account' | t" [options]="accountOptions()" formControlName="account_id" />
+  <app-text-field class="sm:col-span-2" [label]="'Tags' | t" formControlName="tags"
+                  [placeholder]="'Tags (optional), e.g. trip-india, work' | t" />
+
   @if (form.touched && (form.invalid || (foreign() && !form.controls.rate.value))) {
-    <p class="error full">
+    <p class="m-0 text-sm text-bad sm:col-span-2" role="alert">
       {{ (foreign() ? 'Amount must be above 0, a description is required, and the exchange rate.' : 'Amount must be above 0 and a description is required.') | t }}
     </p>
   }
+
+  <div class="flex flex-wrap gap-2 sm:col-span-2">
+    <button appButton type="submit" [disabled]="saving() || rateLoading()">
+      {{ (expense() ? 'Save changes' : 'Add') | t }}
+    </button>
+    @if (expense()) {
+      <button appButton variant="secondary" type="button" (click)="cancelled.emit()">{{ 'Cancel editing' | t }}</button>
+    }
+  </div>
 </form>

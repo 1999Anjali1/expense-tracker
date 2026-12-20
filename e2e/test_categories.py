@@ -16,11 +16,11 @@ def test_add_rename_and_delete_a_category(user_page: Page):
 
     # 2. Use it for an expense
     page.get_by_role("link", name="Expenses").click()
-    page.get_by_role("button", name="+ Add expense").click()
+    page.get_by_role("button", name="Add expense", exact=True).click()
     form = page.locator("app-expense-form")
     form.get_by_label("Amount").fill("900")
     form.get_by_label("Category").select_option("Kids school")
-    form.get_by_placeholder("Description").fill("School fees")
+    form.get_by_label("Description", exact=True).fill("School fees")
     form.get_by_role("button", name="Add").click()
     expect(form).to_be_hidden()
     row = page.get_by_role("row", name="School fees")

@@ -33,7 +33,7 @@ export interface SelectOption<T = unknown> {
         <option [selected]="selectedIndex() === -1" disabled value="">{{ placeholder() }}</option>
       }
       @for (option of options(); track $index) {
-        <option [selected]="$index === selectedIndex()" [value]="$index">{{ option.label }}</option>
+        <option [selected]="$index === selectedIndex()" [value]="keyOf(option.value)">{{ option.label }}</option>
       }
     </select>
     @if (error()) {
@@ -51,8 +51,14 @@ export class SelectField<T = unknown> extends FormField<T> {
     return this.options().findIndex((option) => option.value === value);
   });
 
+  /** The real value as text in the HTML (e.g. "INR", "2"), null as "". */
+  protected keyOf(value: T): string {
+    return value === null || value === undefined ? '' : String(value);
+  }
+
   protected onSelect(event: Event): void {
-    const index = Number((event.target as HTMLSelectElement).value);
-    this.change(this.options()[index]?.value ?? null);
+    const key = (event.target as HTMLSelectElement).value;
+    const option = this.options().find((item) => this.keyOf(item.value) === key);
+    this.change(option ? option.value : null);
   }
 }

@@ -4,6 +4,7 @@ import { errorMessage } from '../../core/api-error';
 import { Expense } from '../../core/models';
 import { MoneyPipe } from '../../core/money.pipe';
 import { ReceiptService } from '../../core/receipt.service';
+import { ConfirmService } from '../../shared/ui';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { I18nService } from '../../core/i18n/i18n.service';
 
@@ -22,6 +23,7 @@ const MAX_BYTES = 5 * 1024 * 1024;
 })
 export class ReceiptViewer {
   protected readonly i18n = inject(I18nService);
+  private readonly confirm = inject(ConfirmService);
   readonly expense = input.required<Expense>();
   /** A receipt was added, replaced or removed (the page reloads its list). */
   readonly changed = output<void>();
@@ -100,8 +102,13 @@ export class ReceiptViewer {
     });
   }
 
-  remove(): void {
-    if (!confirm(this.i18n.t('Remove this receipt? The expense stays.'))) {
+  async remove(): Promise<void> {
+    const yes = await this.confirm.ask({
+      title: this.i18n.t('Remove this receipt? The expense stays.'),
+      confirmText: this.i18n.t('Remove'),
+      danger: true,
+    });
+    if (!yes) {
       return;
     }
     this.api.remove(this.expense().id).subscribe({

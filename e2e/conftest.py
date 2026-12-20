@@ -47,3 +47,11 @@ def user_page(page: Page, new_user: Callable[[], str]) -> Page:
     log_in(page, new_user())
     expect(page).to_have_url("/dashboard")
     return page
+
+
+def confirm(page: Page, button: str = "Delete") -> None:
+    """Answer the app's confirm dialog (it replaced the browser's confirm() box)."""
+    dialog = page.locator("app-confirm-dialog dialog")
+    expect(dialog).to_be_visible()
+    dialog.get_by_role("button", name=button, exact=True).click()
+    expect(dialog).to_be_hidden()

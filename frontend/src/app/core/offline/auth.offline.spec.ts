@@ -86,6 +86,43 @@ describe('AuthService offline', () => {
     expect(auth.token()).toBe('tok');
   });
 
+  it('reconnect() keeps trying while the network wakes up (504 from the service worker), and does not log out', () => {
+    vi.useFakeTimers();
+    localStorage.setItem('offline-profile', JSON.stringify(USER));
+    const { auth, backend } = setup();
+    auth.restoreSession().subscribe();
+    backend.expectOne((r) => r.url.endsWith('/auth/refresh')).flush(null, NO_NETWORK);
+    let ok: boolean | undefined;
+    auth.reconnect().subscribe((result) => (ok = result));
+    // The browser already says "online", but the first try still cannot go out
+    backend.expectOne((r) => r.url.endsWith('/auth/refresh')).flush(null, { status: 504, statusText: 'Gateway Timeout' });
+    expect(auth.isLoggedIn()).toBe(true); // NOT logged out
+    vi.advanceTimersByTime(1500); // retry
+    backend.expectOne((r) => r.url.endsWith('/auth/refresh')).flush({ access_token: 'tok', token_type: 'bearer' });
+    backend.expectOne((r) => r.url.endsWith('/auth/me')).flush(USER);
+    expect(ok).toBe(true);
+    expect(auth.offline()).toBe(false);
+    vi.useRealTimers();
+  });
+
+  it('reconnect() gives up quietly (still logged in, offline) if the server stays unreachable', () => {
+    vi.useFakeTimers();
+    localStorage.setItem('offline-profile', JSON.stringify(USER));
+    const { auth, backend } = setup();
+    auth.restoreSession().subscribe();
+    backend.expectOne((r) => r.url.endsWith('/auth/refresh')).flush(null, NO_NETWORK);
+    let ok: boolean | undefined;
+    auth.reconnect().subscribe((result) => (ok = result));
+    for (let attempt = 1; attempt <= 4; attempt++) {
+      backend.expectOne((r) => r.url.endsWith('/auth/refresh')).flush(null, { status: 503, statusText: 'Unavailable' });
+      vi.advanceTimersByTime(attempt * 1500);
+    }
+    expect(ok).toBe(false);
+    expect(auth.isLoggedIn()).toBe(true);
+    expect(auth.offline()).toBe(true);
+    vi.useRealTimers();
+  });
+
   it('reconnect() logs out if the session ended while offline', () => {
     localStorage.setItem('offline-profile', JSON.stringify(USER));
     const { auth, backend } = setup();

@@ -11,6 +11,7 @@ import { RateService } from '../../core/rate.service';
 import { parseTags } from '../../core/tag.service';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { I18nService } from '../../core/i18n/i18n.service';
+import { ButtonDirective, FIELD_CLASSES, SelectField, SelectOption, TextField } from '../../shared/ui';
 
 function today(): string {
   const now = new Date();
@@ -28,9 +29,8 @@ const CURRENCIES: Currency[] = ['QAR', 'AED', 'SAR', 'KWD', 'BHD', 'OMR', 'INR',
  */
 @Component({
   selector: 'app-expense-form',
-  imports: [MoneyPipe, ReactiveFormsModule, TranslatePipe],
+  imports: [ButtonDirective, MoneyPipe, ReactiveFormsModule, SelectField, TextField, TranslatePipe],
   templateUrl: './expense-form.html',
-  styleUrl: './expense-form.css',
 })
 export class ExpenseForm {
   protected readonly i18n = inject(I18nService);
@@ -52,13 +52,23 @@ export class ExpenseForm {
   readonly cancelled = output<void>();
   private readonly rates = inject(RateService);
   protected readonly home = inject(AuthService).currency; // your own currency (a signal)
-  protected readonly currencies = CURRENCIES;
+  protected readonly currencyOptions: SelectOption<string>[] = CURRENCIES.map((c) => ({ value: c, label: c }));
+  protected readonly fieldClasses = FIELD_CLASSES;
+  /** Category names in the current language (the value stays the real name). */
+  protected readonly categoryOptions = computed(() => {
+    this.i18n.lang();
+    return this.options().map((name) => ({ value: name, label: this.i18n.t(name) }));
+  });
+  protected readonly accountOptions = computed((): SelectOption<number | null>[] => [
+    { value: null, label: this.i18n.t('No account') },
+    ...this.accounts.accounts().map((account) => ({ value: account.id, label: account.name })),
+  ]);
   protected readonly rateLoading = signal(false);
   protected readonly rateError = signal('');
   private filling = false; // true while the form is filled in from an expense (no rate lookup)
 
   protected readonly form = inject(FormBuilder).nonNullable.group({
-    amount: [0, [Validators.required, Validators.min(0.01)]],
+    amount: [null as number | null, [Validators.required, Validators.min(0.01)]], // empty: ready to type
     currency: ['QAR' as Currency, Validators.required],
     rate: [null as number | null, Validators.min(0.00000001)], // 1 currency = rate home currency
     category: ['Food' as Category, Validators.required],
@@ -136,7 +146,8 @@ export class ExpenseForm {
       this.form.markAllAsTouched();
       return;
     }
-    const { tags, currency, rate, amount, ...rest } = this.form.getRawValue();
+    const { tags, currency, rate, amount: typed, ...rest } = this.form.getRawValue();
+    const amount = typed ?? 0; // never null here: the form is valid (required, above 0)
     const base = { ...rest, tags: parseTags(tags) };
     if (this.foreign() && rate) {
       this.saved.emit({
@@ -153,7 +164,7 @@ export class ExpenseForm {
 
   reset(): void {
     this.form.reset({
-      amount: 0,
+      amount: null,
       currency: this.home(),
       rate: null,
       category: 'Food',

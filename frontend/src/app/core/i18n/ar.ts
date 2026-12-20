@@ -159,9 +159,7 @@ export const AR: Record<string, string> = {
 
   // ---------- Dashboard ----------
   'Loading...': 'جارٍ التحميل...',
-  '💵 Income': '💵 الدخل',
-  '📋 Spent': '📋 المصروف',
-  '💰 Savings': '💰 المدخرات',
+  Savings: 'المدخرات',
   '{rate}% of income saved': 'تم ادخار {rate}% من الدخل',
   'Add income to see your savings rate': 'أضف الدخل لترى نسبة ادخارك',
   Budget: 'الميزانية',
@@ -191,10 +189,8 @@ export const AR: Record<string, string> = {
 
   // ---------- Expenses page ----------
   'Reading the receipt…': 'جارٍ قراءة الإيصال…',
-  '📷 Scan a receipt': '📷 مسح إيصال',
   'Scan a receipt': 'مسح إيصال',
-  '✂ Split a receipt': '✂ تقسيم إيصال',
-  '+ Add expense': '+ إضافة مصروف',
+  'Split a receipt': 'تقسيم إيصال',
   'Search description...': 'ابحث في الوصف...',
   Search: 'بحث',
   'All accounts': 'كل الحسابات',
@@ -218,10 +214,9 @@ export const AR: Record<string, string> = {
   'Showing {range} · this page {total}': 'عرض {range} · هذه الصفحة {total}',
   '{first}–{last} of {total}': '{first}–{last} من {total}',
   'Part of a split receipt: open it': 'جزء من إيصال مقسّم: افتحه',
-  '✂ split': '✂ مقسّم',
+  split: 'مقسّم',
+  Actions: 'الإجراءات',
   'Show only #{tag}': 'عرض #{tag} فقط',
-  'View the receipt': 'عرض الإيصال',
-  'Attach a receipt': 'إرفاق إيصال',
   'View receipt of {name}': 'عرض إيصال {name}',
   'Attach receipt to {name}': 'إرفاق إيصال بـ{name}',
   'No expenses match these filters.': 'لا توجد مصاريف تطابق عوامل التصفية.',

@@ -2,6 +2,7 @@
 import struct
 import zlib
 
+from conftest import confirm
 from playwright.sync_api import Page, expect
 
 
@@ -18,10 +19,10 @@ def tiny_png(width: int = 40, height: int = 60) -> bytes:
 def test_attach_view_and_remove_a_receipt(user_page: Page):
     page = user_page
     page.get_by_role("link", name="Expenses").click()
-    page.get_by_role("button", name="+ Add expense").click()
+    page.get_by_role("button", name="Add expense", exact=True).click()
     form = page.locator("app-expense-form")
     form.get_by_label("Amount").fill("85")
-    form.get_by_placeholder("Description").fill("Lulu groceries")
+    form.get_by_label("Description", exact=True).fill("Lulu groceries")
     form.get_by_role("button", name="Add").click()
     expect(form).to_be_hidden()
 
@@ -42,7 +43,7 @@ def test_attach_view_and_remove_a_receipt(user_page: Page):
         files=[{"name": "fake.jpg", "mimeType": "image/jpeg", "buffer": b"not a photo"}])
     expect(viewer.get_by_role("alert")).to_contain_text("not a photo or PDF")
 
-    page.once("dialog", lambda dialog: dialog.accept())
     viewer.get_by_role("button", name="Remove").click()
+    confirm(page, "Remove")
     expect(viewer).to_contain_text("No receipt yet")
     expect(page.get_by_role("button", name="Attach receipt to Lulu groceries")).to_be_visible()

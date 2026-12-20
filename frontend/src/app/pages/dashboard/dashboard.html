@@ -1,69 +1,86 @@
-<div class="toolbar">
-  <label>
-    {{ 'Month' | t }}
-    <input type="month" [ngModel]="month()" (ngModelChange)="changeMonth($event)" />
-  </label>
+<div class="mb-5 flex flex-wrap items-end justify-between gap-3">
+  <app-text-field class="w-48" type="month" [label]="'Month' | t" [ngModel]="month()" (ngModelChange)="changeMonth($event)" />
   @if (loading()) {
-    <span class="muted">{{ 'Loading...' | t }}</span>
+    <span class="text-sm text-muted">{{ 'Loading...' | t }}</span>
   }
 </div>
 
 @if (error()) {
-  <p class="error banner">{{ error() }}</p>
+  <p class="mb-4 rounded-xl border border-bad-line bg-bad-soft px-4 py-3 text-sm text-bad" role="alert">{{ error() }}</p>
 }
 
 <!-- Money in, money out, money left -->
-<div class="kpis">
-  <a class="kpi" routerLink="/income">
-    <span class="label">{{ '💵 Income' | t }}</span>
-    <span class="value income">{{ summary()?.income ?? 0 | money }}</span>
-  </a>
-  <a class="kpi" routerLink="/expenses">
-    <span class="label">{{ '📋 Spent' | t }}</span>
-    <span class="value">{{ summary()?.total ?? 0 | money }}</span>
-  </a>
-  <div class="kpi">
-    <span class="label">{{ '💰 Savings' | t }}</span>
-    <span class="value" [class.negative]="savingsNegative()" [class.income]="!savingsNegative()">
-      {{ summary()?.savings ?? 0 | money }}
+<div class="mb-5 grid gap-4 md:grid-cols-3">
+  <a routerLink="/income"
+     class="flex items-center gap-4 rounded-2xl border border-line bg-surface p-5 text-inherit no-underline shadow-sm
+            transition hover:-translate-y-0.5 hover:border-accent hover:shadow-md">
+    <span class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-ok-soft text-ok">
+      <svg lucideTrendingUp [size]="22" aria-hidden="true"></svg>
     </span>
-    @if (summary()?.savings_rate !== null && summary()?.savings_rate !== undefined) {
-      <span class="muted">{{ '{rate}% of income saved' | t: { rate: summary()?.savings_rate } }}</span>
-    } @else {
-      <span class="muted">{{ 'Add income to see your savings rate' | t }}</span>
-    }
+    <span class="flex flex-col">
+      <span class="text-[13px] font-semibold text-ink-2">{{ 'Income' | t }}</span>
+      <span class="text-2xl font-bold text-ok tabular-nums">{{ summary()?.income ?? 0 | money }}</span>
+    </span>
+  </a>
+  <a routerLink="/expenses"
+     class="flex items-center gap-4 rounded-2xl border border-line bg-surface p-5 text-inherit no-underline shadow-sm
+            transition hover:-translate-y-0.5 hover:border-accent hover:shadow-md">
+    <span class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-light text-accent">
+      <svg lucideWallet [size]="22" aria-hidden="true"></svg>
+    </span>
+    <span class="flex flex-col">
+      <span class="text-[13px] font-semibold text-ink-2">{{ 'Spent' | t }}</span>
+      <span class="text-2xl font-bold text-ink tabular-nums">{{ summary()?.total ?? 0 | money }}</span>
+    </span>
+  </a>
+  <div class="flex items-center gap-4 rounded-2xl border border-line bg-surface p-5 shadow-sm">
+    <span class="flex size-11 shrink-0 items-center justify-center rounded-xl"
+          [class]="savingsNegative() ? 'bg-bad-soft text-bad' : 'bg-ok-soft text-ok'">
+      <svg lucidePiggyBank [size]="22" aria-hidden="true"></svg>
+    </span>
+    <span class="flex flex-col">
+      <span class="text-[13px] font-semibold text-ink-2">{{ 'Savings' | t }}</span>
+      <span class="text-2xl font-bold tabular-nums" [class]="savingsNegative() ? 'text-bad' : 'text-ok'">
+        {{ summary()?.savings ?? 0 | money }}
+      </span>
+      @if (summary()?.savings_rate !== null && summary()?.savings_rate !== undefined) {
+        <span class="text-xs text-muted">{{ '{rate}% of income saved' | t: { rate: summary()?.savings_rate } }}</span>
+      } @else {
+        <span class="text-xs text-muted">{{ 'Add income to see your savings rate' | t }}</span>
+      }
+    </span>
   </div>
 </div>
 
-<div class="grid">
+<div class="grid gap-5 lg:grid-cols-2">
   <!-- Budget -->
-  <section class="card">
-    <h2>{{ 'Budget' | t }}</h2>
-    <div class="muted">{{ 'Spent this month' | t }}</div>
-    <div class="big">{{ budget()?.spent ?? 0 | money }}</div>
-    <div class="progress">
-      <div [style.width.%]="budgetBarWidth()" [style.background]="levelColor()"></div>
+  <app-card [heading]="'Budget' | t">
+    <div class="text-sm text-muted">{{ 'Spent this month' | t }}</div>
+    <div class="my-1 text-3xl font-bold tabular-nums">{{ budget()?.spent ?? 0 | money }}</div>
+    <div class="my-3 h-3 overflow-hidden rounded-full bg-soft" role="progressbar"
+         [attr.aria-valuenow]="budgetBarWidth()" aria-valuemin="0" aria-valuemax="100" [attr.aria-label]="'Budget' | t">
+      <div class="h-full rounded-full transition-[width] duration-500" [style.width.%]="budgetBarWidth()"
+           [style.background]="levelColor()"></div>
     </div>
-    <div class="row-between">
+    <div class="flex items-center justify-between gap-2">
       @if (budget()?.budget) {
-        <span class="muted">
+        <span class="text-sm text-muted">
           {{ '{percent}% of {budget} · {left} remaining' | t: { percent: budget()?.percent, budget: (budget()?.budget | money), left: (budget()?.remaining | money) } }}
         </span>
       } @else {
-        <span class="muted">{{ 'No budget set' | t }}</span>
+        <span class="text-sm text-muted">{{ 'No budget set' | t }}</span>
       }
-      <span class="badge" [style.background]="levelColor()">{{ budget()?.level ?? '' | t }}</span>
+      <app-badge [tone]="levelTone()">{{ levelText() | t }}</app-badge>
     </div>
-    <form class="budget-form" (ngSubmit)="saveBudget()">
-      <input type="number" min="1" step="0.01" name="budget" [(ngModel)]="budgetInput"
-             [placeholder]="'Set monthly budget' | t" />
-      <button type="submit">{{ 'Save budget' | t }}</button>
+    <form class="mt-4 flex items-end gap-2" (ngSubmit)="saveBudget()">
+      <app-text-field class="flex-1" type="number" step="0.01" [min]="1" name="budget" [(ngModel)]="budgetInput"
+                      [aria-label]="'Set monthly budget' | t" [placeholder]="'Set monthly budget' | t" />
+      <button appButton type="submit">{{ 'Save budget' | t }}</button>
     </form>
-  </section>
+  </app-card>
 
   <!-- Add / edit -->
-  <section class="card">
-    <h2>{{ editing() ? ('Edit expense #{id}' | t: { id: editing()?.id }) : ('Add expense' | t) }}</h2>
+  <app-card [heading]="editing() ? ('Edit expense #{id}' | t: { id: editing()?.id }) : ('Add expense' | t)">
     <app-expense-form
       [categories]="categories()"
       [expense]="editing()"
@@ -72,69 +89,53 @@
       (cancelled)="editing.set(null)"
     />
     @if (message()) {
-      <p class="ok-message">{{ message() }}</p>
+      <p class="mt-3 mb-0 text-sm text-ok" role="status">{{ message() }}</p>
     }
-  </section>
+  </app-card>
 
   <!-- By category (doughnut chart) -->
-  <section class="card">
-    <h2>{{ 'Spending by category' | t }}</h2>
+  <app-card [heading]="'Spending by category' | t">
     @if (categoryChart(); as chart) {
       <app-chart-view [config]="chart" [label]="'Spending by category' | t" />
     } @else {
-      <p class="muted">{{ 'No expenses this month.' | t }}</p>
+      <app-empty-state [heading]="'No expenses this month.' | t" />
     }
-  </section>
+  </app-card>
 
   <!-- Last 12 months (bar chart) + top 3 -->
-  <section class="card">
-    <h2>{{ 'Last 12 months' | t }} <span class="hint">{{ 'red = spent over budget' | t }}</span></h2>
+  <app-card [heading]="'Last 12 months' | t">
+    <span card-actions class="text-xs text-bad">{{ 'red = spent over budget' | t }}</span>
     <app-chart-view [config]="trendChart()" [label]="'Spending in the last 12 months' | t" />
-    <h2 class="spaced">{{ 'Top 3 expenses (all time)' | t }}</h2>
-    @for (expense of summary()?.top_expenses ?? []; track expense.id) {
-      <div class="top-row">
-        {{ expense.amount | money }} – {{ expense.description }}
-        <span class="muted">({{ expense.spent_on }})</span>
-      </div>
-    }
-  </section>
+    <h3 class="mt-5 mb-2 text-sm font-bold text-accent">{{ 'Top 3 expenses (all time)' | t }}</h3>
+    <ol class="m-0 flex list-none flex-col gap-2 p-0">
+      @for (expense of summary()?.top_expenses ?? []; track expense.id; let i = $index) {
+        <li class="flex items-center gap-3 text-sm">
+          <span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-light text-xs font-bold text-accent">{{ i + 1 }}</span>
+          <span class="flex-1 truncate">{{ expense.description }} <span class="text-muted">· {{ expense.spent_on }}</span></span>
+          <span class="font-semibold tabular-nums">{{ expense.amount | money }}</span>
+        </li>
+      }
+    </ol>
+  </app-card>
 
-  <!-- Table -->
-  <section class="card wide">
-    <h2>{{ 'Expenses this month' | t }} <a class="see-all" routerLink="/expenses">{{ 'See all, search and sort →' | t }}</a></h2>
-    <div class="toolbar">
-      <select [ngModel]="categoryFilter()" (ngModelChange)="changeCategory($event)">
-        <option value="">{{ 'All categories' | t }}</option>
-        @for (category of cats.allNames(); track category) {
-          <option [value]="category">{{ category | t }}</option>
-        }
-      </select>
-      <span class="muted">
+  <!-- This month's expenses -->
+  <app-card class="lg:col-span-2" [heading]="'Expenses this month' | t">
+    <a card-actions routerLink="/expenses" class="text-[13px] font-semibold text-accent no-underline hover:underline">
+      {{ 'See all, search and sort →' | t }}
+    </a>
+    <div class="mb-3 flex flex-wrap items-center gap-3">
+      <app-select-field class="w-52" [aria-label]="'Category' | t" [options]="categoryFilterOptions()"
+                        [ngModel]="categoryFilter()" (ngModelChange)="changeCategory($event)" />
+      <span class="text-sm text-muted">
         {{ '{count} expense(s), total {total}' | t: { count: expenses().length, total: (filteredTotal() | money) } }}
       </span>
     </div>
-    <table>
-      <thead>
-        <tr>
-          <th>{{ 'Date' | t }}</th><th>{{ 'Category' | t }}</th><th>{{ 'Description' | t }}</th><th class="num">{{ 'Amount' | t }}</th><th></th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (expense of expenses(); track expense.id) {
-          <tr [class.editing]="editing()?.id === expense.id">
-            <td>{{ expense.spent_on }}</td>
-            <td>{{ expense.category | t }}</td>
-            <td>{{ expense.description }}</td>
-            <td class="num">{{ expense.amount | money }}</td>
-            <td class="actions">
-              <button type="button" class="link" (click)="editing.set(expense)">{{ 'Edit' | t }}</button>
-              <button type="button" class="danger" (click)="remove(expense)">{{ 'Delete' | t }}</button>
-            </td>
-          </tr>
-        } @empty {
-          <tr><td colspan="5" class="muted">{{ 'No expenses for this month.' | t }}</td></tr>
-        }
-      </tbody>
-    </table>
-  </section>
+    <app-expense-table
+      [expenses]="expenses()"
+      [editingId]="editing()?.id ?? null"
+      [emptyHeading]="'No expenses for this month.' | t"
+      (edit)="editing.set($event)"
+      (delete)="remove($event)"
+    />
+  </app-card>
 </div>

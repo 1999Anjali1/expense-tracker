@@ -5,6 +5,9 @@ import { forkJoin } from 'rxjs';
 
 import { ChartView } from '../../components/chart-view/chart-view';
 import { ExpenseForm } from '../../components/expense-form/expense-form';
+import { ExpenseTable } from '../../components/expense-table/expense-table';
+import { LucidePiggyBank, LucideTrendingUp, LucideWallet } from '@lucide/angular';
+import { Badge, BadgeTone, Card, ConfirmService, EmptyState, SelectField, SelectOption, TextField, ButtonDirective } from '../../shared/ui';
 import { errorMessage } from '../../core/api-error';
 import { MoneyPipe } from '../../core/money.pipe';
 import { OfflineQueueService } from '../../core/offline/offline-queue.service';
@@ -28,6 +31,14 @@ function currentMonth(): string {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
 }
 
+const LEVEL_TONES: Record<BudgetLevel, BadgeTone> = { OK: 'ok', WARNING: 'warn', OVER_BUDGET: 'bad', NO_BUDGET: 'neutral' };
+const LEVEL_TEXT: Record<BudgetLevel, string> = {
+  OK: 'On track',
+  WARNING: 'Close to limit',
+  OVER_BUDGET: 'Over budget',
+  NO_BUDGET: 'No limit set',
+};
+
 const LEVEL_COLORS: Record<BudgetLevel, string> = {
   OK: 'var(--ok)',
   WARNING: 'var(--warn)',
@@ -37,15 +48,18 @@ const LEVEL_COLORS: Record<BudgetLevel, string> = {
 
 @Component({
   selector: 'app-dashboard',
-  imports: [ChartView, ExpenseForm, FormsModule, MoneyPipe, RouterLink, TranslatePipe],
+  imports: [
+    Badge, ButtonDirective, Card, ChartView, EmptyState, ExpenseForm, ExpenseTable, FormsModule, LucidePiggyBank,
+    LucideTrendingUp, LucideWallet, MoneyPipe, RouterLink, SelectField, TextField, TranslatePipe,
+  ],
   templateUrl: './dashboard.html',
-  styleUrl: './dashboard.css',
 })
 export class DashboardPage implements OnInit {
   protected readonly i18n = inject(I18nService);
   private readonly api = inject(ExpenseService);
   private readonly auth = inject(AuthService);
   private readonly queue = inject(OfflineQueueService);
+  private readonly confirm = inject(ConfirmService);
 
   // ----- State (signals): when one changes, the page updates automatically -----
   protected readonly month = signal(currentMonth());
@@ -66,6 +80,15 @@ export class DashboardPage implements OnInit {
   protected readonly budget = computed(() => this.summary()?.budget ?? null);
   protected readonly budgetBarWidth = computed(() => Math.min(this.budget()?.percent ?? 0, 100));
   protected readonly levelColor = computed(() => LEVEL_COLORS[this.budget()?.level ?? 'NO_BUDGET']);
+  protected readonly levelTone = computed((): BadgeTone => LEVEL_TONES[this.budget()?.level ?? 'NO_BUDGET']);
+  protected readonly levelText = computed(() => LEVEL_TEXT[this.budget()?.level ?? 'NO_BUDGET']);
+  protected readonly categoryFilterOptions = computed((): SelectOption<string>[] => {
+    this.i18n.lang();
+    return [
+      { value: '', label: this.i18n.t('All categories') },
+      ...this.cats.allNames().map((name) => ({ value: name, label: this.i18n.t(name) })),
+    ];
+  });
   protected readonly filteredTotal = computed(() =>
     this.expenses().reduce((sum, expense) => sum + expense.amount, 0),
   );
@@ -163,8 +186,9 @@ export class DashboardPage implements OnInit {
     this.saving.set(false);
   }
 
-  remove(expense: Expense): void {
-    if (!confirm(this.i18n.t('Delete "{name}"?', { name: expense.description }))) {
+  async remove(expense: Expense): Promise<void> {
+    const yes = await this.confirm.ask({ title: this.i18n.t('Delete "{name}"?', { name: expense.description }), danger: true });
+    if (!yes) {
       return;
     }
     this.api.delete(expense.id).subscribe({

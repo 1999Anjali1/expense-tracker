@@ -3,6 +3,7 @@ import { inject } from '@angular/core';
 import { catchError, switchMap, throwError } from 'rxjs';
 
 import { AuthService } from './auth.service';
+import { isSessionEnded } from './offline/network';
 
 /** These calls handle tokens themselves: never refresh-and-retry them. */
 const AUTH_CALLS = ['/auth/login', '/auth/refresh', '/auth/logout', '/auth/forgot-password', '/auth/reset-password'];
@@ -29,7 +30,8 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
       }
       return auth.refresh().pipe(
         catchError((refreshError) => {
-          auth.endLocalSession(); // the refresh cookie is gone or expired
+          // Log out only if the refresh cookie is gone or expired, not when the network dropped
+          if (isSessionEnded(refreshError)) auth.endLocalSession();
           return throwError(() => refreshError);
         }),
         switchMap((newToken) => next(withToken(request, newToken))),

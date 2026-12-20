@@ -14,6 +14,11 @@ import { CategoryService } from '../../core/category.service';
 import { MoneyPipe } from '../../core/money.pipe';
 import { ExpenseService } from '../../core/expense.service';
 import { OfflineQueueService } from '../../core/offline/offline-queue.service';
+import { ExpenseTable } from '../../components/expense-table/expense-table';
+import { LucideCamera, LucidePlus, LucideScissors, LucideX } from '@lucide/angular';
+import {
+  ButtonDirective, Card, ConfirmService, IconButton, SearchField, SelectField, SelectOption, TextField,
+} from '../../shared/ui';
 import {
   Category,
   Expense,
@@ -32,14 +37,29 @@ import { I18nService } from '../../core/i18n/i18n.service';
 
 @Component({
   selector: 'app-expenses',
-  imports: [ExpenseForm, FormsModule, MoneyPipe, ReceiptViewer, SplitForm, TranslatePipe],
+  imports: [
+    ButtonDirective, Card, ExpenseForm, ExpenseTable, FormsModule, IconButton, LucideCamera, LucidePlus, LucideScissors,
+    MoneyPipe, ReceiptViewer, SearchField, SelectField, SplitForm, TextField, TranslatePipe,
+  ],
   templateUrl: './expenses.html',
-  styleUrl: './expenses.css',
 })
 export class ExpensesPage {
   protected readonly i18n = inject(I18nService);
   private readonly api = inject(ExpenseService);
   private readonly queue = inject(OfflineQueueService);
+  private readonly confirm = inject(ConfirmService);
+  protected readonly X = LucideX;
+  protected readonly categoryFilterOptions = computed((): SelectOption<string>[] => {
+    this.i18n.lang();
+    return [
+      { value: '', label: this.i18n.t('All categories') },
+      ...this.cats.allNames().map((name) => ({ value: name, label: this.i18n.t(name) })),
+    ];
+  });
+  protected readonly accountFilterOptions = computed((): SelectOption<number | ''>[] => [
+    { value: '', label: this.i18n.t('All accounts') },
+    ...this.accounts.accounts().map((account) => ({ value: account.id, label: account.name })),
+  ]);
   protected readonly pageSize = 10;
 
   // ----- Filters (each one is a signal) -----
@@ -267,12 +287,13 @@ export class ExpensesPage {
     });
   }
 
-  remove(expense: Expense): void {
+  async remove(expense: Expense): Promise<void> {
     if (expense.split_id) {
-      this.removeSplit(expense);
+      void this.removeSplit(expense);
       return;
     }
-    if (!confirm(this.i18n.t('Delete "{name}"?', { name: expense.description }))) {
+    const yes = await this.confirm.ask({ title: this.i18n.t('Delete "{name}"?', { name: expense.description }), danger: true });
+    if (!yes) {
       return;
     }
     this.api.delete(expense.id).subscribe({
@@ -332,8 +353,12 @@ export class ExpensesPage {
     });
   }
 
-  private removeSplit(expense: Expense): void {
-    if (!confirm(this.i18n.t('"{name}" is a split receipt. Delete the whole receipt (every line)?', { name: expense.description }))) {
+  private async removeSplit(expense: Expense): Promise<void> {
+    const yes = await this.confirm.ask({
+      title: this.i18n.t('"{name}" is a split receipt. Delete the whole receipt (every line)?', { name: expense.description }),
+      danger: true,
+    });
+    if (!yes) {
       return;
     }
     this.api.deleteSplit(expense.split_id!).subscribe({

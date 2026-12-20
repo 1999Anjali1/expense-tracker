@@ -85,6 +85,14 @@ describe('authInterceptor', () => {
     expect(auth.isLoggedIn()).toBe(false);
   });
 
+  it('stays logged in when the refresh fails only because the network dropped', () => {
+    setUp('old-token');
+    http.get('/api/summary').subscribe({ error: () => {} });
+    backend.expectOne('/api/summary').flush(null, UNAUTHORIZED);
+    backend.expectOne((r) => r.url.endsWith('/auth/refresh')).flush(null, { status: 504, statusText: 'Gateway Timeout' });
+    expect(auth.isLoggedIn()).toBe(true);
+  });
+
   it('does not refresh when the login itself fails', () => {
     setUp(null);
     http.post('/api/auth/login', {}).subscribe({ error: () => {} });

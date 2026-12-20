@@ -110,14 +110,20 @@ describe('Shared UI components', () => {
       expect(select.selectedOptions[0].textContent?.trim()).toBe('QNB card');
     });
 
-    it('choosing an option gives its real value to the form, including null', () => {
+    it('choosing an option gives its real value to the form (a number, not text), including null', () => {
       const select = byLabel<HTMLSelectElement>('Account');
       select.value = '1';
       select.dispatchEvent(new Event('change'));
       expect(host.account.value).toBe(1);
-      select.value = '0';
+      select.value = '';
       select.dispatchEvent(new Event('change'));
       expect(host.account.value).toBeNull();
+    });
+
+    it('the HTML option values are the real values (useful for autofill and tests)', () => {
+      const values = [...byLabel<HTMLSelectElement>('Account').options].map((option) => option.value);
+      expect(values).toEqual(['', '1', '2']);
+      expect(byLabel<HTMLSelectElement>('Account').value).toBe('2');
     });
   });
 

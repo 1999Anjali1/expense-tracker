@@ -5,6 +5,7 @@ export * from './card';
 export * from './confirm-dialog';
 export * from './confirm.service';
 export * from './empty-state';
+export * from './form-field';
 export * from './icon-button';
 export * from './search-field';
 export * from './select-field';

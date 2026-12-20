@@ -1,11 +1,11 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { Observable, catchError, finalize, map, of, shareReplay, switchMap, tap } from 'rxjs';
+import { Observable, catchError, finalize, map, of, retry, shareReplay, switchMap, tap, throwError, timer } from 'rxjs';
 
 import { environment } from '../../environments/environment';
 import { Currency, LoginResult, Session, TokenResponse, TwoFactorChallenge, TwoFactorSetup, User } from './models';
-import { clearSavedData, isNetworkError } from './offline/network';
+import { clearSavedData, isNetworkError, isSessionEnded } from './offline/network';
 
 /** The logged-in user's profile (email, currency…: no password, no token), for opening the app offline. */
 const PROFILE_KEY = 'offline-profile';
@@ -147,15 +147,20 @@ export class AuthService {
     );
   }
 
-  /** Back online after opening the app offline: get a real token again. */
+  /**
+   * Back online after opening the app offline: get a real token again. The first tries can
+   * still fail while the network wakes up, so it retries a few times. It logs out ONLY when the
+   * server says the session has ended; network trouble just keeps the offline mode.
+   */
   reconnect(): Observable<boolean> {
     if (!this.offline()) return of(true);
     return this.refresh().pipe(
+      retry({ count: 3, delay: (error, attempt) => (isNetworkError(error) ? timer(attempt * 1500) : throwError(() => error)) }),
       switchMap(() => this.loadUser()),
       tap(() => this.offline.set(false)),
       map(() => true),
       catchError((error) => {
-        if (!isNetworkError(error)) this.endLocalSession(); // the session ended while offline
+        if (isSessionEnded(error)) this.endLocalSession(); // the session ended while offline
         return of(false);
       }),
     );

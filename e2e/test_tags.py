@@ -3,10 +3,10 @@ from playwright.sync_api import Page, expect
 
 
 def add_expense(page: Page, amount: str, description: str, tags: str) -> None:
-    page.get_by_role("button", name="+ Add expense").click()
+    page.get_by_role("button", name="Add expense", exact=True).click()
     form = page.locator("app-expense-form")
     form.get_by_label("Amount").fill(amount)
-    form.get_by_placeholder("Description").fill(description)
+    form.get_by_label("Description", exact=True).fill(description)
     form.get_by_label("Tags").fill(tags)
     form.get_by_role("button", name="Add").click()
     expect(form).to_be_hidden()

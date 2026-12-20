@@ -33,7 +33,7 @@ def test_add_an_expense_in_arabic(user_page: Page):
     page.get_by_role("button", name="التبديل إلى العربية").click()
     form = page.locator("app-expense-form")
     form.get_by_label("المبلغ", exact=True).fill("12.50")
-    form.get_by_placeholder("الوصف").fill("قهوة الصباح")
+    form.get_by_label("الوصف", exact=True).fill("قهوة الصباح")
     form.get_by_role("button", name="إضافة", exact=True).click()
     expect(page.get_by_text("تمت إضافة المصروف رقم")).to_be_visible()
     expect(page.get_by_role("cell", name="قهوة الصباح").first).to_be_visible()

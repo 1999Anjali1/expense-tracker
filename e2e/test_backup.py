@@ -3,16 +3,16 @@ import json
 
 from playwright.sync_api import Page, expect
 
-from conftest import PASSWORD
+from conftest import PASSWORD, confirm
 
 
 def test_backup_and_restore(user_page: Page, tmp_path):
     page = user_page
     page.get_by_role("link", name="Expenses").click()
-    page.get_by_role("button", name="+ Add expense").click()
+    page.get_by_role("button", name="Add expense", exact=True).click()
     form = page.locator("app-expense-form")
     form.get_by_label("Amount").fill("42")
-    form.get_by_placeholder("Description").fill("Keep me safe")
+    form.get_by_label("Description", exact=True).fill("Keep me safe")
     form.get_by_role("button", name="Add").click()
     expect(page.get_by_role("row", name="Keep me safe")).to_be_visible()
 
@@ -28,8 +28,8 @@ def test_backup_and_restore(user_page: Page, tmp_path):
 
     # 2. Lose the expense
     page.get_by_role("link", name="Expenses").click()
-    page.once("dialog", lambda dialog: dialog.accept())
     page.get_by_role("row", name="Keep me safe").get_by_role("button", name="Delete").click()
+    confirm(page)
     expect(page.get_by_role("row", name="Keep me safe")).to_have_count(0)
 
     # 3. Restore it from the file

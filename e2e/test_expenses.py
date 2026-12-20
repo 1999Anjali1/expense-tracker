@@ -1,12 +1,14 @@
 """Adding, finding and deleting expenses; budgets."""
 from playwright.sync_api import Page, expect
 
+from conftest import confirm
+
 
 def add_expense(page: Page, amount: str, description: str) -> None:
-    page.get_by_role("button", name="+ Add expense").click()
+    page.get_by_role("button", name="Add expense", exact=True).click()
     form = page.locator("app-expense-form")
     form.get_by_label("Amount").fill(amount)
-    form.get_by_placeholder("Description").fill(description)
+    form.get_by_label("Description", exact=True).fill(description)
     form.get_by_role("button", name="Add").click()
     # Wait like a person would: the form closes when the save is done, and the row appears.
     # (Without this the next "+ Add expense" could start while the save is still running.)
@@ -27,8 +29,8 @@ def test_add_search_and_delete_an_expense(user_page: Page):
     expect(page.get_by_role("row", name="Bus ticket")).to_have_count(0)
     expect(row).to_be_visible()
 
-    page.once("dialog", lambda dialog: dialog.accept())
     row.get_by_role("button", name="Delete").click()
+    confirm(page)
     expect(page.get_by_role("row", name="Karak with friends")).to_have_count(0)
 
 

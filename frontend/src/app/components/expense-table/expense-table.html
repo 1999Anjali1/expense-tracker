@@ -1,0 +1,97 @@
+<div class="overflow-x-auto">
+  <table class="w-full border-collapse text-sm max-sm:block">
+    <thead class="max-sm:hidden">
+      <tr class="border-b border-line">
+        @for (column of columns; track column.key) {
+          <th class="px-3 py-2.5 text-xs font-semibold uppercase tracking-wide text-muted"
+              [class.text-end]="column.end" [class.text-start]="!column.end"
+              [attr.aria-sort]="arrow(column.key) === '▲' ? 'ascending' : arrow(column.key) === '▼' ? 'descending' : null">
+            @if (sort()) {
+              <button type="button" (click)="sortBy.emit(column.key)"
+                      class="inline-flex cursor-pointer items-center gap-1 border-0 bg-transparent p-0 font-semibold
+                             uppercase tracking-wide text-muted hover:text-accent">
+                {{ column.label | t }} <span class="text-accent">{{ arrow(column.key) }}</span>
+              </button>
+            } @else {
+              {{ column.label | t }}
+            }
+          </th>
+        }
+        <th class="w-px"><span class="sr-only">{{ 'Actions' | t }}</span></th>
+      </tr>
+    </thead>
+    <tbody class="transition-opacity max-sm:flex max-sm:flex-col max-sm:gap-2" [class.opacity-50]="loading()">
+      @for (expense of expenses(); track expense.id) {
+        <tr class="group border-b border-line transition-colors hover:bg-soft/60
+                   max-sm:grid max-sm:grid-cols-[1fr_auto] max-sm:gap-x-3 max-sm:gap-y-1 max-sm:rounded-xl
+                   max-sm:border max-sm:p-3"
+            [class.bg-warn-soft]="editingId() === expense.id">
+          <!-- Date -->
+          <td class="whitespace-nowrap px-3 py-3 text-ink-2 tabular-nums max-sm:order-3 max-sm:p-0 max-sm:text-xs max-sm:text-muted">
+            {{ expense.spent_on }}
+          </td>
+          <!-- Category -->
+          <td class="px-3 py-3 max-sm:order-4 max-sm:col-start-2 max-sm:row-start-2 max-sm:p-0 max-sm:text-end">
+            <app-badge [color]="cats.colorOf(expense.category)">
+              <span aria-hidden="true">{{ cats.iconOf(expense.category) }}</span> {{ expense.category | t }}
+            </app-badge>
+          </td>
+          <!-- Description, account, tags -->
+          <td class="px-3 py-3 max-sm:order-1 max-sm:p-0">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="font-medium text-ink">{{ expense.description }}</span>
+              @if (detailed()) {
+                @if (accounts.nameOf(expense.account_id); as account) {
+                  <app-badge tone="neutral">{{ account }}</app-badge>
+                }
+                @if (expense.split_id) {
+                  <button type="button" (click)="split.emit(expense.split_id)" [title]="'Part of a split receipt: open it' | t"
+                          class="inline-flex cursor-pointer items-center gap-1 rounded-full border-0 bg-light px-2 py-0.5
+                                 text-xs font-semibold text-accent hover:brightness-95">
+                    <svg lucideScissors [size]="12" aria-hidden="true"></svg> {{ 'split' | t }}
+                  </button>
+                }
+                @for (t of expense.tags; track t) {
+                  <button type="button" (click)="tag.emit(t)" [title]="'Show only #{tag}' | t: { tag: t }"
+                          class="cursor-pointer rounded-full border-0 bg-tag-soft px-2 py-0.5 text-xs font-semibold
+                                 text-tag-ink [unicode-bidi:plaintext] hover:brightness-95">#{{ t }}</button>
+                }
+              }
+            </div>
+          </td>
+          <!-- Amount -->
+          <td class="whitespace-nowrap px-3 py-3 text-end font-semibold tabular-nums text-ink
+                     max-sm:order-2 max-sm:p-0 max-sm:text-base">
+            {{ expense.amount | money }}
+            @if (detailed() && expense.original_currency) {
+              <small class="block text-xs font-normal text-muted" [title]="'1 ' + expense.original_currency + ' = ' + expense.exchange_rate">
+                {{ expense.original_currency }} {{ expense.original_amount?.toFixed(2) }}
+              </small>
+            }
+          </td>
+          <!-- Actions: always visible on phones and when using the keyboard; on computers they light up on hover -->
+          <td class="whitespace-nowrap px-1 py-1 text-end max-sm:order-5 max-sm:col-span-2 max-sm:border-t
+                     max-sm:border-line max-sm:pt-1">
+            <div class="inline-flex items-center gap-0.5">
+              @if (detailed()) {
+                <button appIconButton [icon]="expense.has_receipt ? Receipt : Paperclip" (click)="receipt.emit(expense)"
+                        [label]="(expense.has_receipt ? 'View receipt of {name}' : 'Attach receipt to {name}') | t: { name: expense.description }"
+                        [tone]="expense.has_receipt ? 'accent' : 'neutral'"></button>
+              }
+              <button appIconButton [icon]="Pencil" [label]="'Edit' | t" tone="accent" (click)="edit.emit(expense)"></button>
+              <button appIconButton [icon]="Trash" [label]="'Delete' | t" tone="danger" (click)="delete.emit(expense)"></button>
+            </div>
+          </td>
+        </tr>
+      } @empty {
+        @if (!loading()) {
+          <tr class="max-sm:block">
+            <td colspan="5" class="max-sm:block">
+              <app-empty-state [heading]="emptyHeading()">{{ emptyText() }}</app-empty-state>
+            </td>
+          </tr>
+        }
+      }
+    </tbody>
+  </table>
+</div>

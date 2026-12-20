@@ -30,7 +30,7 @@ def test_works_offline_and_sends_expenses_later(user_page: Page):
     page = user_page
     form = page.locator("app-expense-form")
     form.get_by_label("Amount").fill("41.00")
-    form.get_by_placeholder("Description").fill("Bought online")
+    form.get_by_label("Description", exact=True).fill("Bought online")
     form.get_by_role("button", name="Add", exact=True).click()
     expect(page.get_by_role("cell", name="Bought online")).to_be_visible()
     wait_for_service_worker(page)
@@ -45,7 +45,7 @@ def test_works_offline_and_sends_expenses_later(user_page: Page):
 
     # --- Add an expense offline: kept on the device
     form.get_by_label("Amount").fill("12.50")
-    form.get_by_placeholder("Description").fill("Offline coffee")
+    form.get_by_label("Description", exact=True).fill("Offline coffee")
     form.get_by_role("button", name="Add", exact=True).click()
     expect(page.get_by_text("No network: the expense is kept on this device")).to_be_visible()
     expect(page.get_by_text("1 expense(s) waiting to be sent")).to_be_visible()
@@ -71,14 +71,14 @@ def test_log_out_removes_the_offline_copy(page: Page, new_user):
     page.get_by_role("button", name="Log out").click()
     expect(page).to_have_url("/login")
     assert page.evaluate("localStorage.getItem('offline-profile')") is None
-    saved = page.evaluate("""async () => {
+    # The saved copies are emptied in the background right after logging out: wait for it
+    page.wait_for_function("""async () => {
         let count = 0;
         for (const name of await caches.keys()) {
             if (name.includes('saved-data')) count += (await (await caches.open(name)).keys()).length;
         }
-        return count;
-    }""")
-    assert saved == 0
+        return count === 0;
+    }""", timeout=5_000)
 
     # Offline, the next person sees the login page, not the last user's data
     page.context.set_offline(True)

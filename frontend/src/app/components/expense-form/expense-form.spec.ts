@@ -18,7 +18,7 @@ describe('ExpenseForm with another currency', () => {
     fixture.componentRef.setInput('categories', ['Food', 'Other']);
     fixture.detectChanges();
     const backend = TestBed.inject(HttpTestingController);
-    backend.match(() => true).forEach((r) => r.flush([])); // the accounts list
+    backend.match(() => true).forEach((r) => r.flush({ accounts: [], net_worth: 0 })); // the accounts list
     // The form is "protected" (only the template uses it); tests reach it this way
     const form = (fixture.componentInstance as any).form as FormGroup;
     const emitted: ExpenseInput[] = [];

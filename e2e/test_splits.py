@@ -1,11 +1,13 @@
 """Split one receipt across categories, then edit and delete it."""
 from playwright.sync_api import Page, expect
 
+from conftest import confirm
+
 
 def test_split_a_receipt(user_page: Page):
     page = user_page
     page.get_by_role("link", name="Expenses").click()
-    page.get_by_role("button", name="✂ Split a receipt").click()
+    page.get_by_role("button", name="Split a receipt", exact=True).click()
 
     page.get_by_label("Receipt total").fill("500")
     page.get_by_label("Description").fill("Lulu weekly shop")
@@ -24,7 +26,7 @@ def test_split_a_receipt(user_page: Page):
     rows = page.get_by_role("row", name="Lulu weekly shop")
     expect(rows).to_have_count(3)
     expect(rows.filter(has_text="Health")).to_contain_text("50.00")
-    expect(rows.first).to_contain_text("✂ split")
+    expect(rows.first).to_contain_text("split")
 
     # Edit: opens the whole receipt; move 20 from Food to Health
     rows.filter(has_text="Food").get_by_role("button", name="Edit").click()
@@ -36,6 +38,6 @@ def test_split_a_receipt(user_page: Page):
     expect(rows.filter(has_text="Health")).to_contain_text("70.00")
 
     # Delete: the whole receipt goes
-    page.once("dialog", lambda dialog: dialog.accept())
     rows.filter(has_text="Shopping").get_by_role("button", name="Delete").click()
+    confirm(page)
     expect(page.get_by_role("row", name="Lulu weekly shop")).to_have_count(0)

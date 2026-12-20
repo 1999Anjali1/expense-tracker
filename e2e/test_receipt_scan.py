@@ -39,7 +39,7 @@ def test_scan_a_receipt_photo(user_page: Page):
     expect(page.get_by_role("note")).to_contain_text("Please check them")
     form = page.locator("app-expense-form")
     expect(form.get_by_label("Amount")).to_have_value("83.5")
-    expect(form.get_by_placeholder("Description")).to_have_value("Carrefour City Center")
+    expect(form.get_by_label("Description", exact=True)).to_have_value("Carrefour City Center")
     expect(form.get_by_label("Date")).to_have_value("2026-12-09")
     expect(form.get_by_label("Category")).to_have_value("Food")
 

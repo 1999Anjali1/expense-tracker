@@ -5,11 +5,11 @@ from playwright.sync_api import Page, expect
 def test_expense_paid_in_rupees(user_page: Page):
     page = user_page
     page.get_by_role("link", name="Expenses").click()
-    page.get_by_role("button", name="+ Add expense").click()
+    page.get_by_role("button", name="Add expense", exact=True).click()
     form = page.locator("app-expense-form")
     form.get_by_label("Currency").select_option("INR")
     form.get_by_label("Amount in INR").fill("1000")
-    form.get_by_placeholder("Description").fill("Dosa in Kochi")
+    form.get_by_label("Description", exact=True).fill("Dosa in Kochi")
 
     # The app looks up the rate of that day (on a test machine without internet it can't;
     # either way, wait for it, then type the bank's rate)
