@@ -1,26 +1,45 @@
-<header class="topbar">
-  <h1>{{ 'Smart Expense Tracker' | t }}</h1>
-  <div class="user">
-    <!-- The button names the OTHER language, written in that language -->
-    <button type="button" class="language" (click)="i18n.toggle()"
-            [attr.lang]="i18n.rtl() ? 'en' : 'ar'"
-            [attr.aria-label]="i18n.rtl() ? 'Switch to English' : 'التبديل إلى العربية'">
-      {{ i18n.rtl() ? 'English' : 'عربي' }}
-    </button>
-    <button type="button" class="theme" (click)="themes.toggle()"
-            [attr.aria-label]="(themes.theme() === 'dark' ? 'Use light theme' : 'Use dark theme') | t"
-            [title]="(themes.theme() === 'dark' ? 'Light theme' : 'Dark theme') | t">
-      {{ themes.theme() === 'dark' ? '☀️' : '🌙' }}
-    </button>
-    @if (auth.isLoggedIn()) {
-      <a routerLink="/settings" class="email" [title]="'Settings' | t">{{ auth.user()?.email }}</a>
-      <button type="button" class="secondary" (click)="auth.logout()">{{ 'Log out' | t }}</button>
-    }
+<header class="sticky top-0 z-30 border-b border-line bg-page/85 backdrop-blur-md">
+  <div class="mx-auto flex h-16 max-w-[1350px] items-center gap-3 px-4">
+    <a routerLink="/dashboard" class="flex min-w-0 items-center gap-2.5 text-ink no-underline">
+      <span class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary text-on-primary" aria-hidden="true">
+        <svg viewBox="0 0 24 24" class="size-[19px] fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round]"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+      </span>
+      <h1 class="m-0 truncate text-base font-extrabold tracking-tight max-[420px]:sr-only">{{ 'Smart Expense Tracker' | t }}</h1>
+    </a>
+    <div class="ms-auto flex items-center gap-1.5">
+      <!-- The button names the OTHER language, written in that language -->
+      <button type="button" (click)="i18n.toggle()"
+              class="h-9 cursor-pointer rounded-full border border-line bg-surface px-3 text-[13px] font-bold text-ink hover:bg-soft"
+              [attr.lang]="i18n.rtl() ? 'en' : 'ar'"
+              [attr.aria-label]="i18n.rtl() ? 'Switch to English' : 'التبديل إلى العربية'">
+        {{ i18n.rtl() ? 'English' : 'عربي' }}
+      </button>
+      <!-- Icons drawn inline here: this header loads first, so no icon library is needed for it -->
+      <button type="button" (click)="themes.toggle()" [class]="headerButton"
+              [attr.aria-label]="(themes.theme() === 'dark' ? 'Use light theme' : 'Use dark theme') | t"
+              [title]="(themes.theme() === 'dark' ? 'Use light theme' : 'Use dark theme') | t">
+        @if (themes.theme() === 'dark') {
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="size-[19px] fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round]"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></svg>
+        } @else {
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="size-[19px] fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round]"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+        }
+      </button>
+      @if (auth.isLoggedIn()) {
+        <a routerLink="/settings" [title]="'Settings' | t"
+           class="flex items-center gap-2 rounded-full py-1 ps-1 pe-1 text-sm font-semibold text-ink no-underline hover:bg-soft md:pe-3">
+          <span class="flex size-8 items-center justify-center rounded-full bg-light font-bold text-accent" aria-hidden="true">{{ initial() }}</span>
+          <span class="max-w-48 truncate max-md:sr-only">{{ auth.user()?.email }}</span>
+        </a>
+        <button type="button" [class]="headerButton" [attr.aria-label]="'Log out' | t" [title]="'Log out' | t" (click)="auth.logout()">
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="size-[19px] fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round]"><path d="m16 17 5-5-5-5M21 12H9M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/></svg>
+        </button>
+      }
+    </div>
   </div>
 </header>
 <app-offline-banner />
 
-<main>
+<main class="mx-auto max-w-[1350px] px-4 py-6">
   <router-outlet />
 </main>
 <app-confirm-dialog />

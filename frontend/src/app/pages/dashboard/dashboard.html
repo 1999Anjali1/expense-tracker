@@ -9,74 +9,185 @@
   <p class="mb-4 rounded-xl border border-bad-line bg-bad-soft px-4 py-3 text-sm text-bad" role="alert">{{ error() }}</p>
 }
 
-<!-- Money in, money out, money left -->
-<div class="mb-5 grid gap-4 md:grid-cols-3">
-  <a routerLink="/income"
-     class="flex items-center gap-4 rounded-2xl border border-line bg-surface p-5 text-inherit no-underline shadow-sm
-            transition hover:-translate-y-0.5 hover:border-accent hover:shadow-md">
-    <span class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-ok-soft text-ok">
-      <svg lucideTrendingUp [size]="22" aria-hidden="true"></svg>
-    </span>
-    <span class="flex flex-col">
-      <span class="text-[13px] font-semibold text-ink-2">{{ 'Income' | t }}</span>
-      <span class="text-2xl font-bold text-ok tabular-nums">{{ summary()?.income ?? 0 | money }}</span>
-    </span>
-  </a>
-  <a routerLink="/expenses"
-     class="flex items-center gap-4 rounded-2xl border border-line bg-surface p-5 text-inherit no-underline shadow-sm
-            transition hover:-translate-y-0.5 hover:border-accent hover:shadow-md">
-    <span class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-light text-accent">
-      <svg lucideWallet [size]="22" aria-hidden="true"></svg>
-    </span>
-    <span class="flex flex-col">
-      <span class="text-[13px] font-semibold text-ink-2">{{ 'Spent' | t }}</span>
-      <span class="text-2xl font-bold text-ink tabular-nums">{{ summary()?.total ?? 0 | money }}</span>
-    </span>
-  </a>
-  <div class="flex items-center gap-4 rounded-2xl border border-line bg-surface p-5 shadow-sm">
-    <span class="flex size-11 shrink-0 items-center justify-center rounded-xl"
-          [class]="savingsNegative() ? 'bg-bad-soft text-bad' : 'bg-ok-soft text-ok'">
-      <svg lucidePiggyBank [size]="22" aria-hidden="true"></svg>
-    </span>
-    <span class="flex flex-col">
-      <span class="text-[13px] font-semibold text-ink-2">{{ 'Savings' | t }}</span>
-      <span class="text-2xl font-bold tabular-nums" [class]="savingsNegative() ? 'text-bad' : 'text-ok'">
-        {{ summary()?.savings ?? 0 | money }}
-      </span>
-      @if (summary()?.savings_rate !== null && summary()?.savings_rate !== undefined) {
-        <span class="text-xs text-muted">{{ '{rate}% of income saved' | t: { rate: summary()?.savings_rate } }}</span>
-      } @else {
-        <span class="text-xs text-muted">{{ 'Add income to see your savings rate' | t }}</span>
-      }
-    </span>
-  </div>
-</div>
+<!-- Hero: am I on track this month? + money in, out and left -->
+<div class="mb-5 grid gap-5 lg:grid-cols-3">
+  <section class="rounded-3xl border border-line bg-surface p-5 shadow-card sm:p-6 lg:col-span-2" [attr.aria-label]="'This month' | t">
+    <div class="flex flex-wrap items-center gap-6">
+      <!-- The ring: how much of the budget is used -->
+      <div class="relative size-32 shrink-0">
+        <svg viewBox="0 0 120 120" class="size-full -rotate-90" role="progressbar"
+             [attr.aria-valuenow]="budget()?.percent ?? 0" aria-valuemin="0" aria-valuemax="100" [attr.aria-label]="'Budget used' | t">
+          <circle cx="60" cy="60" r="48" fill="none" stroke="var(--soft)" stroke-width="11" />
+          @if (budget()?.budget) {
+            <circle cx="60" cy="60" r="48" fill="none" stroke-width="11" stroke-linecap="round"
+                    [attr.stroke]="levelColor()" [attr.stroke-dasharray]="ringDash()"
+                    class="transition-[stroke-dasharray] duration-700" />
+          }
+        </svg>
+        <div class="absolute inset-0 flex flex-col items-center justify-center">
+          @if (budget()?.budget) {
+            <span class="text-2xl font-extrabold tabular-nums">{{ ringPercent() }}%</span>
+            <span class="text-[11px] font-semibold text-muted">{{ 'used' | t }}</span>
+          } @else {
+            <span class="px-3 text-center text-xs font-semibold text-muted">{{ 'No budget set' | t }}</span>
+          }
+        </div>
+      </div>
 
-<div class="grid gap-5 lg:grid-cols-2">
-  <!-- Budget -->
-  <app-card [heading]="'Budget' | t">
-    <div class="text-sm text-muted">{{ 'Spent this month' | t }}</div>
-    <div class="my-1 text-3xl font-bold tabular-nums">{{ budget()?.spent ?? 0 | money }}</div>
-    <div class="my-3 h-3 overflow-hidden rounded-full bg-soft" role="progressbar"
-         [attr.aria-valuenow]="budgetBarWidth()" aria-valuemin="0" aria-valuemax="100" [attr.aria-label]="'Budget' | t">
-      <div class="h-full rounded-full transition-[width] duration-500" [style.width.%]="budgetBarWidth()"
-           [style.background]="levelColor()"></div>
+      <div class="min-w-0 flex-1">
+        @if (budget()?.budget) {
+          <div class="text-sm font-semibold text-muted">{{ 'Left to spend' | t }}</div>
+          <div class="my-1 text-4xl font-extrabold tracking-tight tabular-nums">{{ pace().left ?? 0 | money }}</div>
+          <div class="text-sm text-muted">
+            @if (pace().daysLeft > 0) {
+              {{ '≈ {amount} per day · {days} days left' | t: { amount: (pace().perDay ?? 0 | money), days: pace().daysLeft } }}
+            } @else {
+              {{ '{spent} spent of {budget}' | t: { spent: (budget()?.spent ?? 0 | money), budget: (budget()?.budget | money) } }}
+            }
+          </div>
+        } @else {
+          <div class="text-sm font-semibold text-muted">{{ 'Spent this month' | t }}</div>
+          <div class="my-1 text-4xl font-extrabold tracking-tight tabular-nums">{{ budget()?.spent ?? 0 | money }}</div>
+          <div class="text-sm text-muted">{{ 'Set a monthly budget to see what is left each day.' | t }}</div>
+        }
+        <div class="mt-3 flex flex-wrap items-center gap-2">
+          <app-badge [tone]="levelTone()">{{ levelText() | t }}</app-badge>
+          @if (paceText()) {
+            <span class="text-xs font-semibold" [class]="(pace().aheadPercent ?? 0) > 1 ? 'text-warn' : 'text-ok'">{{ paceText() }}</span>
+          }
+        </div>
+      </div>
     </div>
-    <div class="flex items-center justify-between gap-2">
-      @if (budget()?.budget) {
-        <span class="text-sm text-muted">
-          {{ '{percent}% of {budget} · {left} remaining' | t: { percent: budget()?.percent, budget: (budget()?.budget | money), left: (budget()?.remaining | money) } }}
-        </span>
-      } @else {
-        <span class="text-sm text-muted">{{ 'No budget set' | t }}</span>
-      }
-      <app-badge [tone]="levelTone()">{{ levelText() | t }}</app-badge>
-    </div>
-    <form class="mt-4 flex items-end gap-2" (ngSubmit)="saveBudget()">
+
+    <!-- Spending pace: the line is the money spent so far, the dashed line an even pace -->
+    @if (pace().dot) {
+      <figure class="m-0 mt-5">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="block h-24 w-full overflow-visible rtl:-scale-x-100" role="img"
+             [attr.aria-label]="'Spending pace this month' | t">
+          <line x1="0" y1="100" x2="100" y2="100" stroke="var(--border)" stroke-width="0.6" vector-effect="non-scaling-stroke" />
+          @if (pace().ideal) {
+            <polyline [attr.points]="pace().ideal" fill="none" stroke="var(--muted-text)" stroke-width="1.2"
+                      stroke-dasharray="4 4" vector-effect="non-scaling-stroke" />
+          }
+          <polyline [attr.points]="pace().line" fill="none" stroke="var(--primary)" stroke-width="2.5"
+                    stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" />
+        </svg>
+        <figcaption class="mt-2 flex justify-between text-[11px] text-muted">
+          <span>{{ 'Day 1' | t }}</span>
+          <span class="flex items-center gap-3">
+            <span class="flex items-center gap-1"><span class="inline-block h-0.5 w-3 rounded bg-primary"></span>{{ 'Spent' | t }}</span>
+            @if (pace().ideal) {
+              <span class="flex items-center gap-1"><span class="inline-block w-3 border-t border-dashed border-muted"></span>{{ 'Even pace' | t }}</span>
+            }
+          </span>
+          <span>{{ 'Day {n}' | t: { n: pace().daysInMonth } }}</span>
+        </figcaption>
+      </figure>
+    }
+
+    <form class="mt-5 flex items-end gap-2 border-t border-line pt-4" (ngSubmit)="saveBudget()">
       <app-text-field class="flex-1" type="number" step="0.01" [min]="1" name="budget" [(ngModel)]="budgetInput"
                       [aria-label]="'Set monthly budget' | t" [placeholder]="'Set monthly budget' | t" />
       <button appButton type="submit">{{ 'Save budget' | t }}</button>
     </form>
+  </section>
+
+  <!-- Money in, money out, money left -->
+  <div class="grid gap-3 sm:grid-cols-3 lg:grid-cols-1">
+    <a routerLink="/income"
+       class="flex items-center gap-4 rounded-3xl border border-line bg-surface p-4 text-inherit no-underline shadow-card
+              transition hover:-translate-y-0.5 hover:border-accent">
+      <span class="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-ok-soft text-ok">
+        <svg lucideTrendingUp [size]="21" aria-hidden="true"></svg>
+      </span>
+      <span class="flex flex-col">
+        <span class="text-[13px] font-semibold text-muted">{{ 'Income' | t }}</span>
+        <span class="text-xl font-bold text-ok tabular-nums">{{ summary()?.income ?? 0 | money }}</span>
+      </span>
+    </a>
+    <a routerLink="/expenses"
+       class="flex items-center gap-4 rounded-3xl border border-line bg-surface p-4 text-inherit no-underline shadow-card
+              transition hover:-translate-y-0.5 hover:border-accent">
+      <span class="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-light text-accent">
+        <svg lucideWallet [size]="21" aria-hidden="true"></svg>
+      </span>
+      <span class="flex flex-col">
+        <span class="text-[13px] font-semibold text-muted">{{ 'Spent' | t }}</span>
+        <span class="text-xl font-bold text-ink tabular-nums">{{ summary()?.total ?? 0 | money }}</span>
+      </span>
+    </a>
+    <div class="flex items-center gap-4 rounded-3xl border border-line bg-surface p-4 shadow-card">
+      <span class="flex size-11 shrink-0 items-center justify-center rounded-2xl"
+            [class]="savingsNegative() ? 'bg-bad-soft text-bad' : 'bg-ok-soft text-ok'">
+        <svg lucidePiggyBank [size]="21" aria-hidden="true"></svg>
+      </span>
+      <span class="flex min-w-0 flex-col">
+        <span class="text-[13px] font-semibold text-muted">{{ 'Savings' | t }}</span>
+        <span class="text-xl font-bold tabular-nums" [class]="savingsNegative() ? 'text-bad' : 'text-ok'">
+          {{ summary()?.savings ?? 0 | money }}
+        </span>
+        @if (summary()?.savings_rate !== null && summary()?.savings_rate !== undefined) {
+          <span class="text-xs text-muted">{{ '{rate}% of income saved' | t: { rate: summary()?.savings_rate } }}</span>
+        } @else {
+          <span class="text-xs text-muted">{{ 'Add income to see your savings rate' | t }}</span>
+        }
+      </span>
+    </div>
+  </div>
+</div>
+
+<div class="grid gap-5 lg:grid-cols-2">
+  <!-- Category limits: the fullest first -->
+  <app-card [heading]="'Category limits' | t">
+    <a card-actions routerLink="/budgets" class="text-[13px] font-semibold text-accent no-underline hover:underline">{{ 'Edit' | t }}</a>
+    @if (limitBars().length) {
+      <ul class="m-0 flex list-none flex-col gap-4 p-0">
+        @for (row of limitBars(); track row.category) {
+          <li>
+            <div class="mb-1.5 flex items-center justify-between gap-2 text-sm">
+              <span class="flex min-w-0 items-center gap-2 font-semibold">
+                <span class="size-2.5 shrink-0 rounded-full" [style.background]="colorOf(row.category)"></span>
+                <span class="truncate">{{ row.category | t }}</span>
+              </span>
+              <span class="shrink-0 text-muted tabular-nums">{{ row.spent | money }} / {{ row.budget | money }}</span>
+            </div>
+            <div class="h-2 overflow-hidden rounded-full bg-soft" role="progressbar" [attr.aria-label]="row.category | t"
+                 [attr.aria-valuenow]="row.percent ?? 0" aria-valuemin="0" aria-valuemax="100">
+              <div class="h-full rounded-full transition-[width] duration-500"
+                   [style.width.%]="(row.percent ?? 0) > 100 ? 100 : (row.percent ?? 0)" [style.background]="levelColorOf(row.level)"></div>
+            </div>
+          </li>
+        }
+      </ul>
+    } @else {
+      <app-empty-state [heading]="'No category limits yet.' | t">
+        <a routerLink="/budgets" class="text-sm font-semibold text-accent no-underline hover:underline">{{ 'Set a limit for a category' | t }}</a>
+      </app-empty-state>
+    }
+  </app-card>
+
+  <!-- The latest few expenses -->
+  <app-card [heading]="'Recent' | t">
+    <a card-actions routerLink="/expenses" class="flex items-center gap-1 text-[13px] font-semibold text-accent no-underline hover:underline">
+      {{ 'See all' | t }} <svg lucideArrowRight [size]="14" class="rtl:rotate-180" aria-hidden="true"></svg>
+    </a>
+    @if (recent().length) {
+      <ul class="m-0 flex list-none flex-col p-0">
+        @for (expense of recent(); track expense.id) {
+          <li class="flex items-center gap-3 border-b border-line py-2.5 last:border-b-0">
+            <span class="flex size-9 shrink-0 items-center justify-center rounded-xl text-sm font-bold text-white"
+                  [style.background]="colorOf(expense.category)" aria-hidden="true">{{ expense.description.charAt(0).toUpperCase() }}</span>
+            <span class="flex min-w-0 flex-1 flex-col">
+              <span class="truncate text-sm font-semibold">{{ expense.description }}</span>
+              <span class="text-xs text-muted">{{ expense.category | t }} · {{ expense.spent_on }}</span>
+            </span>
+            <span class="shrink-0 text-sm font-bold tabular-nums">{{ expense.amount | money }}</span>
+          </li>
+        }
+      </ul>
+    } @else {
+      <app-empty-state [heading]="'No expenses this month.' | t" />
+    }
   </app-card>
 
   <!-- Add / edit -->
@@ -103,7 +214,7 @@
   </app-card>
 
   <!-- Last 12 months (bar chart) + top 3 -->
-  <app-card [heading]="'Last 12 months' | t">
+  <app-card class="lg:col-span-2" [heading]="'Last 12 months' | t">
     <span card-actions class="text-xs text-bad">{{ 'red = spent over budget' | t }}</span>
     <app-chart-view [config]="trendChart()" [label]="'Spending in the last 12 months' | t" />
     <h3 class="mt-5 mb-2 text-sm font-bold text-accent">{{ 'Top 3 expenses (all time)' | t }}</h3>

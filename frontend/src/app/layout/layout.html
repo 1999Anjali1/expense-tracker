@@ -1,12 +1,78 @@
-<div class="shell">
-  <nav class="sidebar" [attr.aria-label]="'Main menu' | t">
-    @for (link of links; track link.path) {
-      <a [routerLink]="link.path" routerLinkActive="active">
-        <span class="icon" aria-hidden="true">{{ link.icon }}</span> {{ link.label | t }}
-      </a>
+<div class="grid items-start gap-6 md:grid-cols-[220px_minmax(0,1fr)]">
+  <!-- Computer: grouped menu -->
+  <nav class="sticky top-22 flex flex-col gap-4 rounded-3xl border border-line bg-surface p-3 shadow-card max-md:hidden"
+       [attr.aria-label]="'Main menu' | t">
+    @for (group of groups; track group.title) {
+      <div class="flex flex-col gap-0.5">
+        @if (group.title) {
+          <span class="px-3 pt-1 pb-1 text-[11px] font-bold tracking-wider text-muted uppercase">{{ group.title | t }}</span>
+        }
+        @for (link of group.links; track link.path) {
+          <a [routerLink]="link.path" routerLinkActive="!bg-soft !text-ink font-bold [&_svg]:!text-accent"
+             class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] font-medium text-ink-2 no-underline hover:bg-soft">
+            <svg [lucideIcon]="link.icon" [size]="18" class="text-muted" aria-hidden="true"></svg>
+            {{ link.label | t }}
+          </a>
+        }
+      </div>
     }
   </nav>
-  <section class="page">
+
+  <section class="min-w-0 max-md:pb-28">
     <router-outlet />
   </section>
 </div>
+
+<!-- Phone: floating tab bar + add button -->
+<nav class="fixed inset-x-4 bottom-4 z-30 flex items-center gap-3 md:hidden" [attr.aria-label]="'Main menu' | t">
+  <div class="grid h-16 flex-1 grid-cols-4 items-center rounded-full border border-line bg-glass px-1.5 shadow-xl backdrop-blur-xl">
+    @for (tab of tabs; track tab.path) {
+      <a [routerLink]="tab.path" routerLinkActive="!bg-soft !text-ink" [attr.aria-label]="tab.label | t" [title]="tab.label | t"
+         class="mx-0.5 flex h-12 items-center justify-center rounded-full text-muted no-underline">
+        <svg [lucideIcon]="tab.icon" [size]="21" aria-hidden="true"></svg>
+      </a>
+    }
+    @for (tab of tabsAfterAdd; track tab.path) {
+      <a [routerLink]="tab.path" routerLinkActive="!bg-soft !text-ink" [attr.aria-label]="tab.label | t" [title]="tab.label | t"
+         class="relative mx-0.5 flex h-12 items-center justify-center rounded-full text-muted no-underline">
+        <svg [lucideIcon]="tab.icon" [size]="21" aria-hidden="true"></svg>
+        @if (newSms) {
+          <span class="absolute top-2.5 start-1/2 ms-2 size-2 rounded-full bg-accent" aria-hidden="true"></span>
+        }
+      </a>
+    }
+    <button type="button" (click)="openMore()" [attr.aria-label]="'More' | t" [title]="'More' | t"
+            class="mx-0.5 flex h-12 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent text-muted">
+      <svg lucideLayoutGrid [size]="21" aria-hidden="true"></svg>
+    </button>
+  </div>
+  <a routerLink="/expenses" [queryParams]="{ add: 1 }" [attr.aria-label]="'Add expense' | t"
+     class="flex size-16 shrink-0 items-center justify-center rounded-full bg-primary text-on-primary no-underline shadow-xl">
+    <svg lucidePlus [size]="28" [strokeWidth]="2.4" aria-hidden="true"></svg>
+  </a>
+</nav>
+
+<!-- Phone: every other page -->
+<dialog #more class="mx-0 mt-auto mb-0 w-full max-w-none rounded-t-3xl border-0 bg-surface p-5 pb-8 text-ink shadow-2xl backdrop:bg-black/50"
+        [attr.aria-label]="'All pages' | t">
+  <div class="mb-3 flex items-center justify-between">
+    <h2 class="m-0 text-lg font-extrabold">{{ 'All pages' | t }}</h2>
+    <button type="button" (click)="closeMore()" [attr.aria-label]="'Close' | t"
+            class="flex size-10 cursor-pointer items-center justify-center rounded-full border-0 bg-soft text-ink">
+      <svg lucideX [size]="18" aria-hidden="true"></svg>
+    </button>
+  </div>
+  @for (group of groups; track group.title) {
+    @if (group.title) {
+      <h3 class="mt-4 mb-2 text-[11px] font-bold tracking-wider text-muted uppercase">{{ group.title | t }}</h3>
+      <div class="grid grid-cols-3 gap-2">
+        @for (link of group.links; track link.path) {
+          <a [routerLink]="link.path" class="flex flex-col items-center gap-1.5 rounded-2xl bg-soft px-2 py-3 text-center text-xs font-semibold text-ink no-underline">
+            <svg [lucideIcon]="link.icon" [size]="20" class="text-accent" aria-hidden="true"></svg>
+            {{ link.label | t }}
+          </a>
+        }
+      </div>
+    }
+  }
+</dialog>

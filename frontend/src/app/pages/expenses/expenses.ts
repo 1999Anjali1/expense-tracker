@@ -1,7 +1,7 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { catchError, debounceTime, of, switchMap, tap } from 'rxjs';
 
 import { ExpenseForm } from '../../components/expense-form/expense-form';
@@ -68,7 +68,9 @@ export class ExpensesPage {
   protected readonly dateFrom = signal('');
   protected readonly dateTo = signal('');
   protected readonly accountId = signal<number | ''>('');
-  protected readonly tag = signal(inject(ActivatedRoute).snapshot.queryParamMap.get('tag') ?? '');
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  protected readonly tag = signal(this.route.snapshot.queryParamMap.get('tag') ?? '');
   protected readonly accounts = inject(AccountService);
   protected readonly sort = signal<SortOption>('-date');
   protected readonly page = signal(1);
@@ -128,6 +130,19 @@ export class ExpensesPage {
   );
 
   constructor() {
+    // The phone menu's ➕ opens /expenses?add=1: open the form, then take "add" off the address
+    // (so the ➕ works again next time, also when this page is already open)
+    this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((params) => {
+      if (params.get('add') !== '1') return;
+      this.openAdd();
+      // The form is below the filters: bring it into view and put the cursor in the amount box
+      setTimeout(() => {
+        const form = document.querySelector('app-expense-form');
+        form?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        form?.querySelector<HTMLInputElement>('input')?.focus({ preventScroll: true });
+      });
+      void this.router.navigate([], { queryParams: { add: null }, queryParamsHandling: 'merge', replaceUrl: true });
+    });
     // Expenses added offline were just sent: load the page again
     effect(() => {
       if (this.queue.syncedVersion()) this.reloadCount.update((n) => n + 1);

@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { RouterLink, RouterOutlet } from '@angular/router';
 
 import { OfflineBanner } from './components/offline-banner/offline-banner';
@@ -20,4 +20,9 @@ export class App {
   protected readonly auth = inject(AuthService);
   protected readonly themes = inject(ThemeService); // created here, so the theme applies at once
   protected readonly i18n = inject(I18nService);
+  protected readonly headerButton =
+    'flex size-10 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-0 text-muted ' +
+    'hover:bg-soft hover:text-ink focus-visible:outline-2 focus-visible:outline-accent';
+  /** First letter of the email, for the round avatar. */
+  protected readonly initial = computed(() => (this.auth.user()?.email ?? '?').charAt(0).toUpperCase());
 }

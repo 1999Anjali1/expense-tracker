@@ -39,68 +39,75 @@
   --color-danger: var(--danger);
   --color-tag-soft: var(--tag-soft);
   --color-tag-ink: var(--tag-text);
-  --font-sans: -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --color-glass: var(--glass);
+  --shadow-card: var(--shadow);
+  --font-sans: 'Manrope Variable', 'IBM Plex Sans Arabic', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
 }
 
 :root {
-  /* Light theme (the default). Every colour of the app comes from these variables, so the
-     dark theme below only has to give them other values. */
+  /* Light theme. "Midnight" design: calm near-black text, one mint-green accent, soft greys.
+     Every colour of the app comes from these variables, so the dark theme below only has to
+     give them other values. */
   color-scheme: light;
-  --blue: #1f4e79;          /* headings, links, accents */
-  --primary: #1f4e79;       /* button background */
-  --on-primary: #ffffff;    /* text on buttons */
+  --blue: #0f7b5a;          /* links and accents (the name stayed from the first design) */
+  --primary: #0f7b5a;       /* main buttons */
+  --on-primary: #ffffff;    /* text on main buttons */
   --secondary: #8a94a3;     /* grey buttons */
-  --light: #eaf1f8;         /* soft blue background */
-  --ok: #2e7d32;
-  --warn: #e08a00;
+  --light: #e3f4ec;         /* soft accent background */
+  --ok: #0f7b5a;
+  --warn: #9a5b00;
   --over: #c62828;
-  --border: #d9e1ea;
-  --bg: #f5f7fa;            /* page */
+  --border: #e3e6eb;
+  --bg: #f4f5f7;            /* page */
   --card: #ffffff;          /* cards, inputs */
-  --text: #222222;
-  --text-2: #444444;        /* secondary text */
-  --muted-text: #666666;
-  --soft: #eceff1;          /* neutral soft background */
-  --ok-soft: #e8f5e9;
-  --ok-text: #0b6e4f;
-  --warn-soft: #fff8e1;
+  --text: #0e1116;
+  --text-2: #3b4452;        /* secondary text */
+  --muted-text: #5a6474;
+  --soft: #eef0f3;          /* neutral soft background */
+  --ok-soft: #e3f4ec;
+  --ok-text: #0b6347;
+  --warn-soft: #fff1db;
   --warn-text: #8a5300;
   --bad-soft: #fdecea;
   --bad-border: #f3b6b1;
-  --tag-soft: #f4ecf7;
-  --tag-text: #6c3483;
-  --green-button: #0b6e4f; /* the "Scan a receipt" button */
+  --tag-soft: #f1ecf9;
+  --tag-text: #5b3fa0;
+  --green-button: #0f7b5a;  /* the "Scan a receipt" button */
   --danger: #c62828;        /* red buttons (white text on it) */
+  --shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 8px 24px rgba(16, 24, 40, 0.06);
+  --glass: rgba(255, 255, 255, 0.82); /* floating bars */
 }
 
-/* Dark theme: chosen in Settings, or by the device when "System" is chosen */
+/* Dark theme ("Midnight" is designed dark first): chosen in Settings, or by the device */
 :root[data-theme='dark'] {
   color-scheme: dark;       /* dark scrollbars, date pickers and form controls */
-  --blue: #7ab8f5;
-  --primary: #2f6fb0;
-  --on-primary: #ffffff;
-  --secondary: #4a5868;
-  --light: #1c2a38;
-  --ok: #6fcf7f;
-  --warn: #f0b04a;
-  --over: #ff7b72;
-  --border: #2c3a48;
-  --bg: #0f1720;
-  --card: #17212b;
-  --text: #e6edf3;
-  --text-2: #c4cfd9;
-  --muted-text: #9aa7b4;
-  --soft: #222e3a;
-  --ok-soft: #16301d;
-  --ok-text: #6fd3a8;
-  --warn-soft: #33290f;
-  --warn-text: #f0c36d;
-  --bad-soft: #3a1d1d;
+  --blue: #5ee0b0;
+  --primary: #5ee0b0;
+  --on-primary: #06261a;
+  --secondary: #3a4452;
+  --light: #10291f;
+  --ok: #5ee0b0;
+  --warn: #f5b454;
+  --over: #ff7a7a;
+  --border: #232a35;
+  --bg: #0a0d12;
+  --card: #131820;
+  --text: #f2f4f7;
+  --text-2: #c9d0da;
+  --muted-text: #98a2b3;
+  --soft: #1b212b;
+  --ok-soft: #10291f;
+  --ok-text: #7fe8c0;
+  --warn-soft: #2e2410;
+  --warn-text: #f5c77a;
+  --bad-soft: #3a1b1d;
   --bad-border: #6b2e2a;
-  --tag-soft: #2e2238;
-  --tag-text: #d2a8e8;
-  --green-button: #187a5a;
+  --tag-soft: #241f33;
+  --tag-text: #c6b3f5;
+  --green-button: #1f8f6a;
   --danger: #c0392b;        /* darker than --over, so white text stays readable */
+  --shadow: none;
+  --glass: rgba(22, 27, 36, 0.8);
 }
 /* The old global styles: in the base layer, so Tailwind classes win over them */
 @layer base {
@@ -108,17 +115,20 @@
 a { color: var(--blue); }
 body {
   margin: 0;
-  font-family: -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  /* Manrope for Latin letters; Arabic letters come from IBM Plex Sans Arabic (both bundled) */
+  font-family: 'Manrope Variable', 'IBM Plex Sans Arabic', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  font-variant-numeric: tabular-nums; /* amounts line up */
   background: var(--bg);
   color: var(--text);
 }
 .card {
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 20px;
   padding: 18px 20px;
+  box-shadow: var(--shadow);
 }
-.card h2 { margin: 0 0 12px; font-size: 16px; color: var(--blue); }
+.card h2 { margin: 0 0 12px; font-size: 16px; color: var(--text); }
 input, select, button {
   padding: 9px;
   border: 1px solid var(--border);

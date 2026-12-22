@@ -14,7 +14,7 @@ def fresh_code(secret: str) -> str:
 
 def test_turn_on_two_factor_and_log_in_with_a_code(user_page: Page):
     page = user_page
-    email = page.get_by_role("banner").get_by_role("link").inner_text()
+    email = page.get_by_role("banner").get_by_role("link", name="@").locator("span").last.inner_text().strip()
 
     # Turn it on: read the key under the QR code, as a person would type it into the app
     page.get_by_role("link", name="Settings").click()

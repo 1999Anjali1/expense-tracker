@@ -1,5 +1,4 @@
 import { Component, ElementRef, effect, inject, viewChild } from '@angular/core';
-import { LucideTriangleAlert } from '@lucide/angular';
 
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { ButtonDirective } from './button';
@@ -13,7 +12,7 @@ import { ConfirmService } from './confirm.service';
  */
 @Component({
   selector: 'app-confirm-dialog',
-  imports: [ButtonDirective, LucideTriangleAlert, TranslatePipe],
+  imports: [ButtonDirective, TranslatePipe],
   template: `
     <dialog
       #dialog
@@ -26,7 +25,10 @@ import { ConfirmService } from './confirm.service';
         <div class="flex items-start gap-3">
           @if (question.danger) {
             <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-bad-soft text-bad">
-              <svg lucideTriangleAlert [size]="20" aria-hidden="true"></svg>
+              <!-- Drawn inline: this dialog loads with the app, before any icon library -->
+              <svg viewBox="0 0 24 24" aria-hidden="true" class="size-5 fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round]">
+                <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3M12 9v4M12 17h.01"/>
+              </svg>
             </span>
           }
           <div>

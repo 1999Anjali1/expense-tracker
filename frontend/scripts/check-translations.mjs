@@ -86,7 +86,7 @@ for (const path of files(APP)) {
   if (path.endsWith('.ts')) {
     for (const m of source.matchAll(/i18n\.t\(/g)) literals(firstArgument(source, m.index + m[0].length)).forEach((t) => note(t, short));
     if (/layout\.ts$|settings\.ts$|sms\.ts$/.test(short)) {
-      for (const m of source.matchAll(/\blabel: '((?:[^'\\]|\\.)*)'/g)) note(m[1], short); // menu, theme choices
+      for (const m of source.matchAll(/\b(?:label|title): '((?:[^'\\]|\\.)+)'/g)) note(m[1], short); // menu, group titles, theme choices
     }
     const levels = source.match(/LEVEL_TEXT[^=]*=\s*\{([\s\S]*?)\};/);
     if (levels) literals(levels[1]).forEach((t) => note(t, short));
