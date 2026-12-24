@@ -41,9 +41,10 @@ _WITHDRAWAL = re.compile(r"\b(atm|cash withdrawal|withdrawn|withdrawal)\b", re.I
 _PAYMENT = re.compile(
     r"\b(was used for|used for|purchase|spent|debited|paid|payment of|transaction of|pos)\b", re.I)
 
-# "Balance: QAR 1,109.75", "Avl Bal QAR 50.00": removed before looking for the amount
+# "Balance: QAR 1,109.75", "Avl Bal QAR 50.00", "Available Limit: QAR 4,938.36" (credit card):
+# removed before looking for the amount
 _BALANCE = re.compile(
-    rf"\b(?:available\s+|avl\.?\s*)?(?:balance|bal)\.?\s*(?:is)?\s*:?\s*(?:{_CUR})?\s*-?{_NUMBER}(?:\s*(?:{_CUR}))?",
+    rf"\b(?:available\s+|avl\.?\s*)?(?:balance|bal|(?:credit\s+)?limit)\.?\s*(?:is)?\s*:?\s*(?:{_CUR})?\s*-?{_NUMBER}(?:\s*(?:{_CUR}))?",
     re.I)
 _AMOUNT_BEFORE = re.compile(rf"\b({_CUR})\s?({_NUMBER})", re.I)        # QAR 20.12
 _AMOUNT_AFTER = re.compile(rf"\b({_NUMBER})\s?({_CUR})\b", re.I)       # 20.12 QAR
@@ -56,7 +57,7 @@ _CBQ = re.compile(
     rf"\s+at\s+(\d{{1,2}}:\d{{2}})\s+(\d{{1,2}}-[A-Za-z]{{3}}-\d{{2,4}})",  # time, date
     re.I)
 _MERCHANT = re.compile(
-    r"\b(?:at|@|to|from|merchant:?)\s+(?!\d)([A-Za-z0-9][\w&'./\- ]{1,60}?)"
+    r"\b(?:at|@|to|from|merchant:?)\s+(?!\d)([A-Za-z0-9][\w&'./*\- ]{1,60}?)"
     r"(?=\s+(?:on|at|dated|ref|using|with|via|for|has|have|was|is)\b|[,;\n]|\.(?=\s|$)|\s+\d{1,2}[-/:]|$)",
     re.I)
 _TIME = re.compile(r"\b(\d{1,2}):(\d{2})(?::\d{2})?\b")
@@ -116,13 +117,49 @@ def parse(text: str) -> ParsedSms:
 
 def clean_merchant(name: str) -> str:
     """'TALABAT QFC LLC' -> 'Talabat'. Keeps the name readable; never returns empty."""
-    name = " ".join(name.split()).strip(" .,-")
+    name = " ".join(name.split()).strip(" .,-*")
+    name = _without_card_network_parts(name)
     short = _LEGAL.sub("", name).strip(" .,-") or name
+    short = _whole_last_word(short)
     if short.isupper() or short.islower():
-        # ALL CAPS from the bank: "CARREFOUR CITY" -> "Carrefour City", but keep "ATM", "QNB", "KFC"
-        short = " ".join(word if len(word) <= 3 and word.isupper() else word.capitalize()
+        # ALL CAPS from the bank: "CARREFOUR CITY" -> "Carrefour City", but keep "ATM", "QNB",
+        # "KFC"; each part of "BASKIN ROBBINS-LULU" too -> "Baskin Robbins-Lulu"
+        short = " ".join(word if len(word) <= 3 and word.isupper()
+                         else "-".join(part.capitalize() for part in word.split("-"))
                          for word in short.split())
     return short[:100]
+
+
+# Payment companies put their name before a "*": "PAYPAL *NETFLIX" is Netflix
+_PAID_THROUGH = {"paypal", "sq", "sp", "google", "gpay", "apple", "amzn", "fs", "2co"}
+# Words the card network adds after a "*": "UBER * PENDING Vorde" is Uber
+_STATUS_WORDS = re.compile(
+    r"\b(pending|trip|eats|help\.uber\.com|temporary hold|pre-?auth)\b.*$", re.I)
+
+
+def _without_card_network_parts(name: str) -> str:
+    if "*" not in name:
+        return name
+    before, _, after = (part.strip() for part in name.partition("*"))
+    if before.lower() in _PAID_THROUGH and after:
+        return _STATUS_WORDS.sub("", after).strip(" *") or after
+    return before or after
+
+
+# Banks cut long names at about 20 letters: "GARAM MASALA RESTAUR" -> "Garam Masala Restaurant"
+_CUT_WORDS = ["restaurant", "supermarket", "hypermarket", "pharmacy", "cafeteria", "trading",
+              "services", "international", "electronics", "boutique", "bakery", "station"]
+
+
+def _whole_last_word(name: str) -> str:
+    words = name.split(" ")
+    last = words[-1]
+    if len(words) > 1 and len(last) >= 5 and last.isalpha():
+        for word in _CUT_WORDS:
+            if word.startswith(last.lower()) and word != last.lower():
+                words[-1] = word.upper() if last.isupper() else word.capitalize()
+                break
+    return " ".join(words)
 
 
 def mask(text: str) -> str:

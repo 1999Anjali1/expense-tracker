@@ -93,6 +93,16 @@ def test_the_same_sms_twice_is_added_once(anon_client, client, key):
     assert len(expenses(client)) == 1
 
 
+def test_two_payments_at_the_same_shop_minutes_apart_are_both_added(anon_client, client, key):
+    # Real case: two ice creams at Baskin Robbins, 20:30 and 20:32 - not the same SMS twice
+    for amount, clock, balance in [("13.00", "20:30", "1,025.12"), ("11.00", "20:32", "1,014.12")]:
+        text = (f"Debit Card **0286\nwas used for QAR {amount}\nat BASKIN ROBBINS-LULU\n"
+                f"at {clock}\n22-Dec-26\nBalance: QAR {balance}\nEnquiry 44490000")
+        assert send(anon_client, key, text).json()["duplicate"] is False
+    found = sorted((e["amount"], e["description"]) for e in expenses(client))
+    assert found == [(11.0, "Baskin Robbins-Lulu"), (13.0, "Baskin Robbins-Lulu")]
+
+
 def test_otp_is_kept_in_the_list_but_not_added(anon_client, client, key):
     result = send(anon_client, key, OTP).json()
     assert (result["status"], result["reason"]) == ("ignored", "One-time password")

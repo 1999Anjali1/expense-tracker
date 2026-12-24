@@ -109,3 +109,49 @@ def test_the_stored_text_hides_the_balance_and_long_numbers():
 ])
 def test_category_is_guessed_from_the_shop(merchant, category):
     assert guess_category(merchant) == category
+
+
+# ---------- Real SMS from 22 Dec 2026 (CBQ credit and debit card) ----------
+
+CBQ_CREDIT = """Your card ending **7836
+used for QAR 4.94
+at UBER * PENDING Vorde
+at 18:13
+22-Dec-26
+Available Limit: QAR 4,938.36"""
+
+
+def test_cbq_credit_card_payment_with_a_starred_shop_name():
+    sms = parse(CBQ_CREDIT)
+    assert sms.kind == "payment"
+    assert (sms.amount, sms.currency) == (4.94, "QAR")  # never the available limit
+    assert sms.merchant == "Uber"
+    assert sms.card_last4 == "7836"
+    assert sms.paid_at == datetime(2026, 12, 22, 18, 13)
+    assert guess_category(sms.merchant) == "Transport"
+
+
+def test_the_credit_limit_is_never_taken_as_the_amount():
+    assert parse("Available Limit: QAR 4,938.36. Your card ending 7836 used for QAR 9.50 at Karwa "
+                 "at 08:10 23-Dec-26").amount == 9.5
+
+
+@pytest.mark.parametrize(("name", "clean"), [
+    ("UBER * PENDING Vorde", "Uber"),
+    ("UBER *TRIP", "Uber"),
+    ("PAYPAL *NETFLIX", "Netflix"),
+    ("GARAM MASALA RESTAUR", "Garam Masala Restaurant"),   # the bank cut the name at 20 letters
+    ("LULU HYPERMAR", "Lulu Hypermarket"),
+    ("BASKIN ROBBINS-LULU", "Baskin Robbins-Lulu"),       # shop - branch: both parts readable
+    ("REST", "Rest"),                                      # too short to guess: left alone
+])
+def test_shop_names_from_card_networks_are_cleaned(name, clean):
+    assert clean_merchant(name) == clean
+
+
+def test_cbq_debit_card_with_a_cut_name():
+    sms = parse("Debit Card **0286\nwas used for QAR 12.00\nat GARAM MASALA RESTAUR\nat 18:55\n"
+                "22-Dec-26\nBalance: QAR 1,075.75\nEnquiry 44490000")
+    assert (sms.amount, sms.merchant, sms.paid_at) == (12.0, "Garam Masala Restaurant",
+                                                       datetime(2026, 12, 22, 18, 55))
+    assert guess_category(sms.merchant) == "Food"
