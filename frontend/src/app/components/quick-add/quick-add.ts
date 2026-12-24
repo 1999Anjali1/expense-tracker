@@ -12,6 +12,7 @@ import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { Expense, ExpenseInput } from '../../core/models';
 import { OfflineQueueService } from '../../core/offline/offline-queue.service';
 import { QuickAddService } from '../../core/quick-add.service';
+import { ToastService } from '../../core/toast.service';
 import { KeypadKey, keyFromKeyboard, pressKey, typedAmount } from './keypad';
 
 const LAST_CATEGORY = 'quick-add-category';
@@ -34,7 +35,7 @@ function readLastCategory(): string | null {
  * Quick add: an expense in a few taps.
  * A half-height sheet on the phone (a small window on the computer) with a keypad, the
  * categories as chips, an optional "what for", today or yesterday, and Add.
- * After adding, a short message with Undo shows at the bottom.
+ * After adding, a short message with Undo shows at the bottom (ToastService).
  */
 @Component({
   selector: 'app-quick-add',
@@ -48,6 +49,7 @@ export class QuickAdd {
   private readonly expenses = inject(ExpenseService);
   private readonly router = inject(Router);
   private readonly i18n = inject(I18nService);
+  private readonly toasts = inject(ToastService);
   protected readonly cats = inject(CategoryService);
   protected readonly currency = inject(AuthService).currency;
 
@@ -66,11 +68,6 @@ export class QuickAdd {
     const grouped = Number(whole).toLocaleString('en-US');
     return decimals === undefined ? grouped : `${grouped}.${decimals}`;
   });
-
-  // The message after adding, with Undo
-  protected readonly toast = signal('');
-  protected readonly undoable = signal<Expense | null>(null);
-  private toastTimer: ReturnType<typeof setTimeout> | undefined;
 
   constructor() {
     effect(() => {
@@ -157,9 +154,11 @@ export class QuickAdd {
         this.service.notifyChanged();
         const amount = `${this.currency()} ${this.display()}`;
         if (expense) {
-          this.showToast(this.i18n.t('Added {amount} · {category}', { amount, category: this.i18n.t(category) }), expense);
+          this.toasts.show(this.i18n.t('Added {amount} · {category}', { amount, category: this.i18n.t(category) }), () =>
+            this.undo(expense),
+          );
         } else {
-          this.showToast(this.i18n.t('No network: kept on this device, sent when you are back online.'), null);
+          this.toasts.show(this.i18n.t('No network: kept on this device, sent when you are back online.'));
         }
       },
       error: (err) => {
@@ -169,27 +168,13 @@ export class QuickAdd {
     });
   }
 
-  protected undo(): void {
-    const expense = this.undoable();
-    if (!expense) return;
-    this.undoable.set(null);
+  private undo(expense: Expense): void {
     this.expenses.delete(expense.id).subscribe({
       next: () => {
         this.service.notifyChanged();
-        this.showToast(this.i18n.t('Undone: the expense was removed.'), null);
+        this.toasts.show(this.i18n.t('Undone: the expense was removed.'));
       },
-      error: (err) => this.showToast(errorMessage(err), null),
+      error: (err) => this.toasts.show(errorMessage(err)),
     });
-  }
-
-  private showToast(text: string, undoable: Expense | null): void {
-    clearTimeout(this.toastTimer);
-    this.toast.set(text);
-    this.undoable.set(undoable);
-    // Long enough to read and press Undo
-    this.toastTimer = setTimeout(() => {
-      this.toast.set('');
-      this.undoable.set(null);
-    }, 6000);
   }
 }

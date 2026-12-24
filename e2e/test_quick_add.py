@@ -29,13 +29,13 @@ def test_quick_add_with_the_keypad_and_undo(user_page: Page):
 
     # The sheet closes, a message offers Undo, and the list shows the new expense right away
     expect(sheet).to_be_hidden()
-    expect(page.get_by_role("status").filter(has_text="Added QAR 25.5 · Transport")).to_be_visible()
+    expect(page.get_by_text("Added QAR 25.5 · Transport")).to_be_visible()
     row = page.get_by_role("row", name="Karwa to the office")
     expect(row).to_contain_text("25.50")
     expect(row).to_contain_text("Transport")
 
     page.get_by_role("button", name="Undo").click()
-    expect(page.get_by_role("status").filter(has_text="Undone")).to_be_visible()
+    expect(page.get_by_text("Undone")).to_be_visible()
     expect(row).to_be_hidden()
 
 
@@ -48,7 +48,7 @@ def test_quick_add_remembers_the_category_and_types_from_the_keyboard(user_page:
     page.keyboard.press("0")
     page.keyboard.press("Enter")
     expect(sheet).to_be_hidden()
-    expect(page.get_by_role("status").filter(has_text="Added QAR 40 · Health")).to_be_visible()
+    expect(page.get_by_text("Added QAR 40 · Health")).to_be_visible()
 
     # Next time the last category is already picked
     page.get_by_role("button", name="Quick add").click()

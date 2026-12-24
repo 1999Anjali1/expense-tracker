@@ -7,9 +7,10 @@ import { ChartView } from '../../components/chart-view/chart-view';
 import { ExpenseForm } from '../../components/expense-form/expense-form';
 import { ExpenseTable } from '../../components/expense-table/expense-table';
 import { LucideArrowRight, LucidePiggyBank, LucideTrendingUp, LucideWallet } from '@lucide/angular';
-import { Badge, BadgeTone, Card, ConfirmService, EmptyState, SelectField, SelectOption, TextField, ButtonDirective } from '../../shared/ui';
+import { Badge, BadgeTone, Card, EmptyState, SelectField, SelectOption, TextField, ButtonDirective } from '../../shared/ui';
 import { errorMessage } from '../../core/api-error';
 import { MoneyPipe } from '../../core/money.pipe';
+import { ExpenseDeleteService } from '../../core/expense-delete.service';
 import { QuickAddService } from '../../core/quick-add.service';
 import { OfflineQueueService } from '../../core/offline/offline-queue.service';
 import { AuthService } from '../../core/auth.service';
@@ -68,7 +69,7 @@ export class DashboardPage implements OnInit {
   private readonly api = inject(ExpenseService);
   private readonly auth = inject(AuthService);
   private readonly queue = inject(OfflineQueueService);
-  private readonly confirm = inject(ConfirmService);
+  private readonly deleter = inject(ExpenseDeleteService);
   private readonly reports = inject(ReportService);
   private readonly categoryBudgetApi = inject(CategoryBudgetService);
 
@@ -239,16 +240,14 @@ export class DashboardPage implements OnInit {
     this.saving.set(false);
   }
 
+  /** Deleted at once; the message at the bottom offers Undo. */
   async remove(expense: Expense): Promise<void> {
-    const yes = await this.confirm.ask({ title: this.i18n.t('Delete "{name}"?', { name: expense.description }), danger: true });
-    if (!yes) {
-      return;
+    if (await this.deleter.remove(expense)) {
+      if (this.editing()?.id === expense.id) this.editing.set(null);
+      this.refresh();
     }
-    this.api.delete(expense.id).subscribe({
-      next: () => this.refresh(),
-      error: (err) => this.error.set(errorMessage(err)),
-    });
   }
+
 
   saveBudget(): void {
     if (!this.budgetInput || this.budgetInput <= 0) {

@@ -1,9 +1,9 @@
 .heading { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-.heading h2 { margin: 0; color: var(--blue); }
+.heading h2 { margin: 0; color: var(--text); font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
 .intro { margin: 0 0 14px; }
 .grid { display: grid; grid-template-columns: 1fr 2fr; gap: 16px; margin-bottom: 16px; }
-.card h3 { margin: 0 0 12px; color: var(--blue); font-size: 16px; }
-.big { font-size: 28px; font-weight: 700; color: var(--blue); }
+.card h3 { margin: 0 0 12px; color: var(--text); font-size: 16px; }
+.big { font-size: 28px; font-weight: 700; color: var(--text); }
 form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .full { grid-column: 1 / -1; }
 .date { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; }
@@ -12,7 +12,7 @@ form button[type='submit'] { align-self: end; }
 .banner { background: var(--bad-soft); padding: 10px; border-radius: 8px; }
 .card:has(table) { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-size: 14px; }
-th { text-align: start; background: var(--light); padding: 9px; color: var(--blue); white-space: nowrap; }
+th { text-align: start; border-bottom: 1px solid var(--border); padding: 9px; color: var(--muted-text); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap; }
 td { padding: 9px; border-bottom: 1px solid var(--border); }
 .num { text-align: end; font-variant-numeric: tabular-nums; }
 .actions { white-space: nowrap; text-align: end; }
@@ -25,7 +25,7 @@ tr.editing { background: var(--warn-soft); }
 @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
 
 .finder { margin-bottom: 16px; border-inline-start: 4px solid #f5a623; }
-.finder h3 { margin: 0 0 6px; color: var(--blue); font-size: 16px; }
+.finder h3 { margin: 0 0 6px; color: var(--text); font-size: 16px; }
 .finder ul { list-style: none; margin: 10px 0 0; padding: 0; }
 .finder li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--border); }
 .finder .what { display: flex; flex-direction: column; gap: 2px; min-width: 0; }

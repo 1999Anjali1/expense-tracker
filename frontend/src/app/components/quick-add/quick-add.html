@@ -72,17 +72,3 @@
     {{ 'More details (account, tags, currency)' | t }}
   </button>
 </dialog>
-
-<!-- After adding: what happened, with Undo -->
-@if (toast()) {
-  <div role="status"
-       class="fixed inset-x-4 bottom-28 z-40 mx-auto flex max-w-md items-center gap-3 rounded-2xl bg-ink px-4 py-3 text-sm font-semibold
-              text-page shadow-2xl md:bottom-6">
-    <span class="flex-1">{{ toast() }}</span>
-    @if (undoable()) {
-      <button type="button" (click)="undo()" class="cursor-pointer rounded-lg border-0 bg-page px-3 py-1.5 font-extrabold text-ink">
-        {{ 'Undo' | t }}
-      </button>
-    }
-  </div>
-}

@@ -1,8 +1,6 @@
 """Adding, finding and deleting expenses; budgets."""
 from playwright.sync_api import Page, expect
 
-from conftest import confirm
-
 
 def add_expense(page: Page, amount: str, description: str) -> None:
     page.get_by_role("button", name="Add expense", exact=True).click()
@@ -24,14 +22,23 @@ def test_add_search_and_delete_an_expense(user_page: Page):
 
     row = page.get_by_role("row", name="Karak with friends")
     expect(row).to_contain_text("42.50")
+    # The list is grouped by day: both were added today, under one "Today" heading with the day's total
+    today = page.get_by_role("rowheader", name="Today")
+    expect(today).to_have_count(1)
+    expect(page.get_by_role("row", name="Today")).to_contain_text("57.50")
 
     page.get_by_placeholder("Search description...").fill("karak")
     expect(page.get_by_role("row", name="Bus ticket")).to_have_count(0)
     expect(row).to_be_visible()
 
+    # Delete goes at once; the message at the bottom offers Undo
     row.get_by_role("button", name="Delete").click()
-    confirm(page)
     expect(page.get_by_role("row", name="Karak with friends")).to_have_count(0)
+    expect(page.get_by_text('Deleted "Karak with friends".')).to_be_visible()
+
+    page.get_by_role("button", name="Undo").click()
+    expect(page.get_by_text('"Karak with friends" is back.')).to_be_visible()
+    expect(row).to_contain_text("42.50")
 
 
 def test_set_a_budget_for_a_category(user_page: Page):

@@ -6,6 +6,7 @@ import { catchError, debounceTime, of, switchMap, tap } from 'rxjs';
 
 import { ExpenseForm } from '../../components/expense-form/expense-form';
 import { ReceiptViewer } from '../../components/receipt-viewer/receipt-viewer';
+import { ExpenseDeleteService } from '../../core/expense-delete.service';
 import { QuickAddService } from '../../core/quick-add.service';
 import { ReceiptService } from '../../core/receipt.service';
 import { SplitForm } from '../../components/split-form/split-form';
@@ -69,6 +70,7 @@ export class ExpensesPage {
   protected readonly dateFrom = signal('');
   protected readonly dateTo = signal('');
   protected readonly accountId = signal<number | ''>('');
+  private readonly deleter = inject(ExpenseDeleteService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   protected readonly tag = signal(this.route.snapshot.queryParamMap.get('tag') ?? '');
@@ -313,17 +315,12 @@ export class ExpensesPage {
       void this.removeSplit(expense);
       return;
     }
-    const yes = await this.confirm.ask({ title: this.i18n.t('Delete "{name}"?', { name: expense.description }), danger: true });
-    if (!yes) {
-      return;
+    // Deleted at once; the message at the bottom offers Undo
+    if (await this.deleter.remove(expense)) {
+      this.message.set('');
+      if (this.editing()?.id === expense.id) this.closeForm();
+      this.reloadCount.update((n) => n + 1);
     }
-    this.api.delete(expense.id).subscribe({
-      next: () => {
-        this.message.set(this.i18n.t('Deleted "{name}".', { name: expense.description }));
-        this.reloadCount.update((n) => n + 1);
-      },
-      error: (err) => this.error.set(errorMessage(err)),
-    });
   }
 
   // ----- One receipt split across categories -----

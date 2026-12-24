@@ -9,7 +9,7 @@ import { Injectable, signal } from '@angular/core';
 export class QuickAddService {
   /** Goes up each time someone asks to open the sheet. */
   readonly openRequests = signal(0);
-  /** Goes up each time an expense was added (or the add was undone). */
+  /** Goes up each time expenses changed outside the page: added here, or an Undo (add undone, delete undone). */
   readonly changed = signal(0);
 
   open(): void {

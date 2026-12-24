@@ -1,7 +1,7 @@
-.title { margin: 0 0 6px; color: var(--blue); }
+.title { margin: 0 0 6px; color: var(--text); font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
 .intro { margin: 0 0 14px; }
 .card { margin-bottom: 16px; }
-.card h3 { margin: 0 0 10px; color: var(--blue); font-size: 16px; }
+.card h3 { margin: 0 0 10px; color: var(--text); font-size: 16px; }
 .small { font-size: 13px; margin: 0 0 10px; }
 .file-row { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
 .sample { font-size: 13px; color: var(--blue); }
@@ -16,7 +16,7 @@
 .errors { font-size: 13px; margin-bottom: 10px; color: var(--over); }
 .table-wrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-size: 14px; }
-th { text-align: start; background: var(--light); padding: 8px; color: var(--blue); white-space: nowrap; }
+th { text-align: start; border-bottom: 1px solid var(--border); padding: 8px; color: var(--muted-text); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap; }
 td { padding: 7px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
 tr.off td { color: var(--muted-text); }
 .num { text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }

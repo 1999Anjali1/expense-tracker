@@ -3,7 +3,7 @@ import json
 
 from playwright.sync_api import Page, expect
 
-from conftest import PASSWORD, confirm
+from conftest import PASSWORD
 
 
 def test_backup_and_restore(user_page: Page, tmp_path):
@@ -29,7 +29,6 @@ def test_backup_and_restore(user_page: Page, tmp_path):
     # 2. Lose the expense
     page.get_by_role("link", name="Expenses").click()
     page.get_by_role("row", name="Keep me safe").get_by_role("button", name="Delete").click()
-    confirm(page)
     expect(page.get_by_role("row", name="Keep me safe")).to_have_count(0)
 
     # 3. Restore it from the file

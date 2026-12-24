@@ -25,6 +25,7 @@ import {
 import { filter } from 'rxjs';
 
 import { QuickAdd } from '../components/quick-add/quick-add';
+import { ToastHost } from '../components/toast/toast';
 import { TranslatePipe } from '../core/i18n/translate.pipe';
 import { QuickAddService } from '../core/quick-add.service';
 import { SmsService } from '../core/sms.service';
@@ -48,7 +49,7 @@ interface MenuGroup {
  */
 @Component({
   selector: 'app-layout',
-  imports: [LucideDynamicIcon, LucideLayoutGrid, LucidePlus, LucideX, QuickAdd, RouterLink, RouterLinkActive, RouterOutlet, TranslatePipe],
+  imports: [LucideDynamicIcon, LucideLayoutGrid, LucidePlus, LucideX, QuickAdd, RouterLink, RouterLinkActive, RouterOutlet, ToastHost, TranslatePipe],
   templateUrl: './layout.html',
 })
 export class Layout {

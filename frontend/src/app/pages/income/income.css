@@ -1,8 +1,8 @@
 .heading { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-.heading h2 { margin: 0; color: var(--blue); }
+.heading h2 { margin: 0; color: var(--text); font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
 .month { font-size: 14px; font-weight: 600; display: flex; gap: 8px; align-items: center; }
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
-.card h3 { margin: 0 0 12px; color: var(--blue); font-size: 16px; }
+.card h3 { margin: 0 0 12px; color: var(--text); font-size: 16px; }
 .big { font-size: 28px; font-weight: 700; color: var(--ok); margin-bottom: 10px; }
 .source-row { display: flex; justify-content: space-between; font-size: 14px; padding: 4px 0; border-bottom: 1px dashed var(--border); }
 form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -10,7 +10,7 @@ form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .ok-message { color: var(--ok); font-size: 13px; }
 .banner { background: var(--bad-soft); padding: 10px; border-radius: 8px; }
 table { width: 100%; border-collapse: collapse; font-size: 14px; }
-th { text-align: start; background: var(--light); padding: 9px; color: var(--blue); }
+th { text-align: start; border-bottom: 1px solid var(--border); padding: 9px; color: var(--muted-text); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
 td { padding: 9px; border-bottom: 1px solid var(--border); }
 .num { text-align: end; font-variant-numeric: tabular-nums; }
 .actions { white-space: nowrap; text-align: end; }

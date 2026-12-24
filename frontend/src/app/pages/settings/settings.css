@@ -1,6 +1,6 @@
-.title { margin: 0 0 14px; color: var(--blue); }
+.title { margin: 0 0 14px; color: var(--text); font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
 .card { margin-bottom: 16px; max-width: 640px; }
-.card h3 { margin: 0 0 10px; color: var(--blue); font-size: 16px; }
+.card h3 { margin: 0 0 10px; color: var(--text); font-size: 16px; }
 .row { margin: 0; display: flex; gap: 12px; }
 .label { color: var(--text-2); min-width: 60px; }
 .inline { display: inline-flex; gap: 10px; align-items: center; font-weight: 600; font-size: 14px; }

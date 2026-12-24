@@ -181,7 +181,6 @@ export const AR: Record<string, string> = {
   'No expenses for this month.': 'لا مصاريف لهذا الشهر.',
   'Updated expense #{id}.': 'تم تحديث المصروف رقم {id}.',
   'Added expense #{id}.': 'تمت إضافة المصروف رقم {id}.',
-  'Delete "{name}"?': 'حذف "{name}"؟',
 
   // ---------- Expenses page ----------
   'Reading the receipt…': 'جارٍ قراءة الإيصال…',
@@ -506,4 +505,7 @@ export const AR: Record<string, string> = {
   'No network: kept on this device, sent when you are back online.': 'لا توجد شبكة: حُفظ على هذا الجهاز ويُرسل عند عودة الاتصال.',
   'Undone: the expense was removed.': 'تم التراجع: حُذف المصروف.',
   '{amount} over budget': 'تجاوز الميزانية بـ {amount}',
+  // Delete with Undo
+  'Delete "{name}" and its receipt?': 'حذف "{name}" مع إيصاله؟',
+  '"{name}" is back.': 'عاد "{name}".',
 };

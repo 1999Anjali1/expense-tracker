@@ -1,5 +1,5 @@
 .heading { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
-.heading h2 { margin: 0; color: var(--blue); }
+.heading h2 { margin: 0; color: var(--text); font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
 .nav { display: flex; align-items: center; gap: 8px; }
 .nav .month { min-width: 150px; text-align: center; }
 .totals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 14px 0; }
@@ -24,7 +24,7 @@
 .bill-dot { font-size: 11px; color: var(--warn-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .blank { min-height: 78px; }
 .legend { font-size: 12px; margin: 10px 0 0; }
-.details h3 { margin: 0 0 8px; color: var(--blue); font-size: 16px; }
+.details h3 { margin: 0 0 8px; color: var(--text); font-size: 16px; }
 .details h4 { margin: 14px 0 6px; font-size: 13px; }
 .list { list-style: none; margin: 0; padding: 0; }
 .list li { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 13px; }

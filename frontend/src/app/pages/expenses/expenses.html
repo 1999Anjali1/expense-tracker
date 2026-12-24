@@ -1,5 +1,5 @@
 <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
-  <h2 class="m-0 text-2xl font-bold text-accent">{{ 'Expenses' | t }}</h2>
+  <h2 class="m-0 text-[26px] font-extrabold tracking-tight text-ink">{{ 'Expenses' | t }}</h2>
   <div class="flex flex-wrap gap-2">
     <!-- A label around a hidden file input: the whole button opens the camera / file picker -->
     <label class="relative inline-flex cursor-pointer items-center gap-2 overflow-hidden rounded-lg border border-transparent
@@ -131,6 +131,7 @@
     [editingId]="editing()?.id ?? null"
     [loading]="loading()"
     [sort]="sort()"
+    [byDay]="sort() === '-date' || sort() === 'date'"
     [emptyHeading]="(hasFilters() ? 'No expenses match these filters.' : 'No expenses yet. Add your first one!') | t"
     (sortBy)="sortBy($event)"
     (edit)="edit($event)"

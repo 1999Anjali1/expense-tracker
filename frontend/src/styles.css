@@ -148,7 +148,7 @@ button {
   font-weight: 600;
 }
 button:disabled { opacity: 0.6; cursor: default; }
-button.secondary { background: var(--secondary); }
+button.secondary { background: var(--soft); color: var(--text); border: 1px solid var(--border); } /* quiet buttons */
 button.link { background: none; color: var(--blue); padding: 2px 6px; }
 button.danger { background: none; color: var(--over); padding: 2px 6px; }
 .error { color: var(--over); font-size: 13px; margin: 6px 0 0; }

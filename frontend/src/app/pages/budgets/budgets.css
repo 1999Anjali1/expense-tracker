@@ -1,5 +1,5 @@
 .heading { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-.heading h2 { margin: 0; color: var(--blue); }
+.heading h2 { margin: 0; color: var(--text); font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
 .month { font-size: 14px; font-weight: 600; display: flex; gap: 8px; align-items: center; }
 .intro { margin: 0 0 12px; }
 .summary { display: flex; gap: 16px; font-size: 14px; margin-bottom: 12px; }
@@ -8,7 +8,7 @@
 .banner { background: var(--bad-soft); padding: 10px; border-radius: 8px; }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
 .budget header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
-.budget h3 { margin: 0; font-size: 16px; color: var(--blue); display: flex; gap: 8px; align-items: center; }
+.budget h3 { margin: 0; font-size: 16px; color: var(--text); display: flex; gap: 8px; align-items: center; }
 .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
 .chip { font-size: 12px; border-radius: 10px; padding: 2px 8px; background: var(--soft); color: var(--text-2); white-space: nowrap; }
 .chip[data-level='OK'] { background: var(--ok-soft); color: var(--ok); }

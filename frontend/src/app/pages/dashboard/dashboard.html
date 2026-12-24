@@ -245,6 +245,7 @@
     </div>
     <app-expense-table
       [expenses]="expenses()"
+      byDay
       [editingId]="editing()?.id ?? null"
       [emptyHeading]="'No expenses for this month.' | t"
       (edit)="editing.set($event)"
