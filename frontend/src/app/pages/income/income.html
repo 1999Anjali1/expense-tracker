@@ -60,6 +60,8 @@
 <!-- List -->
 <section class="card">
   <h3>Income in {{ month() }}</h3>
+  <!-- Wide on a phone: the table scrolls sideways, not the whole page -->
+  <div class="max-w-full overflow-x-auto">
   <table>
     <thead>
       <tr><th>Date</th><th>Source</th><th>Description</th><th class="num">Amount</th><th></th></tr>
@@ -83,4 +85,5 @@
       }
     </tbody>
   </table>
+  </div>
 </section>

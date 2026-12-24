@@ -36,6 +36,8 @@
     @if (loans().length === 0) {
       <p class="muted">No loans yet. Add one to see your plan.</p>
     } @else {
+      <!-- Wide on a phone: the table scrolls sideways, not the whole page -->
+      <div class="max-w-full overflow-x-auto">
       <table>
         <thead>
           <tr><th>Loan</th><th class="num">Still owed</th><th class="num">Rate</th><th class="num">Monthly</th><th>Paid off in</th><th></th></tr>
@@ -62,6 +64,7 @@
           }
         </tbody>
       </table>
+      </div>
     }
   </section>
 </div>
@@ -91,6 +94,10 @@
         </p>
       }
 
+      <!-- Wide on a phone: the table scrolls sideways, not the whole page -->
+
+      <div class="max-w-full overflow-x-auto">
+
       <table class="compare">
         <thead>
           <tr><th>Way to pay</th><th>Debt-free</th><th class="num">Interest</th><th class="num">Saved</th><th>Order</th></tr>
@@ -107,6 +114,7 @@
           }
         </tbody>
       </table>
+      </div>
       @if (plan.extra === 0) {
         <p class="muted small">Type an amount in "Extra money per month" to compare avalanche and snowball.</p>
       }

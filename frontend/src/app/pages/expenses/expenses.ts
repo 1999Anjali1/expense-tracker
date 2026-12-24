@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -6,6 +6,7 @@ import { catchError, debounceTime, of, switchMap, tap } from 'rxjs';
 
 import { ExpenseForm } from '../../components/expense-form/expense-form';
 import { ReceiptViewer } from '../../components/receipt-viewer/receipt-viewer';
+import { QuickAddService } from '../../core/quick-add.service';
 import { ReceiptService } from '../../core/receipt.service';
 import { SplitForm } from '../../components/split-form/split-form';
 import { AccountService } from '../../core/account.service';
@@ -146,6 +147,11 @@ export class ExpensesPage {
     // Expenses added offline were just sent: load the page again
     effect(() => {
       if (this.queue.syncedVersion()) this.reloadCount.update((n) => n + 1);
+    });
+    // An expense was added (or undone) with Quick add: load the list again
+    const quickAdd = inject(QuickAddService);
+    effect(() => {
+      if (quickAdd.changed()) untracked(() => this.reloadCount.update((n) => n + 1));
     });
     this.accounts.ensureLoaded();
     this.cats.refresh().subscribe();

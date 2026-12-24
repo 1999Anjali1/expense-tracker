@@ -24,7 +24,9 @@ import {
 } from '@lucide/angular';
 import { filter } from 'rxjs';
 
+import { QuickAdd } from '../components/quick-add/quick-add';
 import { TranslatePipe } from '../core/i18n/translate.pipe';
+import { QuickAddService } from '../core/quick-add.service';
 import { SmsService } from '../core/sms.service';
 
 interface MenuLink {
@@ -46,11 +48,12 @@ interface MenuGroup {
  */
 @Component({
   selector: 'app-layout',
-  imports: [LucideDynamicIcon, LucideLayoutGrid, LucidePlus, LucideX, RouterLink, RouterLinkActive, RouterOutlet, TranslatePipe],
+  imports: [LucideDynamicIcon, LucideLayoutGrid, LucidePlus, LucideX, QuickAdd, RouterLink, RouterLinkActive, RouterOutlet, TranslatePipe],
   templateUrl: './layout.html',
 })
 export class Layout {
   private readonly router = inject(Router);
+  protected readonly quickAdd = inject(QuickAddService);
   private readonly sheet = viewChild<ElementRef<HTMLDialogElement>>('more');
   protected newSms = 0;
 

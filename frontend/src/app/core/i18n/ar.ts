@@ -493,4 +493,17 @@ export const AR: Record<string, string> = {
   'Right on plan': 'على الخطة تمامًا',
   '{n}% faster than plan': 'أسرع من الخطة بـ {n}%',
   '{n}% slower than plan': 'أبطأ من الخطة بـ {n}%',
+  // Quick add sheet
+  'Quick add': 'إضافة سريعة',
+  'What for? (optional)': 'لأي غرض؟ (اختياري)',
+  'Yesterday': 'أمس',
+  'More details (account, tags, currency)': 'تفاصيل أكثر (الحساب، الوسوم، العملة)',
+  'Undo': 'تراجع',
+  'Delete one digit': 'حذف رقم واحد',
+  'Decimal point': 'الفاصلة العشرية',
+  'Type an amount first.': 'اكتب المبلغ أولًا.',
+  'Added {amount} · {category}': 'أُضيف {amount} · {category}',
+  'No network: kept on this device, sent when you are back online.': 'لا توجد شبكة: حُفظ على هذا الجهاز ويُرسل عند عودة الاتصال.',
+  'Undone: the expense was removed.': 'تم التراجع: حُذف المصروف.',
+  '{amount} over budget': 'تجاوز الميزانية بـ {amount}',
 };

@@ -10,6 +10,7 @@ import { LucideArrowRight, LucidePiggyBank, LucideTrendingUp, LucideWallet } fro
 import { Badge, BadgeTone, Card, ConfirmService, EmptyState, SelectField, SelectOption, TextField, ButtonDirective } from '../../shared/ui';
 import { errorMessage } from '../../core/api-error';
 import { MoneyPipe } from '../../core/money.pipe';
+import { QuickAddService } from '../../core/quick-add.service';
 import { OfflineQueueService } from '../../core/offline/offline-queue.service';
 import { AuthService } from '../../core/auth.service';
 import { categoryChartConfig, trendChartConfig } from '../../core/charts';
@@ -155,6 +156,11 @@ export class DashboardPage implements OnInit {
   );
 
   constructor() {
+    // An expense was added (or undone) with Quick add: show it
+    const quickAdd = inject(QuickAddService);
+    effect(() => {
+      if (quickAdd.changed()) untracked(() => this.refresh());
+    });
     // Expenses added offline were just sent: show them
     effect(() => {
       if (this.queue.syncedVersion()) untracked(() => this.refresh());

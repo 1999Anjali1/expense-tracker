@@ -1,0 +1,88 @@
+<!-- Phone: a sheet from the bottom. Computer: a small window in the middle. -->
+<dialog #sheet aria-labelledby="quick-add-title" (keydown)="onKey($event)"
+        class="mx-0 mt-auto mb-0 max-h-[92dvh] w-full max-w-none overflow-y-auto rounded-t-3xl border-0 bg-surface p-5 pb-7 text-ink
+               shadow-2xl backdrop:bg-black/50 md:m-auto md:max-w-md md:rounded-3xl">
+  <div class="mb-1 flex items-center justify-between">
+    <h2 id="quick-add-title" class="m-0 text-lg font-extrabold">{{ 'Quick add' | t }}</h2>
+    <button type="button" (click)="close()" [attr.aria-label]="'Close' | t"
+            class="flex size-10 cursor-pointer items-center justify-center rounded-full border-0 bg-soft text-ink">
+      <svg lucideX [size]="18" aria-hidden="true"></svg>
+    </button>
+  </div>
+
+  <!-- The amount, as typed -->
+  <!-- autofocus: opening the sheet puts focus on the amount (not on Close) -->
+  <output tabindex="-1" autofocus class="my-3 block text-center tabular-nums outline-none" aria-live="polite" [attr.aria-label]="'Amount' | t">
+    <span class="me-1.5 align-top text-lg font-bold text-muted">{{ currency() }}</span>
+    <span class="text-5xl font-extrabold tracking-tight" [class.text-muted]="!typed()">{{ display() }}</span>
+  </output>
+
+  <!-- Categories as chips (the last one used is picked) -->
+  <div role="radiogroup" [attr.aria-label]="'Category' | t"
+       class="-mx-5 mb-3 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none]">
+    @for (name of cats.names(); track name) {
+      <button type="button" role="radio" [attr.aria-checked]="category() === name" (click)="category.set(name)"
+              class="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-2 text-sm font-semibold"
+              [class]="category() === name ? 'border-primary bg-primary text-on-primary' : 'border-line bg-soft text-ink'">
+        <span aria-hidden="true">{{ cats.iconOf(name) }}</span>{{ name | t }}
+      </button>
+    }
+  </div>
+
+  <!-- What for (optional) + which day -->
+  <div class="mb-3 flex gap-2">
+    <input type="text" maxlength="100" [ngModel]="note()" (ngModelChange)="note.set($event)" (keydown.enter)="save()"
+           [placeholder]="'What for? (optional)' | t" [attr.aria-label]="'What for? (optional)' | t"
+           class="min-w-0 flex-1 rounded-xl border border-line bg-page px-3 py-2.5 text-sm text-ink" />
+    <div class="flex shrink-0 rounded-xl bg-soft p-1" role="group" [attr.aria-label]="'Date' | t">
+      <button type="button" (click)="daysAgo.set(0)" [attr.aria-pressed]="daysAgo() === 0"
+              class="cursor-pointer rounded-lg border-0 px-3 text-xs font-bold"
+              [class]="daysAgo() === 0 ? 'bg-surface text-ink shadow-sm' : 'bg-transparent text-muted'">{{ 'Today' | t }}</button>
+      <button type="button" (click)="daysAgo.set(1)" [attr.aria-pressed]="daysAgo() === 1"
+              class="cursor-pointer rounded-lg border-0 px-3 text-xs font-bold"
+              [class]="daysAgo() === 1 ? 'bg-surface text-ink shadow-sm' : 'bg-transparent text-muted'">{{ 'Yesterday' | t }}</button>
+    </div>
+  </div>
+
+  <!-- Keypad (numbers stay left-to-right in Arabic too) -->
+  <div class="grid grid-cols-3 gap-2" dir="ltr">
+    @for (key of keys; track key) {
+      <button type="button" (click)="press(key)" [attr.aria-label]="keyLabel(key)"
+              class="flex h-14 cursor-pointer items-center justify-center rounded-2xl border-0 bg-soft text-2xl font-bold text-ink
+                     active:scale-95 active:bg-light">
+        @if (key === 'back') {
+          <svg lucideDelete [size]="24" aria-hidden="true"></svg>
+        } @else {
+          {{ key }}
+        }
+      </button>
+    }
+  </div>
+
+  @if (error()) {
+    <p class="mt-3 mb-0 text-sm text-bad" role="alert">{{ error() }}</p>
+  }
+
+  <button type="button" (click)="save()" [disabled]="saving()"
+          class="mt-4 h-14 w-full cursor-pointer rounded-2xl border-0 bg-primary text-base font-extrabold text-on-primary disabled:opacity-60">
+    {{ (saving() ? 'Saving...' : 'Add') | t }}
+  </button>
+  <button type="button" (click)="moreDetails()"
+          class="mt-2 w-full cursor-pointer border-0 bg-transparent py-2 text-sm font-semibold text-accent">
+    {{ 'More details (account, tags, currency)' | t }}
+  </button>
+</dialog>
+
+<!-- After adding: what happened, with Undo -->
+@if (toast()) {
+  <div role="status"
+       class="fixed inset-x-4 bottom-28 z-40 mx-auto flex max-w-md items-center gap-3 rounded-2xl bg-ink px-4 py-3 text-sm font-semibold
+              text-page shadow-2xl md:bottom-6">
+    <span class="flex-1">{{ toast() }}</span>
+    @if (undoable()) {
+      <button type="button" (click)="undo()" class="cursor-pointer rounded-lg border-0 bg-page px-3 py-1.5 font-extrabold text-ink">
+        {{ 'Undo' | t }}
+      </button>
+    }
+  </div>
+}

@@ -10,7 +10,7 @@
 }
 
 <!-- Hero: am I on track this month? + money in, out and left -->
-<div class="mb-5 grid gap-5 lg:grid-cols-3">
+<div class="mb-5 grid gap-5 lg:grid-cols-3 [&>*]:min-w-0">
   <section class="rounded-3xl border border-line bg-surface p-5 shadow-card sm:p-6 lg:col-span-2" [attr.aria-label]="'This month' | t">
     <div class="flex flex-wrap items-center gap-6">
       <!-- The ring: how much of the budget is used -->
@@ -39,7 +39,9 @@
           <div class="text-sm font-semibold text-muted">{{ 'Left to spend' | t }}</div>
           <div class="my-1 text-4xl font-extrabold tracking-tight tabular-nums">{{ pace().left ?? 0 | money }}</div>
           <div class="text-sm text-muted">
-            @if (pace().daysLeft > 0) {
+            @if ((budget()?.spent ?? 0) > (budget()?.budget ?? 0)) {
+              {{ '{amount} over budget' | t: { amount: ((budget()?.spent ?? 0) - (budget()?.budget ?? 0) | money) } }}
+            } @else if (pace().daysLeft > 0) {
               {{ '≈ {amount} per day · {days} days left' | t: { amount: (pace().perDay ?? 0 | money), days: pace().daysLeft } }}
             } @else {
               {{ '{spent} spent of {budget}' | t: { spent: (budget()?.spent ?? 0 | money), budget: (budget()?.budget | money) } }}
@@ -136,7 +138,7 @@
   </div>
 </div>
 
-<div class="grid gap-5 lg:grid-cols-2">
+<div class="grid gap-5 lg:grid-cols-2 [&>*]:min-w-0">
   <!-- Category limits: the fullest first -->
   <app-card [heading]="'Category limits' | t">
     <a card-actions routerLink="/budgets" class="text-[13px] font-semibold text-accent no-underline hover:underline">{{ 'Edit' | t }}</a>
