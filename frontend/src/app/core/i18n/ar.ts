@@ -402,8 +402,8 @@ export const AR: Record<string, string> = {
   'Unlink the phone': 'فك ربط الهاتف',
   'Your phone': 'هاتفك',
   'Open the Shortcuts app → Automation → + → Message.': 'افتح تطبيق الاختصارات ← الأتمتة ← + ← الرسائل.',
-  'Message Contains: "was used for" (the words of your bank\'s payment SMS). Choose "Run Immediately", then Next.':
-    'الرسالة تحتوي على: "was used for" (كلمات رسالة الدفع من بنكك). اختر "التشغيل فوراً"، ثم التالي.',
+  'Message Contains: "used for" (in both debit and credit card payment SMS). Choose "Run Immediately", then Next.':
+    'الرسالة تحتوي على: "used for" (في رسائل الدفع ببطاقة الخصم والبطاقة الائتمانية). اختر "التشغيل فوراً"، ثم التالي.',
   'New Blank Automation → add the action "Get Contents of URL".': 'أتمتة فارغة جديدة ← أضف الإجراء "الحصول على محتويات URL".',
   'URL: the address above. Method: POST. Headers: X-SMS-Key = your key.':
     'URL: العنوان أعلاه. الطريقة: POST. الترويسات: X-SMS-Key = مفتاحك.',
@@ -411,8 +411,8 @@ export const AR: Record<string, string> = {
     'نص الطلب: JSON، حقل نصي باسم "text" قيمته مدخل الاختصار ← المحتوى.',
   'Done. The next bank SMS appears here by itself.': 'تم. ستظهر رسالة البنك القادمة هنا تلقائياً.',
   'Install MacroDroid from Google Play and allow it to read SMS.': 'ثبّت MacroDroid من Google Play واسمح له بقراءة الرسائل.',
-  'Add Macro → Trigger: SMS Received, content contains "was used for".':
-    'إضافة ماكرو ← المشغّل: استلام رسالة، يحتوي النص على "was used for".',
+  'Add Macro → Trigger: SMS Received, content contains "used for".':
+    'إضافة ماكرو ← المشغّل: استلام رسالة، يحتوي النص على "used for".',
   'Action: Web Interactions → HTTP Request. Method: POST. URL: the address above.':
     'الإجراء: تفاعلات الويب ← طلب HTTP. الطريقة: POST. URL: العنوان أعلاه.',
   'Header: X-SMS-Key = your key. Body: plain text, the magic text [sms_message].':

@@ -77,7 +77,7 @@
       @if (phone() === 'iphone') {
         <ol class="m-0 flex flex-col gap-2 ps-5 text-sm text-ink-2" role="tabpanel">
           <li>{{ 'Open the Shortcuts app → Automation → + → Message.' | t }}</li>
-          <li>{{ 'Message Contains: "was used for" (the words of your bank\'s payment SMS). Choose "Run Immediately", then Next.' | t }}</li>
+          <li>{{ 'Message Contains: "used for" (in both debit and credit card payment SMS). Choose "Run Immediately", then Next.' | t }}</li>
           <li>{{ 'New Blank Automation → add the action "Get Contents of URL".' | t }}</li>
           <li>{{ 'URL: the address above. Method: POST. Headers: X-SMS-Key = your key.' | t }}</li>
           <li>{{ 'Request Body: JSON, a Text field named "text" with the value Shortcut Input → Content.' | t }}</li>
@@ -86,7 +86,7 @@
       } @else {
         <ol class="m-0 flex flex-col gap-2 ps-5 text-sm text-ink-2" role="tabpanel">
           <li>{{ 'Install MacroDroid from Google Play and allow it to read SMS.' | t }}</li>
-          <li>{{ 'Add Macro → Trigger: SMS Received, content contains "was used for".' | t }}</li>
+          <li>{{ 'Add Macro → Trigger: SMS Received, content contains "used for".' | t }}</li>
           <li>{{ 'Action: Web Interactions → HTTP Request. Method: POST. URL: the address above.' | t }}</li>
           <li>{{ 'Header: X-SMS-Key = your key. Body: plain text, the magic text [sms_message].' | t }}</li>
           <li>{{ 'Save. The next bank SMS appears here by itself.' | t }}</li>
