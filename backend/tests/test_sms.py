@@ -291,7 +291,8 @@ def test_the_users_currency_settles_the_dollar_sign(anon_client, client, key):
     text = "Compra aprobada por $1.234,50 en OXXO el 25/12/2026 con tu tarjeta terminada en 1234"
     send(anon_client, key, text)
     [expense] = expenses(client)
-    assert (expense["amount"], expense["description"]) == (1234.5, "Oxxo")   # pesos, not dollars: no conversion
+    # Pesos, not dollars: added as it is, no conversion needed
+    assert (expense["amount"], expense["description"]) == (1234.5, "Oxxo")
 
 
 def test_big_amounts_in_rupiah_fit(anon_client, client, key):
