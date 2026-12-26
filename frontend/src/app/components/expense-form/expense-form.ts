@@ -5,6 +5,7 @@ import { debounceTime, filter, merge, switchMap } from 'rxjs';
 
 import { AccountService } from '../../core/account.service';
 import { AuthService } from '../../core/auth.service';
+import { CURRENCIES } from '../../core/currencies';
 import { Category, Currency, Expense, ExpenseInput } from '../../core/models';
 import { MoneyPipe } from '../../core/money.pipe';
 import { RateService } from '../../core/rate.service';
@@ -18,7 +19,6 @@ function today(): string {
   return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 }
 
-const CURRENCIES: Currency[] = ['QAR', 'AED', 'SAR', 'KWD', 'BHD', 'OMR', 'INR', 'USD', 'EUR', 'GBP'];
 
 /**
  * Add / edit form. It does NOT call the API to save:

@@ -223,6 +223,11 @@ export class SmsPage implements OnInit {
   // ---------- Showing ----------
 
   /** "19 Dec 2026, 18:14" in the user's language; only the date when the SMS had no time. */
+  /** A refund or money received: shown in green with a + */
+  protected moneyIn(sms: SmsMessage): boolean {
+    return sms.kind === 'refund' || sms.kind === 'income';
+  }
+
   protected when(sms: SmsMessage): string {
     const value = new Date(sms.paid_at ?? sms.received_at);
     const noTime = sms.paid_at !== null && value.getHours() === 0 && value.getMinutes() === 0;

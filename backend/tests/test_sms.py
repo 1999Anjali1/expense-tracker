@@ -266,3 +266,49 @@ def test_update_needs_an_expense(anon_client, client, key):
     message_id = send(anon_client, key, OTP).json()["id"]
     response = client.put(f"/api/sms/messages/{message_id}/expense", json={"description": "x"})
     assert response.status_code == 409
+
+
+# ---------- Anywhere in the world ----------
+
+def test_a_user_in_kenya_gets_m_pesa_payments_and_money_received(anon_client, client, key):
+    assert client.patch("/api/auth/me", json={"currency": "KES"}).status_code == 200
+    paid = ("TIA1234XYZ Confirmed. Ksh1,500.00 paid to NAIVAS SUPERMARKET. on 26/12/26 at "
+            "10:15 AM.New M-PESA balance is Ksh3,250.00. Transaction cost, Ksh0.00.")
+    got = ("UCP75AJSX1 Confirmed. You have received Ksh5,000.00 from MARY WANJIKU 0745***638 on "
+           "24/12/26 at 9:02 AM New M-PESA balance is Ksh6,250.00.")
+    assert send(anon_client, key, paid).json()["status"] == "added"
+    assert send(anon_client, key, got).json()["status"] == "added"
+
+    [expense] = expenses(client)
+    assert (expense["amount"], expense["description"], expense["category"]) == \
+        (1500.0, "Naivas Supermarket", "Food")
+    [income] = client.get("/api/income").json()
+    assert (income["amount"], income["description"]) == (5000.0, "From Mary Wanjiku")
+
+
+def test_the_users_currency_settles_the_dollar_sign(anon_client, client, key):
+    client.patch("/api/auth/me", json={"currency": "MXN"})
+    text = "Compra aprobada por $1.234,50 en OXXO el 25/12/2026 con tu tarjeta terminada en 1234"
+    send(anon_client, key, text)
+    [expense] = expenses(client)
+    assert (expense["amount"], expense["description"]) == (1234.5, "Oxxo")   # pesos, not dollars: no conversion
+
+
+def test_big_amounts_in_rupiah_fit(anon_client, client, key):
+    client.patch("/api/auth/me", json={"currency": "IDR"})
+    send(anon_client, key, "Transaksi sebesar Rp 15.250.000 di ERAFONE pada 25/12/2026 14:30")
+    [expense] = expenses(client)
+    assert expense["amount"] == 15_250_000.0
+
+
+def test_money_received_in_another_currency_waits_for_a_check(anon_client, client, key):
+    result = send(anon_client, key, "You have received USD 200.00 from JOHN SMITH on 24/12/2026")
+    assert result.json()["status"] == "check"
+    assert client.get("/api/income").json() == []
+
+
+def test_every_world_currency_can_be_chosen(client):
+    names = client.get("/api/auth/currencies").json()
+    assert names[:3] == ["QAR", "AED", "SAR"] and {"KES", "NGN", "IDR", "BRL", "JPY"} <= set(names)
+    assert client.patch("/api/auth/me", json={"currency": "ngn"}).json()["currency"] == "NGN"
+    assert client.patch("/api/auth/me", json={"currency": "XYZ"}).status_code == 422

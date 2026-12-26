@@ -2,10 +2,12 @@
 import re
 from datetime import date, datetime
 from enum import StrEnum
-from typing import Annotated, Literal, get_args
+from typing import Annotated, Literal
 
 from pydantic import (
+    AfterValidator,
     BaseModel,
+    BeforeValidator,
     ConfigDict,
     EmailStr,
     Field,
@@ -15,11 +17,25 @@ from pydantic import (
 )
 
 from app.models import AccountKind, Category, IncomeSource
+from app.services.world_money import ALL_CURRENCIES
+from app.services.world_money import KNOWN as KNOWN_CURRENCIES
 
-# The currencies the app knows: the user's own currency (every amount is stored in it),
-# and the currency of an expense paid abroad (converted on the day it was paid).
-Currency = Literal["QAR", "AED", "SAR", "KWD", "BHD", "OMR", "INR", "USD", "EUR", "GBP"]
-CURRENCIES: tuple[str, ...] = get_args(Currency)
+
+def _known_currency(code: str) -> str:
+    if code not in KNOWN_CURRENCIES:
+        raise ValueError(f"Unknown currency: {code}")
+    return code
+
+
+# The currencies the app knows (every ISO 4217 currency in use): the user's own currency
+# (every amount is stored in it), and the currency of an expense paid abroad (converted on
+# the day it was paid).
+Currency = Annotated[str, BeforeValidator(lambda v: v.strip().upper() if isinstance(v, str) else v),
+                     AfterValidator(_known_currency)]
+CURRENCIES: tuple[str, ...] = ALL_CURRENCIES
+
+# The biggest amount: large enough for currencies with big numbers (IDR, VND, IRR)
+MAX_MONEY = 1_000_000_000_000
 
 
 # A category name: a built-in one ("Food") or one the user made ("Kids school").
@@ -65,7 +81,7 @@ class CategoryRead(BaseModel):
 
 
 class ExpenseBase(BaseModel):
-    amount: float = Field(gt=0, le=1_000_000)
+    amount: float = Field(gt=0, le=MAX_MONEY)
     category: CategoryName
     description: str = Field(min_length=1, max_length=100)
     spent_on: date
@@ -101,8 +117,8 @@ class TaggedExpense(ExpenseBase):
     # Paid in another currency: send the original amount and currency. The rate is looked up
     # for the day (or send your own, e.g. your bank's), and `amount` is worked out from them.
     original_currency: Currency | None = None
-    original_amount: float | None = Field(default=None, gt=0, le=100_000_000)
-    exchange_rate: float | None = Field(default=None, gt=0, le=1_000_000)
+    original_amount: float | None = Field(default=None, gt=0, le=MAX_MONEY)
+    exchange_rate: float | None = Field(default=None, gt=0, le=1_000_000_000)
 
     @model_validator(mode="after")
     def original_needs_both(self):
@@ -150,7 +166,7 @@ class RateRead(BaseModel):
 
 class SplitPart(BaseModel):
     category: CategoryName
-    amount: float = Field(gt=0, le=1_000_000)
+    amount: float = Field(gt=0, le=MAX_MONEY)
 
     @field_validator("amount")
     @classmethod
@@ -233,7 +249,7 @@ class TagRename(BaseModel):
 
 # ---------- Budget ----------
 class BudgetIn(BaseModel):
-    monthly_amount: float = Field(gt=0, le=10_000_000)
+    monthly_amount: float = Field(gt=0, le=MAX_MONEY)
 
 
 class BudgetOut(BaseModel):
@@ -257,7 +273,7 @@ class BudgetStatus(BaseModel):
 
 # ---------- Budget per category ----------
 class CategoryBudgetIn(BaseModel):
-    monthly_amount: float = Field(gt=0, le=10_000_000)
+    monthly_amount: float = Field(gt=0, le=MAX_MONEY)
 
 
 class CategoryBudgetOut(BaseModel):
@@ -311,9 +327,9 @@ class SubscriptionSuggestion(BaseModel):
 
 class LoanIn(BaseModel):
     name: str = Field(min_length=1, max_length=60)
-    balance: float = Field(gt=0, le=100_000_000)              # still owed
+    balance: float = Field(gt=0, le=MAX_MONEY)              # still owed
     annual_rate: float = Field(ge=0, le=100)                   # % a year, e.g. 7.5
-    monthly_payment: float = Field(gt=0, le=10_000_000)
+    monthly_payment: float = Field(gt=0, le=MAX_MONEY)
 
 
 class LoanRead(LoanIn):
@@ -473,7 +489,7 @@ class ExpensePage(BaseModel):
 
 # ---------- Income ----------
 class IncomeBase(BaseModel):
-    amount: float = Field(gt=0, le=10_000_000)
+    amount: float = Field(gt=0, le=MAX_MONEY)
     source: IncomeSource
     description: str = Field(default="", max_length=100)
     received_on: date
@@ -583,7 +599,7 @@ class GoalStatus(StrEnum):
 
 class GoalIn(BaseModel):
     name: str = Field(min_length=1, max_length=60)
-    target_amount: float = Field(gt=0, le=100_000_000)
+    target_amount: float = Field(gt=0, le=MAX_MONEY)
     target_date: date | None = None
 
     @field_validator("name")
@@ -596,7 +612,7 @@ class GoalIn(BaseModel):
 
 
 class GoalCreate(GoalIn):
-    starting_amount: float = Field(default=0, ge=0, le=100_000_000)   # already saved
+    starting_amount: float = Field(default=0, ge=0, le=MAX_MONEY)   # already saved
 
 
 class GoalRead(BaseModel):
@@ -614,7 +630,7 @@ class GoalRead(BaseModel):
 
 class ContributionIn(BaseModel):
     """Positive = add money, negative = take money out."""
-    amount: float = Field(ge=-100_000_000, le=100_000_000)
+    amount: float = Field(ge=-MAX_MONEY, le=MAX_MONEY)
     made_on: date = Field(default_factory=date.today)
 
     @field_validator("amount")
@@ -691,7 +707,7 @@ class AccountIn(BaseModel):
     name: str = Field(min_length=1, max_length=40)
     kind: AccountKind
     # Can be negative, e.g. a credit card that already has a bill to pay
-    opening_balance: float = Field(default=0, ge=-100_000_000, le=100_000_000)
+    opening_balance: float = Field(default=0, ge=-MAX_MONEY, le=MAX_MONEY)
 
     @field_validator("name")
     @classmethod
@@ -721,7 +737,7 @@ class AccountsOverview(BaseModel):
 class TransferIn(BaseModel):
     from_account_id: int
     to_account_id: int
-    amount: float = Field(gt=0, le=100_000_000)
+    amount: float = Field(gt=0, le=MAX_MONEY)
     made_on: date = Field(default_factory=date.today)
     note: str = Field(default="", max_length=100)
 
@@ -813,7 +829,7 @@ class JoinIn(BaseModel):
 class SharedExpenseIn(BaseModel):
     """paid_by_id: who paid (default: you). split_between: who shares it (default: everyone).
     The split is equal; cents are spread so the shares add up exactly."""
-    amount: float = Field(gt=0, le=1_000_000)
+    amount: float = Field(gt=0, le=MAX_MONEY)
     category: Category
     description: str = Field(min_length=1, max_length=100)
     spent_on: date = Field(default_factory=date.today)
@@ -852,7 +868,7 @@ class SharedExpenseRead(BaseModel):
 
 class SettlementIn(BaseModel):
     to_user_id: int
-    amount: float = Field(gt=0, le=10_000_000)
+    amount: float = Field(gt=0, le=MAX_MONEY)
     made_on: date = Field(default_factory=date.today)
 
     @field_validator("amount")
@@ -897,7 +913,7 @@ class BackupIncome(IncomeBase):
 
 
 class BackupRecurring(BaseModel):
-    amount: float = Field(gt=0, le=10_000_000)
+    amount: float = Field(gt=0, le=MAX_MONEY)
     category: CategoryName
     description: str = Field(min_length=1, max_length=100)
     account_id: int | None = None
@@ -934,7 +950,7 @@ class BackupFile(BaseModel):
     expenses: list[BackupExpense] = Field(default_factory=list, max_length=100_000)
     income: list[BackupIncome] = Field(default_factory=list, max_length=20_000)
     recurring: list[BackupRecurring] = Field(default_factory=list, max_length=200)
-    monthly_budget: float | None = Field(default=None, gt=0, le=10_000_000)
+    monthly_budget: float | None = Field(default=None, gt=0, le=MAX_MONEY)
     category_budgets: list[BackupCategoryBudget] = Field(default_factory=list, max_length=60)
     goals: list[BackupGoal] = Field(default_factory=list, max_length=50)
     loans: list[BackupLoan] = Field(default_factory=list, max_length=20)

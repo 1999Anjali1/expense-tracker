@@ -59,7 +59,7 @@ def user_for_key(db: Session, raw: str, now: datetime) -> User | None:
 def receive(db: Session, user: User, text: str, sender: str | None,
             now: datetime) -> tuple[SmsMessage, bool]:
     """Read the SMS and act on it. Returns (message, duplicate)."""
-    parsed = parse(text)
+    parsed = parse(text, home=user.currency)   # the user's currency settles "$", "Rs"…
     fingerprint = _fingerprint(parsed, text)
     old = db.scalar(select(SmsMessage).where(SmsMessage.user_id == user.id,
                                              SmsMessage.fingerprint == fingerprint))
@@ -79,8 +79,8 @@ def receive(db: Session, user: User, text: str, sender: str | None,
 
     if parsed.kind == "payment":
         _add_expense(db, user, message)
-    elif parsed.kind == "refund":
-        _add_refund(db, user, message)
+    elif parsed.kind in ("refund", "income"):
+        _add_income(db, user, message)
     elif parsed.kind == "withdrawal":
         _check(message, "ATM cash withdrawal: add it as an expense if you like")
     elif parsed.kind == "unclear":
@@ -117,13 +117,20 @@ def _add_expense(db: Session, user: User, message: SmsMessage,
     message.status, message.reason = "added", ""
 
 
-def _add_refund(db: Session, user: User, message: SmsMessage) -> None:
+def _add_income(db: Session, user: User, message: SmsMessage) -> None:
+    """A refund or money received (salary, a transfer from someone) becomes income."""
+    refund = message.kind == "refund"
     if message.amount is None or message.currency != user.currency:
-        _check(message, "Refund in another currency: add it yourself")
+        _check(message, ("Refund" if refund else "Money received")
+               + " in another currency: add it yourself")
         return
+    if refund:
+        description = f"Refund: {message.merchant}" if message.merchant else "Refund"
+    else:
+        description = f"From {message.merchant}" if message.merchant else "Money received"
     income = income_service.create_income(db, user.id, IncomeCreate(
         amount=message.amount, source=IncomeSource.OTHER,
-        description=f"Refund: {message.merchant}" if message.merchant else "Refund",
+        description=description[:100],
         received_on=message.paid_at.date() if message.paid_at else date.today()))
     message.income_id = income.id
     message.status, message.reason = "added", ""

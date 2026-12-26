@@ -122,7 +122,8 @@ export interface Summary {
   budget: BudgetStatus;
 }
 
-export type Currency = 'QAR' | 'AED' | 'SAR' | 'KWD' | 'BHD' | 'OMR' | 'INR' | 'USD' | 'EUR' | 'GBP';
+/** An ISO 4217 code: 'QAR', 'INR', 'KES'… (every currency in core/currencies.ts) */
+export type Currency = string;
 
 export interface User {
   id: number;
@@ -564,7 +565,7 @@ export interface SmsMessage {
   received_at: string;
   sender: string | null;
   text: string; // card number and balance hidden
-  kind: 'payment' | 'refund' | 'withdrawal' | 'ignored' | 'unclear';
+  kind: 'payment' | 'refund' | 'income' | 'withdrawal' | 'ignored' | 'unclear';
   status: SmsStatus;
   reason: string;
   amount: number | null;

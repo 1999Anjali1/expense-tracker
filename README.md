@@ -20,7 +20,13 @@ and **PostgreSQL**, with automated tests and CI/CD.
 - Your own categories (name, emoji icon, colour) next to the 6 built-in ones: rename, hide or delete
 - Dark mode: light, dark, or follow the device
 - Arabic (العربية) with a right-to-left layout, switched with one button and remembered per device
-- Bank SMS: payments from bank SMS (e.g. CBQ) become expenses by themselves, on iPhone and Android
+- Bank SMS from banks worldwide: payments become expenses and money received becomes income, on
+  iPhone and Android. One general reader (not one pattern per bank) understands every currency
+  code and sign (₹ $ € £ ₦ Ksh RM Rp R$ ر.س…), number styles (1,234.56 · 1.234,56 · 1,23,456),
+  and wording in English, Arabic, French, Spanish, Portuguese, Indonesian, Turkish and German;
+  tested with 47 real-format SMS from 28 countries (CBQ, QNB, Emirates NBD, Al Rajhi, HDFC, SBI,
+  ICICI UPI, M-Pesa, GTBank, Chase, Barclays, Maybank, Brazilian and Mexican banks…)
+- Every world currency (ISO 4217) as your own currency or for expenses paid abroad
 - Installable app (PWA) that works offline: saved data opens without network, and expenses added
   offline are sent by themselves when the network is back
 - Full backup: download all your data as one JSON file, and restore it

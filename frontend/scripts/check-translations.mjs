@@ -16,6 +16,7 @@ const DATA_KEYS = [
   'Empty message', 'One-time password', 'Declined or failed payment', 'Advertisement',
   'No amount in the message', 'Could not tell if this is a payment', 'No amount found',
   'ATM cash withdrawal: add it as an expense if you like', 'Refund in another currency: add it yourself',
+  'Money received in another currency: add it yourself', 'Card bill payment (money between your own accounts)',
   'Removed by you',
 ];
 

@@ -77,7 +77,7 @@
       @if (phone() === 'iphone') {
         <ol class="m-0 flex flex-col gap-2 ps-5 text-sm text-ink-2" role="tabpanel">
           <li>{{ 'Open the Shortcuts app → Automation → + → Message.' | t }}</li>
-          <li>{{ 'Message Contains: "used for" (in both debit and credit card payment SMS). Choose "Run Immediately", then Next.' | t }}</li>
+          <li>{{ 'Sender: your bank (e.g. CBQ, HDFCBK, MPESA). Choose "Run Immediately", then Next.' | t }}</li>
           <li>{{ 'New Blank Automation → add the action "Get Contents of URL".' | t }}</li>
           <li>{{ 'URL: the address above. Method: POST. Headers: X-SMS-Key = your key.' | t }}</li>
           <li>{{ 'Request Body: JSON, a Text field named "text" with the value Shortcut Input → Content.' | t }}</li>
@@ -86,14 +86,14 @@
       } @else {
         <ol class="m-0 flex flex-col gap-2 ps-5 text-sm text-ink-2" role="tabpanel">
           <li>{{ 'Install MacroDroid from Google Play and allow it to read SMS.' | t }}</li>
-          <li>{{ 'Add Macro → Trigger: SMS Received, content contains "used for".' | t }}</li>
+          <li>{{ 'Add Macro → Trigger: SMS Received, from the sender name of your bank (e.g. CBQ, HDFCBK, MPESA).' | t }}</li>
           <li>{{ 'Action: Web Interactions → HTTP Request. Method: POST. URL: the address above.' | t }}</li>
           <li>{{ 'Header: X-SMS-Key = your key. Body: plain text, the magic text [sms_message].' | t }}</li>
           <li>{{ 'Save. The next bank SMS appears here by itself.' | t }}</li>
         </ol>
       }
       <p class="mt-3 mb-0 text-xs text-muted">
-        {{ 'Only messages with these words are sent. The key can only add SMS: it cannot read your data. Unlink the phone any time.' | t }}
+        {{ 'Only messages from your bank are sent. The key can only add SMS: it cannot read your data. Unlink the phone any time.' | t }}
       </p>
     </div>
   </app-card>
@@ -162,6 +162,8 @@
               }
               @if (sms.kind === 'refund') {
                 <app-badge tone="ok">{{ 'Refund' | t }}</app-badge>
+              } @else if (sms.kind === 'income') {
+                <app-badge tone="ok">{{ 'Money received' | t }}</app-badge>
               }
             </div>
             <div class="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted">
@@ -179,8 +181,8 @@
           </div>
           <div class="flex items-center gap-2 max-sm:w-full max-sm:justify-between max-sm:ps-13">
           @if (sms.amount !== null) {
-            <span class="text-lg font-bold whitespace-nowrap tabular-nums" [class.text-ok]="sms.kind === 'refund'" dir="ltr">
-              {{ sms.kind === 'refund' ? '+' : '' }}{{ sms.currency }} {{ sms.amount.toFixed(2) }}
+            <span class="text-lg font-bold whitespace-nowrap tabular-nums" [class.text-ok]="moneyIn(sms)" dir="ltr">
+              {{ moneyIn(sms) ? '+' : '' }}{{ sms.currency }} {{ sms.amount.toFixed(2) }}
             </span>
           }
           <div class="flex items-center gap-0.5">

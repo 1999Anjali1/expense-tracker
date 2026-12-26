@@ -138,7 +138,7 @@ class Expense(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
-    amount: Mapped[float] = mapped_column(Numeric(10, 2, asdecimal=False))
+    amount: Mapped[float] = mapped_column(Numeric(18, 2, asdecimal=False))
     category: Mapped[str] = mapped_column(String(20))
     description: Mapped[str] = mapped_column(String(100))
     spent_on: Mapped[date] = mapped_column(Date, index=True)
@@ -148,7 +148,7 @@ class Expense(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     # Paid in another currency (e.g. INR 1,000 on a trip): the original amount and the rate.
     # `amount` above is always in the user's own currency, so every report keeps working.
-    original_amount: Mapped[float | None] = mapped_column(Numeric(12, 2, asdecimal=False),
+    original_amount: Mapped[float | None] = mapped_column(Numeric(18, 2, asdecimal=False),
                                                           nullable=True)
     original_currency: Mapped[str | None] = mapped_column(String(3), nullable=True)
     exchange_rate: Mapped[float | None] = mapped_column(Numeric(18, 8, asdecimal=False),
@@ -197,7 +197,7 @@ class Budget(Base):
     user_id: Mapped[int] = mapped_column(
         ForeignKey("users.id", ondelete="CASCADE"), unique=True
     )
-    monthly_amount: Mapped[float] = mapped_column(Numeric(10, 2, asdecimal=False))
+    monthly_amount: Mapped[float] = mapped_column(Numeric(18, 2, asdecimal=False))
 
 
 class Income(Base):
@@ -206,7 +206,7 @@ class Income(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
-    amount: Mapped[float] = mapped_column(Numeric(12, 2, asdecimal=False))
+    amount: Mapped[float] = mapped_column(Numeric(18, 2, asdecimal=False))
     source: Mapped[str] = mapped_column(String(20))
     description: Mapped[str] = mapped_column(String(100), default="")
     received_on: Mapped[date] = mapped_column(Date, index=True)
@@ -226,7 +226,7 @@ class CategoryBudget(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     category: Mapped[str] = mapped_column(String(20))
-    monthly_amount: Mapped[float] = mapped_column(Numeric(10, 2, asdecimal=False))
+    monthly_amount: Mapped[float] = mapped_column(Numeric(18, 2, asdecimal=False))
 
 
 class Loan(Base):
@@ -236,9 +236,9 @@ class Loan(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     name: Mapped[str] = mapped_column(String(60))
-    balance: Mapped[float] = mapped_column(Numeric(12, 2, asdecimal=False))       # still owed
+    balance: Mapped[float] = mapped_column(Numeric(18, 2, asdecimal=False))       # still owed
     annual_rate: Mapped[float] = mapped_column(Numeric(6, 3, asdecimal=False))   # % a year
-    monthly_payment: Mapped[float] = mapped_column(Numeric(12, 2, asdecimal=False))
+    monthly_payment: Mapped[float] = mapped_column(Numeric(18, 2, asdecimal=False))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
@@ -262,7 +262,7 @@ class RecurringExpense(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
-    amount: Mapped[float] = mapped_column(Numeric(10, 2, asdecimal=False))
+    amount: Mapped[float] = mapped_column(Numeric(18, 2, asdecimal=False))
     category: Mapped[str] = mapped_column(String(20))
     description: Mapped[str] = mapped_column(String(100))
     day_of_month: Mapped[int] = mapped_column(SmallInteger)   # 1-31 (short month: last day)
@@ -302,7 +302,7 @@ class SavingsGoal(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     name: Mapped[str] = mapped_column(String(60))
-    target_amount: Mapped[float] = mapped_column(Numeric(12, 2, asdecimal=False))
+    target_amount: Mapped[float] = mapped_column(Numeric(18, 2, asdecimal=False))
     target_date: Mapped[date | None] = mapped_column(Date, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
@@ -318,7 +318,7 @@ class GoalContribution(Base):
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     goal_id: Mapped[int] = mapped_column(ForeignKey("savings_goals.id", ondelete="CASCADE"),
                                          index=True)
-    amount: Mapped[float] = mapped_column(Numeric(12, 2, asdecimal=False))
+    amount: Mapped[float] = mapped_column(Numeric(18, 2, asdecimal=False))
     made_on: Mapped[date] = mapped_column(Date)
 
 
@@ -346,7 +346,7 @@ class Account(Base):
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     name: Mapped[str] = mapped_column(String(40))
     kind: Mapped[str] = mapped_column(String(20))
-    opening_balance: Mapped[float] = mapped_column(Numeric(12, 2, asdecimal=False), default=0)
+    opening_balance: Mapped[float] = mapped_column(Numeric(18, 2, asdecimal=False), default=0)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
@@ -361,7 +361,7 @@ class Transfer(Base):
         ForeignKey("accounts.id", ondelete="CASCADE"), index=True)
     to_account_id: Mapped[int] = mapped_column(
         ForeignKey("accounts.id", ondelete="CASCADE"), index=True)
-    amount: Mapped[float] = mapped_column(Numeric(12, 2, asdecimal=False))
+    amount: Mapped[float] = mapped_column(Numeric(18, 2, asdecimal=False))
     made_on: Mapped[date] = mapped_column(Date, index=True)
     note: Mapped[str] = mapped_column(String(100), default="")
 
@@ -417,7 +417,7 @@ class SharedExpense(Base):
         ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     created_by_id: Mapped[int | None] = mapped_column(
         ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
-    amount: Mapped[float] = mapped_column(Numeric(10, 2, asdecimal=False))
+    amount: Mapped[float] = mapped_column(Numeric(18, 2, asdecimal=False))
     category: Mapped[str] = mapped_column(String(20))
     description: Mapped[str] = mapped_column(String(100))
     spent_on: Mapped[date] = mapped_column(Date, index=True)
@@ -432,7 +432,7 @@ class SharedExpenseShare(Base):
         ForeignKey("shared_expenses.id", ondelete="CASCADE"), index=True)
     user_id: Mapped[int | None] = mapped_column(
         ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
-    amount: Mapped[float] = mapped_column(Numeric(10, 2, asdecimal=False))
+    amount: Mapped[float] = mapped_column(Numeric(18, 2, asdecimal=False))
 
 
 class Settlement(Base):
@@ -446,7 +446,7 @@ class Settlement(Base):
         ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     to_user_id: Mapped[int | None] = mapped_column(
         ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
-    amount: Mapped[float] = mapped_column(Numeric(10, 2, asdecimal=False))
+    amount: Mapped[float] = mapped_column(Numeric(18, 2, asdecimal=False))
     made_on: Mapped[date] = mapped_column(Date)
 
 
@@ -497,7 +497,7 @@ class SmsMessage(Base):
     kind: Mapped[str] = mapped_column(String(12))
     status: Mapped[str] = mapped_column(String(10), index=True)  # added, check, ignored, removed
     reason: Mapped[str] = mapped_column(String(120), default="")
-    amount: Mapped[float | None] = mapped_column(Numeric(12, 2, asdecimal=False), nullable=True)
+    amount: Mapped[float | None] = mapped_column(Numeric(18, 2, asdecimal=False), nullable=True)
     currency: Mapped[str | None] = mapped_column(String(3), nullable=True)
     merchant: Mapped[str | None] = mapped_column(String(100), nullable=True)
     card_last4: Mapped[str | None] = mapped_column(String(4), nullable=True)

@@ -402,8 +402,8 @@ export const AR: Record<string, string> = {
   'Unlink the phone': 'فك ربط الهاتف',
   'Your phone': 'هاتفك',
   'Open the Shortcuts app → Automation → + → Message.': 'افتح تطبيق الاختصارات ← الأتمتة ← + ← الرسائل.',
-  'Message Contains: "used for" (in both debit and credit card payment SMS). Choose "Run Immediately", then Next.':
-    'الرسالة تحتوي على: "used for" (في رسائل الدفع ببطاقة الخصم والبطاقة الائتمانية). اختر "التشغيل فوراً"، ثم التالي.',
+  'Sender: your bank (e.g. CBQ, HDFCBK, MPESA). Choose "Run Immediately", then Next.':
+    'المرسل: بنكك (مثل CBQ أو HDFCBK أو MPESA). اختر "التشغيل فوراً"، ثم التالي.',
   'New Blank Automation → add the action "Get Contents of URL".': 'أتمتة فارغة جديدة ← أضف الإجراء "الحصول على محتويات URL".',
   'URL: the address above. Method: POST. Headers: X-SMS-Key = your key.':
     'URL: العنوان أعلاه. الطريقة: POST. الترويسات: X-SMS-Key = مفتاحك.',
@@ -411,15 +411,15 @@ export const AR: Record<string, string> = {
     'نص الطلب: JSON، حقل نصي باسم "text" قيمته مدخل الاختصار ← المحتوى.',
   'Done. The next bank SMS appears here by itself.': 'تم. ستظهر رسالة البنك القادمة هنا تلقائياً.',
   'Install MacroDroid from Google Play and allow it to read SMS.': 'ثبّت MacroDroid من Google Play واسمح له بقراءة الرسائل.',
-  'Add Macro → Trigger: SMS Received, content contains "used for".':
-    'إضافة ماكرو ← المشغّل: استلام رسالة، يحتوي النص على "used for".',
+  'Add Macro → Trigger: SMS Received, from the sender name of your bank (e.g. CBQ, HDFCBK, MPESA).':
+    'إضافة ماكرو ← المشغّل: استلام رسالة من اسم المرسل الخاص ببنكك (مثل CBQ أو HDFCBK أو MPESA).',
   'Action: Web Interactions → HTTP Request. Method: POST. URL: the address above.':
     'الإجراء: تفاعلات الويب ← طلب HTTP. الطريقة: POST. URL: العنوان أعلاه.',
   'Header: X-SMS-Key = your key. Body: plain text, the magic text [sms_message].':
     'الترويسة: X-SMS-Key = مفتاحك. النص: نص عادي، النص السحري [sms_message].',
   'Save. The next bank SMS appears here by itself.': 'احفظ. ستظهر رسالة البنك القادمة هنا تلقائياً.',
-  'Only messages with these words are sent. The key can only add SMS: it cannot read your data. Unlink the phone any time.':
-    'لا تُرسل إلا الرسائل التي تحتوي على هذه الكلمات. المفتاح يضيف الرسائل فقط ولا يمكنه قراءة بياناتك. يمكنك فك ربط الهاتف في أي وقت.',
+  'Only messages from your bank are sent. The key can only add SMS: it cannot read your data. Unlink the phone any time.':
+    'لا تُرسل إلا الرسائل الواردة من بنكك. المفتاح يضيف الرسائل فقط ولا يمكنه قراءة بياناتك. يمكنك فك ربط الهاتف في أي وقت.',
   'Paste a bank SMS': 'الصق رسالة من البنك',
   'No phone set up, or an older SMS? Paste it here.': 'لم تربط هاتفاً، أو لديك رسالة قديمة؟ الصقها هنا.',
   'SMS text': 'نص الرسالة',
@@ -508,4 +508,8 @@ export const AR: Record<string, string> = {
   // Delete with Undo
   'Delete "{name}" and its receipt?': 'حذف "{name}" مع إيصاله؟',
   '"{name}" is back.': 'عاد "{name}".',
+  // Bank SMS from anywhere
+  'Money received': 'مبلغ مستلم',
+  'Money received in another currency: add it yourself': 'مبلغ مستلم بعملة أخرى: أضفه بنفسك',
+  'Card bill payment (money between your own accounts)': 'سداد بطاقة (تحويل بين حساباتك)',
 };
