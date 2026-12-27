@@ -244,3 +244,27 @@ def test_a_date_without_a_year_is_the_last_one_that_passed():
 ])
 def test_world_shops_get_a_category(merchant, category):
     assert guess_category(merchant) == category
+
+
+# ---------- Credited and debited ----------
+
+@pytest.mark.parametrize(("text", "kind", "amount", "merchant"), [
+    ("Rs.500.00 debited from A/c XX1234 on 26-Dec-26 at SWIGGY. Avl Bal Rs.9,500",
+     "payment", 500.0, "Swiggy"),
+    ("Rs.50,000.00 credited to a/c XX1234 on 26-Dec-26 by NEFT from ACME CORP. Avl Bal Rs.59,500",
+     "income", 50000.0, "Acme"),
+    # Both words: what happened to YOUR account decides
+    ("INR 2,000.00 debited from A/c XX1234 and credited to RAVI KUMAR on 26-12-26. UPI Ref 1234",
+     "payment", 2000.0, "Ravi Kumar"),
+    ("Rs 500 credited to a/c XX1234 by UPI from RAVI on 26-12-26. Not you? Report as debit fraud",
+     "income", 500.0, "Ravi"),
+    ("Your Debit Card account XX1234 is credited with INR 1,000.00 on 26/12/2026",
+     "income", 1000.0, None),                      # "Debit Card" is the card's name, not a debit
+    ("Refund of Rs 299.00 from AMAZON credited to your card XX1234 on 26-12-26",
+     "refund", 299.0, "Amazon"),
+    ("Reversal of INR 150.00 credited to A/c XX1234 for failed txn on 26-12-26",
+     "refund", 150.0, None),                       # money back, even though it says "failed"
+])
+def test_credited_and_debited(text, kind, amount, merchant):
+    sms = parse(text, home="INR", today=TODAY)
+    assert (sms.kind, sms.amount, sms.merchant) == (kind, amount, merchant)

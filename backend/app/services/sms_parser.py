@@ -148,7 +148,8 @@ _SHOP_LABEL = re.compile(
 _STOP = (r"(?=\s+(?:on|at|dated|date|ref|reference|using|with|via|for|has|have|was|is|thru|"
          r"through|by|from|le|el|em|no|na|pada|tarihinde|am|um|في|بتاريخ|بمبلغ|الساعة|يوم|"
          r"txn|upi|imps|neft|rrn|avl|bal|balance|new|transaction|not you|call|refno|ref\.?no|"
-         r"por|pour|par|con|com|avec|mit|ile|sebesar|senilai|valor|el|la|ET|EST|PST|GMT)\b|"
+         r"por|pour|par|con|com|avec|mit|ile|sebesar|senilai|valor|el|la|ET|EST|PST|GMT|"
+         r"credited|debited|deducted|to your)\b|"
          r"[,;|،\n]|\.(?=\s|$)|\s+\d{1,2}[-/:.]\d|\s+\+?\d{7,}|\s+0\d{2,}\*|$)")
 _SHOP_AFTER = re.compile(
     r"(?<!\w)(?:at|@|paid to|sent to|transferred to|transfer to|payment to|to|from|with|"
@@ -207,7 +208,9 @@ def parse(text: str, home: str | None = None, today: date | None = None) -> Pars
         return ParsedSms("ignored", reason="Empty message")
     if _OTP.search(flat):
         return ParsedSms("ignored", reason="One-time password")
-    if _FAILED.search(flat):
+    # "Reversal of INR 150 credited for failed txn" is money back, not a failed payment
+    money_back = _REFUND.search(flat) and _INCOME.search(flat)
+    if _FAILED.search(flat) and not money_back:
         return ParsedSms("ignored", reason="Declined or failed payment")
     if _CARD_BILL.search(flat):
         return ParsedSms("ignored", reason="Card bill payment (money between your own accounts)")
