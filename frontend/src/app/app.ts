@@ -1,6 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink, RouterOutlet } from '@angular/router';
 
+import { DemoNotice } from './components/demo-notice/demo-notice';
 import { OfflineBanner } from './components/offline-banner/offline-banner';
 // Directly, not from 'shared/ui': the barrel would put every UI component (and Angular forms)
 // in the first download (-68 kB)
@@ -12,7 +13,7 @@ import { TranslatePipe } from './core/i18n/translate.pipe';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterLink, RouterOutlet, TranslatePipe, OfflineBanner, ConfirmDialog],
+  imports: [RouterLink, RouterOutlet, TranslatePipe, OfflineBanner, DemoNotice, ConfirmDialog],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })

@@ -516,4 +516,7 @@ export const AR: Record<string, string> = {
   'A year of invented expenses, new every day. No account needed.': 'سنة من المصروفات الوهمية تتجدد كل يوم. لا تحتاج إلى حساب.',
   'Open the demo': 'افتح التجربة',
   'As the partner': 'بحساب الشريك',
+  // Demo notice
+  'You are in the demo. Everyone can see this data, and it starts again every day.': 'أنت في النسخة التجريبية. هذه البيانات يراها الجميع وتبدأ من جديد كل يوم.',
+  'Create your own account': 'أنشئ حسابك الخاص',
 };

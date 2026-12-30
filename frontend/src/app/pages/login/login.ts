@@ -4,6 +4,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { errorMessage } from '../../core/api-error';
 import { AuthService } from '../../core/auth.service';
+import { DEMO } from '../../core/demo';
 import { safeReturnUrl } from '../../core/return-url';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { I18nService } from '../../core/i18n/i18n.service';
@@ -17,6 +18,7 @@ import { ButtonDirective } from '../../shared/ui/button';
 })
 export class LoginPage {
   protected readonly i18n = inject(I18nService);
+  protected readonly demo = DEMO;
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
@@ -57,7 +59,7 @@ export class LoginPage {
 
   /** The demo logins are public: everybody who tries the app shares them. */
   tryDemo(email: string): void {
-    this.form.setValue({ email, password: 'demo12345' });
+    this.form.setValue({ email, password: DEMO.password });
     this.submit();
   }
 

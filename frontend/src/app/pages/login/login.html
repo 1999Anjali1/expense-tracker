@@ -53,10 +53,10 @@
     <h2>{{ 'Try the demo' | t }}</h2>
     <p class="muted">{{ 'A year of invented expenses, new every day. No account needed.' | t }}</p>
     <div class="demo-buttons">
-      <button appButton variant="secondary" type="button" [disabled]="loading()" (click)="tryDemo('demo@example.com')">
+      <button appButton variant="secondary" type="button" [disabled]="loading()" (click)="tryDemo(demo.owner)">
         {{ 'Open the demo' | t }}
       </button>
-      <button appButton variant="secondary" type="button" [disabled]="loading()" (click)="tryDemo('partner@example.com')">
+      <button appButton variant="secondary" type="button" [disabled]="loading()" (click)="tryDemo(demo.partner)">
         {{ 'As the partner' | t }}
       </button>
     </div>

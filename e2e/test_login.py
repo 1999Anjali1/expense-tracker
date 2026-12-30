@@ -79,8 +79,22 @@ def test_the_page_may_only_run_its_own_code(page: Page):
     expect(page).to_have_url("/dashboard")
     for path in ("/dashboard", "/reports", "/settings", "/sms"):
         page.goto(path)
-        expect(page.get_by_role("button", name="Log out")).to_be_visible()
+        expect(page.get_by_role("button", name="Log out", exact=True)).to_be_visible()
     assert problems == []
     page.evaluate("""() => { const s = document.createElement('script');
                              s.textContent = 'window.injected = true'; document.body.append(s); }""")
     assert page.evaluate("window.injected") is None
+
+
+def test_the_demo_says_that_it_is_shared(page: Page, new_user: Callable[[], str]):
+    notice = page.get_by_text("You are in the demo.")
+    log_in(page, *DEMO)
+    expect(page).to_have_url("/dashboard")
+    expect(notice).to_be_visible()
+    page.get_by_role("button", name="Create your own account").click()
+    expect(page).to_have_url("/register")
+    expect(notice).to_be_hidden()
+    log_in(page, new_user())                         # a real account: empty, and no notice
+    expect(page).to_have_url("/dashboard")
+    expect(page.get_by_text("No expenses this month.").first).to_be_visible()
+    expect(notice).to_be_hidden()
