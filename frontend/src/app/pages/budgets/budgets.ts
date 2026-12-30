@@ -8,6 +8,7 @@ import { CategoryService } from '../../core/category.service';
 import { BudgetLevel, Category, CategoryBudgetStatus } from '../../core/models';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { I18nService } from '../../core/i18n/i18n.service';
+import { PageHeader, TextField } from '../../shared/ui';
 
 function currentMonth(): string {
   const now = new Date();
@@ -24,7 +25,7 @@ const LEVEL_TEXT: Record<BudgetLevel, string> = {
 
 @Component({
   selector: 'app-budgets',
-  imports: [FormsModule, MoneyPipe, TranslatePipe],
+  imports: [PageHeader, TextField, FormsModule, MoneyPipe, TranslatePipe],
   templateUrl: './budgets.html',
   styleUrl: './budgets.css',
 })

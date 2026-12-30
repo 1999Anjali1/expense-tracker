@@ -1,14 +1,7 @@
-<div class="heading">
-  <h2>{{ 'Budgets per category' | t }}</h2>
-  <label class="month">
-    {{ 'Month' | t }}
-    <input type="month" [ngModel]="month()" (ngModelChange)="changeMonth($event)" />
-  </label>
-</div>
-
-<p class="muted intro">
-  {{ 'Set a monthly limit for each category. The bar shows how much of it is used this month.' | t }}
-</p>
+<app-page-header [heading]="'Budgets per category' | t"
+                 [text]="'Set a monthly limit for each category. The bar shows how much of it is used this month.' | t">
+  <app-text-field class="w-44" type="month" [aria-label]="'Month' | t" [ngModel]="month()" (ngModelChange)="changeMonth($event)" />
+</app-page-header>
 
 <div class="summary">
   <span>{{ '{count} of {total} categories have a limit' | t: { count: limitsSet(), total: rows().length } }}</span>

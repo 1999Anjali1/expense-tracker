@@ -9,6 +9,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
@@ -17,7 +18,7 @@ from app import observability
 from app.config import settings
 from app.dependencies import DbSession
 from app.frontend import STATIC_DIR, SinglePageApp
-from app.jobs import recurring_loop
+from app.jobs import recurring_loop, renew_demo
 from app.routers import (
     accounts,
     auth,
@@ -41,11 +42,15 @@ from app.routers import (
     summary,
     tags,
 )
+from app.security_headers import SecurityHeadersMiddleware
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
-    """Start the recurring-expense job with the server, and stop it when the server stops."""
+    """Before the first request: check the settings and renew the demo. While the server runs:
+    the recurring-expense job."""
+    settings.check_for_production()
+    await run_in_threadpool(renew_demo)
     task = None
     if settings.recurring_check_hours > 0:
         task = asyncio.create_task(recurring_loop(settings.recurring_check_hours))
@@ -68,6 +73,7 @@ app.add_middleware(
     allow_headers=["*"],
     expose_headers=["X-Request-ID"],
 )
+app.add_middleware(SecurityHeadersMiddleware, index=STATIC_DIR / "index.html")
 observability.install(app)      # added last = runs first: every request gets an ID
 
 app.include_router(auth.router)

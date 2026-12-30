@@ -10,6 +10,7 @@ import { ExpenseService } from '../../core/expense.service';
 import { ImportService } from '../../core/import.service';
 import { Category, CategorySource, ColumnMapping, ImportPreview, ImportRow } from '../../core/models';
 import { MoneyPipe } from '../../core/money.pipe';
+import { PageHeader } from '../../shared/ui';
 
 /** One row on screen: the server's suggestion plus what the user changed. */
 interface EditableRow extends ImportRow {
@@ -38,7 +39,7 @@ const SOURCE_TEXT: Record<CategorySource, string> = {
 
 @Component({
   selector: 'app-import',
-  imports: [DatePipe, FormsModule, MoneyPipe, RouterLink],
+  imports: [PageHeader, DatePipe, FormsModule, MoneyPipe, RouterLink],
   templateUrl: './import.html',
   styleUrl: './import.css',
 })

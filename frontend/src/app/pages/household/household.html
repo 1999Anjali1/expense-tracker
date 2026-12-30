@@ -1,11 +1,8 @@
 @if (loading()) {
   <p class="muted">Loading…</p>
 } @else if (!household()) {
-  <h2 class="title">Shared household</h2>
-  <p class="muted intro">
-    Share costs like rent and groceries with your partner or flatmates. You see who paid what and who owes whom.
-    Your own expenses, income and accounts stay private.
-  </p>
+  <app-page-header heading="Shared household"
+                   text="Share costs like rent and groceries. You see who paid what and who owes whom. Your own expenses, income and accounts stay private." />
   @if (error()) { <p class="error banner">{{ error() }}</p> }
   <section class="card narrow">
     <h3>Create a household</h3>
@@ -17,13 +14,9 @@
   </section>
 } @else {
   @let h = household()!;
-  <div class="heading">
-    <div>
-      <h2 class="title">{{ h.name }}</h2>
-      <span class="chip role">{{ h.my_role === 'owner' ? 'You are the owner' : 'Member' }}</span>
-    </div>
-    <label class="month">Month <input type="month" [ngModel]="month()" (ngModelChange)="changeMonth($event)" /></label>
-  </div>
+  <app-page-header [heading]="h.name" [text]="h.my_role === 'owner' ? 'You are the owner' : 'Member'">
+    <app-text-field class="w-44" type="month" aria-label="Month" [ngModel]="month()" (ngModelChange)="changeMonth($event)" />
+  </app-page-header>
 
   @if (message()) { <p class="ok-message">{{ message() }}</p> }
   @if (error()) { <p class="error banner">{{ error() }}</p> }
@@ -52,7 +45,7 @@
           }
         </div>
       } @empty {
-        <p class="muted">Everyone is settled up. 🎉</p>
+        <p class="muted">Everyone is settled up.</p>
       }
     </section>
 

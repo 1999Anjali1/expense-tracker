@@ -8,6 +8,8 @@ import { MoneyPipe } from '../../core/money.pipe';
 import { ExpenseService } from '../../core/expense.service';
 import { Category, Recurring, RecurringInput, SubscriptionSuggestion } from '../../core/models';
 import { RecurringService, ordinal } from '../../core/recurring.service';
+import { PageHeader, ButtonDirective } from '../../shared/ui';
+import { DayPipe } from '../../core/day.pipe';
 
 function today(): string {
   const now = new Date();
@@ -16,11 +18,12 @@ function today(): string {
 
 @Component({
   selector: 'app-recurring',
-  imports: [MoneyPipe, ReactiveFormsModule],
+  imports: [DayPipe, PageHeader, ButtonDirective, MoneyPipe, ReactiveFormsModule],
   templateUrl: './recurring.html',
   styleUrl: './recurring.css',
 })
 export class RecurringPage implements OnInit {
+  private readonly day = new DayPipe();
   private readonly api = inject(RecurringService);
   protected readonly accounts = inject(AccountService);
   private readonly expenses = inject(ExpenseService);
@@ -47,7 +50,7 @@ export class RecurringPage implements OnInit {
   protected readonly activeCount = computed(() => this.items().filter((item) => item.active).length);
 
   protected readonly form = inject(FormBuilder).nonNullable.group({
-    amount: [0, [Validators.required, Validators.min(0.01)]],
+    amount: [null as number | null, [Validators.required, Validators.min(0.01)]],
     category: ['Bills' as Category, Validators.required],
     description: ['', [Validators.required, Validators.maxLength(100)]],
     spent_on: [today(), Validators.required],
@@ -90,7 +93,7 @@ export class RecurringPage implements OnInit {
 
   cancelEdit(): void {
     this.editing.set(null);
-    this.form.reset({ amount: 0, category: 'Bills', description: '', spent_on: today(), account_id: null });
+    this.form.reset({ amount: null, category: 'Bills', description: '', spent_on: today(), account_id: null });
   }
 
   save(): void {
@@ -99,7 +102,7 @@ export class RecurringPage implements OnInit {
       return;
     }
     const editing = this.editing();
-    const data: RecurringInput = { ...this.form.getRawValue(), active: editing?.active ?? true };
+    const data = { ...this.form.getRawValue(), active: editing?.active ?? true } as RecurringInput;
     const request = editing ? this.api.update(editing.id, data) : this.api.create(data);
     this.saving.set(true);
     request.subscribe({
@@ -110,7 +113,7 @@ export class RecurringPage implements OnInit {
             ? 'Changes saved.'
             : added
               ? 'Added. The expenses that were already due (up to today) were created.'
-              : `Added. The first expense will be created on ${saved.next_due}.`,
+              : `Added. The first expense will be created on ${this.day.transform(saved.next_due)}.`,
         );
         this.saving.set(false);
         this.cancelEdit();

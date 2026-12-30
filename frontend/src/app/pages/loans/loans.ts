@@ -8,8 +8,9 @@ import { errorMessage } from '../../core/api-error';
 import { AuthService } from '../../core/auth.service';
 import { payoffChartConfig } from '../../core/charts';
 import { LoanService } from '../../core/loan.service';
-import { Loan, LoanPlan, PayoffStrategy, StrategyResult } from '../../core/models';
+import { Loan, LoanPlan, PayoffStrategy, StrategyResult, LoanInput } from '../../core/models';
 import { MoneyPipe } from '../../core/money.pipe';
+import { PageHeader } from '../../shared/ui';
 
 const NAMES: Record<PayoffStrategy, string> = {
   minimum: 'Only the monthly payments',
@@ -37,7 +38,7 @@ export function duration(months: number | null): string {
 
 @Component({
   selector: 'app-loans',
-  imports: [ChartView, FormsModule, MoneyPipe, ReactiveFormsModule],
+  imports: [PageHeader, ChartView, FormsModule, MoneyPipe, ReactiveFormsModule],
   templateUrl: './loans.html',
   styleUrl: './loans.css',
 })
@@ -57,9 +58,9 @@ export class LoansPage implements OnInit {
 
   protected readonly form = inject(FormBuilder).nonNullable.group({
     name: ['', [Validators.required, Validators.maxLength(60)]],
-    balance: [0, [Validators.required, Validators.min(0.01)]],
-    annual_rate: [0, [Validators.required, Validators.min(0), Validators.max(100)]],
-    monthly_payment: [0, [Validators.required, Validators.min(0.01)]],
+    balance: [null as number | null, [Validators.required, Validators.min(0.01)]],
+    annual_rate: [null as number | null, [Validators.required, Validators.min(0), Validators.max(100)]],
+    monthly_payment: [null as number | null, [Validators.required, Validators.min(0.01)]],
   });
 
   protected readonly best = computed<StrategyResult | null>(() => {
@@ -115,7 +116,8 @@ export class LoansPage implements OnInit {
       return;
     }
     const editing = this.editing();
-    const data = this.form.getRawValue();
+    // Validation above made sure the amounts are filled in
+    const data = this.form.getRawValue() as LoanInput;
     const request = editing ? this.api.update(editing.id, data) : this.api.create(data);
     request.subscribe({
       next: (loan) => {
@@ -135,7 +137,7 @@ export class LoansPage implements OnInit {
 
   cancel(): void {
     this.editing.set(null);
-    this.form.reset({ name: '', balance: 0, annual_rate: 0, monthly_payment: 0 });
+    this.form.reset({ name: '', balance: null, annual_rate: null, monthly_payment: null });
   }
 
   remove(loan: Loan): void {

@@ -160,3 +160,16 @@
   the database (503 if it does not answer).
 - **Dev proxy:** `ng serve` forwards `/api` to the backend (`proxy.conf.json`), so the app and
   API share one origin in development too, exactly like production.
+- **Demo data:** `app/seed.py` makes two demo users with a year of invented spending up to today.
+  When the server starts, demo users made before today are deleted and made again, so the
+  dashboard is never empty in a new month and visitors do not see each other's changes. Real users
+  are never touched, and a copy of the app where nobody ran the script has no demo users. The tests
+  check the first day of a year, a leap day and the end of a month.
+- **Security headers:** `security_headers.py` adds a Content-Security-Policy and other headers to
+  every answer. The one inline script in `index.html` is allowed by its hash, calculated from the
+  built file when the server starts. Angular's inlined critical CSS is off, because it needs an
+  inline event handler that the policy would have to allow.
+- **Unknown emails take as long as wrong passwords:** the password check also runs when no such
+  account exists, so the response time does not reveal who has one.
+- **Fixed package versions:** `requirements.in` lists what the app uses, and `requirements.txt` is
+  generated from it with exact versions, so a build today and a build next month are the same.

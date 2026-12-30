@@ -4,6 +4,8 @@ from typing import Literal
 from pydantic import AliasChoices, Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+DEV_SECRET_KEY = "dev-only-secret-key-change-me-in-production-0123456789"
+
 
 class Settings(BaseSettings):
     app_name: str = "Expense Tracker API"
@@ -11,7 +13,7 @@ class Settings(BaseSettings):
     cors_origins: list[str] = ["http://localhost:4200"]   # the Angular dev server
 
     # Used to sign login tokens. MUST be changed in production (set SECRET_KEY).
-    secret_key: str = "dev-only-secret-key-change-me-in-production-0123456789"
+    secret_key: str = DEV_SECRET_KEY
     # Short-lived access token (sent as "Authorization: Bearer ...", kept only in memory)
     access_token_expire_minutes: int = 15
     # Long-lived refresh token (httpOnly cookie, rotated on every use)
@@ -74,6 +76,13 @@ class Settings(BaseSettings):
             if url.startswith(prefix):
                 return "postgresql+psycopg://" + url[len(prefix):]
         return url
+
+    def check_for_production(self) -> None:
+        """Refuse to start with a secret key that anyone can read on GitHub: with it, a stranger
+        could sign a login token for any user. SQLite means a developer's own computer."""
+        weak = self.secret_key in (DEV_SECRET_KEY, "change-me") or len(self.secret_key) < 32
+        if weak and not self.database_url.startswith("sqlite"):
+            raise RuntimeError("Set SECRET_KEY to a random value of at least 32 characters")
 
 
 settings = Settings()

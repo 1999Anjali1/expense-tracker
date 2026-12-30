@@ -7,10 +7,11 @@ import { AuthService } from '../../core/auth.service';
 import { safeReturnUrl } from '../../core/return-url';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { I18nService } from '../../core/i18n/i18n.service';
+import { ButtonDirective } from '../../shared/ui/button';
 
 @Component({
   selector: 'app-login',
-  imports: [FormsModule, ReactiveFormsModule, RouterLink, TranslatePipe],
+  imports: [ButtonDirective, FormsModule, ReactiveFormsModule, RouterLink, TranslatePipe],
   templateUrl: './login.html',
   styleUrl: '../auth-page.css',
 })
@@ -52,6 +53,12 @@ export class LoginPage {
         this.loading.set(false);
       },
     });
+  }
+
+  /** The demo logins are public: everybody who tries the app shares them. */
+  tryDemo(email: string): void {
+    this.form.setValue({ email, password: 'demo12345' });
+    this.submit();
   }
 
   submitCode(): void {

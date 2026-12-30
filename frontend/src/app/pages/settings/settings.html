@@ -1,4 +1,4 @@
-<h2 class="title">{{ 'Settings' | t }}</h2>
+<app-page-header [heading]="'Settings' | t" />
 
 <!-- Account -->
 <section class="card">
@@ -37,7 +37,7 @@
       </label>
     }
   </div>
-  <p class="muted language-label">{{ 'Language' | t }} · Language</p>
+  <p class="muted language-label">{{ i18n.rtl() ? 'اللغة · Language' : 'Language' }}</p>
   <div class="themes" role="radiogroup" [attr.aria-label]="'Language' | t">
     <label class="check">
       <input type="radio" name="lang" value="en" [checked]="i18n.lang() === 'en'" (change)="i18n.set('en')" />

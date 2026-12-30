@@ -8,6 +8,7 @@ import { MoneyPipe } from '../../core/money.pipe';
 import { ReportService } from '../../core/report.service';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { I18nService } from '../../core/i18n/i18n.service';
+import { PageHeader } from '../../shared/ui';
 
 
 function thisMonth(): string {
@@ -35,7 +36,7 @@ interface Cell {
 
 @Component({
   selector: 'app-calendar',
-  imports: [MoneyPipe, TranslatePipe],
+  imports: [PageHeader, MoneyPipe, TranslatePipe],
   templateUrl: './calendar.html',
   styleUrl: './calendar.css',
 })

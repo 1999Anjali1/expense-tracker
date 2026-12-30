@@ -1,25 +1,22 @@
-<div class="mb-5 flex flex-wrap items-center justify-between gap-3">
-  <h2 class="m-0 text-[26px] font-extrabold tracking-tight text-ink">{{ 'Expenses' | t }}</h2>
-  <div class="flex flex-wrap gap-2">
-    <!-- A label around a hidden file input: the whole button opens the camera / file picker -->
-    <label class="relative inline-flex cursor-pointer items-center gap-2 overflow-hidden rounded-lg border border-transparent
-                  bg-[var(--green-button)] px-4 py-2.5 text-sm font-semibold text-white transition hover:brightness-110
-                  focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent"
-           [class.opacity-60]="scanning()" [class.cursor-wait]="scanning()">
-      <svg lucideCamera [size]="17" aria-hidden="true"></svg>
-      {{ (scanning() ? 'Reading the receipt…' : 'Scan a receipt') | t }}
-      <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" (change)="scanReceipt($event)"
-             [disabled]="scanning()" [attr.aria-label]="'Scan a receipt' | t"
-             class="absolute inset-0 cursor-pointer opacity-0" />
-    </label>
-    <button appButton variant="secondary" type="button" (click)="openSplit()">
-      <svg lucideScissors [size]="17" aria-hidden="true"></svg> {{ 'Split a receipt' | t }}
-    </button>
-    <button appButton type="button" (click)="openAdd()">
-      <svg lucidePlus [size]="17" aria-hidden="true"></svg> {{ 'Add expense' | t }}
-    </button>
-  </div>
-</div>
+<app-page-header [heading]="'Expenses' | t">
+  <!-- A label around a hidden file input: the whole button opens the camera / file picker -->
+  <label class="relative inline-flex cursor-pointer items-center gap-2 overflow-hidden rounded-lg border border-transparent
+                bg-[var(--green-button)] px-4 py-2.5 text-sm font-semibold text-white transition hover:brightness-110
+                focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent"
+         [class.opacity-60]="scanning()" [class.cursor-wait]="scanning()">
+    <svg lucideCamera [size]="17" aria-hidden="true"></svg>
+    {{ (scanning() ? 'Reading the receipt…' : 'Scan a receipt') | t }}
+    <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" (change)="scanReceipt($event)"
+           [disabled]="scanning()" [attr.aria-label]="'Scan a receipt' | t"
+           class="absolute inset-0 cursor-pointer opacity-0" />
+  </label>
+  <button appButton variant="secondary" type="button" (click)="openSplit()">
+    <svg lucideScissors [size]="17" aria-hidden="true"></svg> {{ 'Split a receipt' | t }}
+  </button>
+  <button appButton type="button" (click)="openAdd()">
+    <svg lucidePlus [size]="17" aria-hidden="true"></svg> {{ 'Add expense' | t }}
+  </button>
+</app-page-header>
 
 <!-- Filters -->
 <app-card class="mb-5">

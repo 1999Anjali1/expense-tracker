@@ -8,6 +8,7 @@ import { AuthService } from '../../core/auth.service';
 import { shortMonth, trendChartConfig } from '../../core/charts';
 import { MonthComparison, YearReport } from '../../core/models';
 import { ReportService, changeLabel, downloadBlob } from '../../core/report.service';
+import { PageHeader } from '../../shared/ui';
 
 function localDate(date: Date): string {
   return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
@@ -19,7 +20,7 @@ function currentMonth(): string {
 
 @Component({
   selector: 'app-reports',
-  imports: [MoneyPipe, FormsModule, ChartView],
+  imports: [PageHeader, MoneyPipe, FormsModule, ChartView],
   templateUrl: './reports.html',
   styleUrl: './reports.css',
 })

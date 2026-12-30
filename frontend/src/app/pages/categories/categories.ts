@@ -7,6 +7,7 @@ import { CategoryService } from '../../core/category.service';
 import { CategoryInfo, TagSummary } from '../../core/models';
 import { MoneyPipe } from '../../core/money.pipe';
 import { TagService, parseTags } from '../../core/tag.service';
+import { PageHeader } from '../../shared/ui';
 
 /** A few icons to pick with one click (any emoji can be typed too). */
 const QUICK_ICONS = ['🎒', '🐶', '🏋️', '✈️', '🎁', '🎮', '☕', '🏠', '👶', '📚', '💇', '🚌', '🕌', '🎉', '💼', '📺'];
@@ -15,7 +16,7 @@ const QUICK_COLORS = ['#8e44ad', '#16a085', '#d35400', '#c0392b', '#2c3e50', '#2
 
 @Component({
   selector: 'app-categories',
-  imports: [FormsModule, MoneyPipe, ReactiveFormsModule, RouterLink],
+  imports: [PageHeader, FormsModule, MoneyPipe, ReactiveFormsModule, RouterLink],
   templateUrl: './categories.html',
   styleUrl: './categories.css',
 })

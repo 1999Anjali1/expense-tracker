@@ -25,7 +25,7 @@ from app.models import (
     User,
 )
 from app.schemas import UserCreate
-from app.security import hash_password, verify_password
+from app.security import NOBODY, hash_password, verify_password
 from app.services import household_service, tag_service
 
 
@@ -44,9 +44,8 @@ def create_user(db: Session, data: UserCreate) -> User:
 def authenticate(db: Session, email: str, password: str) -> User | None:
     """Return the user if the email and password are right, otherwise None."""
     user = get_user_by_email(db, email)
-    if user is None or not verify_password(password, user.hashed_password):
-        return None
-    return user
+    right = verify_password(password, user.hashed_password if user else NOBODY)
+    return user if right else None
 
 
 def update_settings(db: Session, user: User, currency: str | None,

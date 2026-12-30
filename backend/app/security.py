@@ -18,6 +18,11 @@ def verify_password(password: str, hashed: str) -> bool:
     return password_hash.verify(password, hashed)
 
 
+# Checked when the email is unknown, so that answer takes as long as a wrong password and the
+# response time does not tell a stranger who has an account.
+NOBODY = hash_password("nobody has this password")
+
+
 def create_access_token(user_id: int, version: int = 0) -> str:
     """A signed token that says 'this is user <id>' and expires after a few minutes.
 

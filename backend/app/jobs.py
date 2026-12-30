@@ -11,6 +11,7 @@ from fastapi.concurrency import run_in_threadpool
 
 from app.config import settings
 from app.database import SessionLocal
+from app.seed import refresh_demo
 from app.services.login_guard import purge_old as purge_old_login_attempts
 from app.services.recurring_service import create_due_expenses
 from app.services.reminder_service import send_bill_reminders
@@ -29,6 +30,15 @@ def run_recurring_job() -> int:
         # links in reminder emails need the site address (APP_URL in production)
         send_bill_reminders(db, date.today(), settings.app_url.rstrip("/") or LOCAL_APP_URL)
         return created
+
+
+def renew_demo() -> None:
+    """A problem with the demo must never stop the app for real users."""
+    try:
+        with SessionLocal() as db:
+            refresh_demo(db, date.today())
+    except Exception:
+        logger.exception("The demo data could not be renewed")
 
 
 async def recurring_loop(every_hours: float) -> None:

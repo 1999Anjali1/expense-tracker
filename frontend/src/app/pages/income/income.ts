@@ -5,7 +5,9 @@ import { AccountService } from '../../core/account.service';
 import { errorMessage } from '../../core/api-error';
 import { MoneyPipe } from '../../core/money.pipe';
 import { IncomeService } from '../../core/income.service';
-import { Income, IncomeSource } from '../../core/models';
+import { Income, IncomeSource, IncomeInput } from '../../core/models';
+import { PageHeader, TextField } from '../../shared/ui';
+import { DayPipe } from '../../core/day.pipe';
 
 function currentMonth(): string {
   const now = new Date();
@@ -19,7 +21,7 @@ function today(): string {
 
 @Component({
   selector: 'app-income',
-  imports: [MoneyPipe, FormsModule, ReactiveFormsModule],
+  imports: [DayPipe, PageHeader, TextField, MoneyPipe, FormsModule, ReactiveFormsModule],
   templateUrl: './income.html',
   styleUrl: './income.css',
 })
@@ -48,7 +50,7 @@ export class IncomePage implements OnInit {
   });
 
   protected readonly form = inject(FormBuilder).nonNullable.group({
-    amount: [0, [Validators.required, Validators.min(0.01)]],
+    amount: [null as number | null, [Validators.required, Validators.min(0.01)]],
     source: ['Salary' as IncomeSource, Validators.required],
     description: ['', Validators.maxLength(100)],
     received_on: [today(), Validators.required],
@@ -95,7 +97,7 @@ export class IncomePage implements OnInit {
 
   cancelEdit(): void {
     this.editing.set(null);
-    this.form.reset({ amount: 0, source: 'Salary', description: '', received_on: today(), account_id: null });
+    this.form.reset({ amount: null, source: 'Salary', description: '', received_on: today(), account_id: null });
   }
 
   save(): void {
@@ -104,7 +106,8 @@ export class IncomePage implements OnInit {
       return;
     }
     const editing = this.editing();
-    const data = this.form.getRawValue();
+    // Validation above made sure the amounts are filled in
+    const data = this.form.getRawValue() as IncomeInput;
     const request = editing ? this.api.update(editing.id, data) : this.api.create(data);
     this.saving.set(true);
     request.subscribe({

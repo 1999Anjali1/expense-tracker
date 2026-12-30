@@ -1,8 +1,5 @@
-<h2 class="title">Loans &amp; debt planner</h2>
-<p class="muted intro">
-  Add what you still owe. See when you will be debt-free, and how much interest you save by paying a little extra
-  each month.
-</p>
+<app-page-header heading="Loans & debt planner"
+                 text="Add what you still owe. See when you will be debt-free, and how much interest a little extra each month saves." />
 
 @if (message()) {
   <p class="ok-message" role="status">{{ message() }}</p>
@@ -45,11 +42,11 @@
         <tbody>
           @for (loan of loans(); track loan.id) {
             <tr>
-              <td>{{ loan.name }}</td>
+              <td class="whitespace-nowrap">{{ loan.name }}</td>
               <td class="num">{{ loan.balance | money }}</td>
               <td class="num">{{ loan.annual_rate }}%</td>
               <td class="num">{{ loan.monthly_payment | money }}</td>
-              <td [class.warn]="!loan.covers_interest">
+              <td class="whitespace-nowrap" [class.warn]="!loan.covers_interest">
                 @if (loan.covers_interest) {
                   {{ duration(loan.payoff_months) }}
                 } @else {
@@ -84,7 +81,7 @@
       @if (best(); as best) {
         <p class="headline">
           @if (best.months !== null) {
-            🎉 Debt-free in <strong>{{ monthName(best.debt_free_on) }}</strong> ({{ duration(best.months) }})
+            Debt-free in <strong>{{ monthName(best.debt_free_on) }}</strong> ({{ duration(best.months) }})
             @if (best.strategy !== 'minimum') {
               with <strong>{{ names[best.strategy] }}</strong>, saving <strong>{{ best.interest_saved | money }}</strong> of interest.
             }

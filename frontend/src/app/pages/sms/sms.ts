@@ -25,6 +25,7 @@ import {
   SelectField,
   SelectOption,
   TextField,
+  PageHeader,
 } from '../../shared/ui';
 
 type Phone = 'iphone' | 'android';
@@ -36,7 +37,7 @@ type Phone = 'iphone' | 'android';
  */
 @Component({
   selector: 'app-sms',
-  imports: [
+  imports: [PageHeader, 
     Badge, ButtonDirective, Card, EmptyState, FormsModule, IconButton, LucideCheck, LucideCircleAlert,
     LucideMessageSquareText, SelectField, TextField, TranslatePipe,
   ],

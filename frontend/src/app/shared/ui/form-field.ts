@@ -5,7 +5,7 @@ let nextId = 0;
 
 /** Shared classes of every input and select, so all fields look the same. */
 export const FIELD_CLASSES =
-  'w-full rounded-lg border border-line bg-surface px-3 py-2.5 text-sm text-ink ' +
+  'w-full rounded-lg border border-field bg-surface px-3 py-2.5 text-sm text-ink ' +
   'placeholder:text-muted focus:border-accent focus:outline-2 focus:outline-accent/30 ' +
   'disabled:cursor-not-allowed disabled:opacity-60 aria-invalid:border-bad';
 

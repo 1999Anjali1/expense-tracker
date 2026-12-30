@@ -1,88 +1,76 @@
 # Smart Expense Tracker
 
-![Tests](https://github.com/1999Anjali1/expense-tracker/actions/workflows/tests.yml/badge.svg)
+[![Tests](https://github.com/1999Anjali1/expense-tracker/actions/workflows/tests.yml/badge.svg)](https://github.com/1999Anjali1/expense-tracker/actions/workflows/tests.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-**Live demo:** https://expense-tracker-nksc.onrender.com  (log in with `demo@example.com` / `demo12345`; a second login, `partner@example.com` / `demo12345`, shares the "Demo home" household)
-*Free server: the first visit after a quiet period can take about a minute to wake up.*
+Writing down every expense is work, so most people stop after a week. This app does most of it: a bank SMS or a photo of a receipt becomes an expense, and the dashboard shows what is left for the month.
 
-A full-stack expense tracker: users register, log in, record expenses, set a monthly budget
-and see where their money goes. Built with a **FastAPI** backend, an **Angular 22** frontend
-and **PostgreSQL**, with automated tests and CI/CD.
+**[Open the live demo](https://expense-tracker-nksc.onrender.com)** and press **Open the demo**. The free server can take about a minute to wake up. The demo has a year of invented data and starts fresh every day.
 
-## Features
+![Dashboard](docs/screenshots/dashboard.png)
 
-- Register and log in: short-lived JWT access token + rotating refresh token in an httpOnly cookie, Argon2 password hashing
-- See where you're logged in, log out one device, or **log out everywhere**
-- Each user sees only their own data
-- Expenses page with search, filters, sorting and pagination
-- Dashboard with income, spending and savings, a category chart and a 12-month trend
-- Income tracking and savings rate
-- Your own categories (name, emoji icon, colour) next to the 6 built-in ones: rename, hide or delete
-- Dark mode: light, dark, or follow the device
-- Arabic (العربية) with a right-to-left layout, switched with one button and remembered per device
-- Bank SMS from banks worldwide: payments become expenses and money received becomes income, on
-  iPhone and Android. One general reader (not one pattern per bank) understands every currency
-  code and sign (₹ $ € £ ₦ Ksh RM Rp R$ ر.س…), number styles (1,234.56 · 1.234,56 · 1,23,456),
-  and wording in English, Arabic, French, Spanish, Portuguese, Indonesian, Turkish and German;
-  tested with 47 real-format SMS from 28 countries (CBQ, QNB, Emirates NBD, Al Rajhi, HDFC, SBI,
-  ICICI UPI, M-Pesa, GTBank, Chase, Barclays, Maybank, Brazilian and Mexican banks…)
-- Every world currency (ISO 4217) as your own currency or for expenses paid abroad
-- Installable app (PWA) that works offline: saved data opens without network, and expenses added
-  offline are sent by themselves when the network is back
-- Full backup: download all your data as one JSON file, and restore it
-- Loan and debt planner: debt-free date, avalanche vs snowball, interest saved by paying extra
-- Expenses paid in another currency (INR, USD, EUR...) converted at that day's rate
-- Calendar: what was spent and received on each day, and the bills still to come
-- Subscription finder: spots payments that come back every month and makes them recurring
-- Scan a receipt: the shop, total and date are read (OCR) and filled in for you
-- Receipt photos and PDFs on expenses (shrunk, location data removed, 25 MB per user)
-- Split one receipt across categories (Lulu 500 = Food 300 + Shopping 150 + Health 50)
-- Tags across categories (`#trip-india`, `#work`): click one to filter, see the total per tag, rename/merge or remove
-- Monthly budget overall **and per category**, with progress bars and warnings
-- Recurring expenses (rent, subscriptions) added automatically by a background job
-- Reports: year overview, month vs previous month, CSV export
-- Settings: currency, change password, delete account
-- Savings goals with progress and "save X a month to reach it on time"
-- Bank statement import (CSV): guesses the columns, learns categories from your past expenses, skips duplicates
-- Forgot password by email, and optional bill reminder emails
-- Accounts (cash, bank, credit card, savings) with live balances, transfers and net worth
-- Shared household: invite a partner or flatmates, split costs, see who owes whom and settle up (owner and member roles)
-- Monitoring: a request ID on every request and log line, JSON logs, friendly 500 errors with
-  a reference, optional Sentry error alerts, and a readiness check that tests the database
-- Interactive API documentation at `/docs`
+| Part | Built with |
+|---|---|
+| Web app | Angular 22 (signals, no Zone.js), TypeScript, Tailwind CSS 4, Chart.js |
+| API | Python 3.13, FastAPI, Pydantic, SQLAlchemy 2, Alembic |
+| Database | PostgreSQL. SQLite on a developer's computer |
+| Tests | pytest, Vitest, Playwright |
+| Delivery | Docker, GitHub Actions, Render, Neon |
 
-## Architecture
+## Try this in two minutes
+
+1. On **Bank SMS**, paste `Debit Card **0286 was used for QAR 20.12 at TALABAT on 20/12/2026` and press **Read it**. It becomes a Food expense.
+2. On **Recurring**, look at the two subscriptions that the app found by itself in a year of expenses.
+3. On **Loans**, type 500 as extra money per month and see how much sooner the debt is gone.
+4. Press **عربي**. The layout turns right to left.
+5. Sign out and open the demo **As the partner**. The shared household shows the same costs from the other side.
+
+## What it does
+
+**Getting expenses in**
+- Reads bank SMS from iPhone and Android, with wording in 8 languages. Tested with 47 real SMS formats from 28 countries
+- Reads the shop, total and date from a photo of a receipt (OCR on its own server)
+- Imports a bank statement (CSV), learns categories from earlier expenses and skips duplicates
+- Splits one receipt over several categories, and converts foreign money at the rate of that day
+
+**Seeing where it goes**
+- What is left this month and per day, compared with an even pace
+- Budgets for each category, a calendar, yearly and monthly reports, tags and search
+
+**Planning**
+- Finds subscriptions, adds recurring expenses and can remind by email
+- Savings goals, and a loan planner that compares two ways to pay debts off
+- Accounts with live balances, and a household where two or more people split costs
+
+**Everywhere**
+- Works on a phone, installs like an app, and opens without internet. Expenses added offline are sent later
+- Light and dark. The main pages are also in Arabic
+
+![Dashboard, calendar and quick add on a phone](docs/screenshots/phone.png)
+
+## How it fits together
 
 ```mermaid
 flowchart LR
-    B[Browser] -->|HTTPS| S
-    subgraph S [One Docker container]
-        A[Angular 22 app<br/>static files] 
-        F[FastAPI<br/>REST API /api]
+    P[Phone<br/>bank SMS] -->|personal key| F
+    B[Browser<br/>Angular app] -->|/api| F
+    subgraph One Docker container
+        F[FastAPI routers<br/>check the input and the user] --> S[Services<br/>business rules]
+        S --> O[Tesseract<br/>reads receipts]
     end
-    F -->|SQLAlchemy| D[(PostgreSQL)]
+    S --> D[(PostgreSQL)]
 ```
 
-The backend is layered so each part has one job:
+## Design decisions
 
-```
-Request → Router (HTTP) → Service (business logic) → Model (SQLAlchemy) → Database
-                ↑                    ↑
-     Pydantic schemas         CurrentUser dependency (JWT)
-       (validation)
-```
+- **Money questions are answered by plain functions.** The SMS reader and the loan planner do not touch the database, so hundreds of cases are tested in seconds.
+- **Every query is limited to one user.** Another person's expense returns 404, not 403, so nobody can find out that it exists.
+- **Login tokens never touch `localStorage`.** The access token lives 15 minutes in memory. The refresh token is an HttpOnly cookie that changes on every use, and an old one that comes back ends all sessions.
+- **The browser is told what may run.** A Content-Security-Policy allows only the app's own code, and a test tries to inject a script.
+- **No weak start.** The server refuses to start in production with the example secret key.
+- **Migrations are checked.** The build fails when a table changes without a migration.
 
-## Tech stack
-
-| Area | Technology |
-|---|---|
-| Backend | Python 3.13, FastAPI, Pydantic v2, SQLAlchemy 2.0, Alembic |
-| Auth | OAuth2 password flow, JWT (PyJWT), Argon2 (pwdlib) |
-| Database | PostgreSQL in production, SQLite for local development |
-| Frontend | Angular 22 (standalone, zoneless, signals), reactive forms, RxJS, Tailwind CSS 4, Lucide icons |
-| Testing | pytest (SQLite + PostgreSQL), Vitest for Angular |
-| Quality | ruff (lint), mypy (types), test coverage |
-| DevOps | Docker (multi-stage), docker compose, GitHub Actions, Render, Neon |
+The reasons behind each feature are in [docs/DESIGN.md](docs/DESIGN.md), and the endpoints are in [docs/API.md](docs/API.md). The running app also has [interactive API documentation](https://expense-tracker-nksc.onrender.com/docs).
 
 ## Run it locally
 
@@ -93,7 +81,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements-dev.txt
 alembic upgrade head          # create the database tables
-python -m app.seed            # optional demo user + data
+python -m app.seed            # optional: demo users with a year of data
 uvicorn app.main:app --reload # http://127.0.0.1:8000/docs
 ```
 
@@ -111,59 +99,33 @@ docker compose up --build     # http://localhost:8000
 
 ## Tests
 
-```bash
-cd backend && pytest --cov=app && ruff check . && mypy app
-cd frontend && npx ng test --watch=false
-```
-
-GitHub Actions runs on every push:
-
-| Job | What it checks |
+| Command | What it checks |
 |---|---|
-| backend | ruff, mypy, tests on SQLite **and** PostgreSQL, migrations up/down + `alembic check` |
-| frontend | every text has Arabic (`npm run check:translations`), production build + unit tests |
-| docker | builds the image, starts app + PostgreSQL with docker compose, tests register → login → add expense → summary |
+| `cd backend && pytest --cov=app` | Rules and API, about 680 tests, 98% of the code |
+| `cd frontend && npx ng test --watch=false` | Components and services, about 145 tests |
+| `bash e2e/run-local.sh` | The whole app in a real browser, 40 tests |
 
-## API
+GitHub Actions runs all of them on each push, on SQLite **and** PostgreSQL. It also checks types and style, runs every migration up and down, and starts the finished Docker image.
 
-The main endpoints are listed in [docs/API.md](docs/API.md). The running app serves interactive documentation at `/docs`.
-
-## Project structure
+## Structure
 
 ```
 backend/
-  app/
-    routers/      HTTP endpoints
-    services/     business logic
-    models.py     database tables
-    schemas.py    request/response validation
-    security.py   password hashing + JWT
-    dependencies.py  DbSession, CurrentUser
-  alembic/        database migrations
+  app/routers/     addresses and input checks
+  app/services/    business rules
+  app/models.py    tables
+  alembic/         migrations
   tests/
-frontend/
-  src/app/
-    core/         services, interceptor, guards, models
-    pages/        login, register, dashboard
-    components/   expense-form
-Dockerfile          builds Angular, then runs FastAPI serving both
-docker-compose.yml  app + PostgreSQL
+frontend/src/app/
+  core/            services, login, offline queue, languages
+  shared/ui/       buttons, fields, cards, dialogs (see them all at /ui)
+  pages/           one folder for each screen
+e2e/               browser tests
 ```
 
-## Design decisions
+More screens: [expenses](docs/screenshots/expenses.png), [bank SMS](docs/screenshots/sms.png), [reports](docs/screenshots/reports.png), [calendar](docs/screenshots/calendar.png), [loans](docs/screenshots/loans.png), [Arabic](docs/screenshots/arabic.png)
 
-- **Layered backend** (routers → services → models): business logic is testable without HTTP.
-- **Data is scoped by user** in every query; another user's expense returns 404, not 403.
-- **Short-lived access tokens in memory**, with rotating refresh tokens in an httpOnly cookie.
-- **Migrations checked in CI**, so a model change without a migration fails the build.
-- **One container** serves Angular and the API: one URL, no CORS in production.
+## What I would do next
 
-The reasoning behind every feature, from login security to bank SMS and offline mode, is in
-[docs/DESIGN.md](docs/DESIGN.md).
-
-## History
-
-- **v1.0** – Python terminal app + FastAPI dashboard ([release](https://github.com/1999Anjali1/expense-tracker/releases/tag/v1.0))
-- **v2.0** – full rebuild: layered FastAPI, PostgreSQL, Alembic, JWT auth, Angular 22, Docker, CI/CD
-- **After v2.0** – eight features: Expenses page, charts, income, budgets per category,
-  recurring expenses, reports, settings, and refresh tokens with "log out everywhere"
+- Arabic for the remaining pages (income, accounts, loans, goals and others)
+- Budgets that carry unspent money over to the next month

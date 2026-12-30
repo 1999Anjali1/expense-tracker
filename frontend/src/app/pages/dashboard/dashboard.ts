@@ -7,7 +7,7 @@ import { ChartView } from '../../components/chart-view/chart-view';
 import { ExpenseForm } from '../../components/expense-form/expense-form';
 import { ExpenseTable } from '../../components/expense-table/expense-table';
 import { LucideArrowRight, LucidePiggyBank, LucideTrendingUp, LucideWallet } from '@lucide/angular';
-import { Badge, BadgeTone, Card, EmptyState, SelectField, SelectOption, TextField, ButtonDirective } from '../../shared/ui';
+import { Badge, BadgeTone, Card, EmptyState, SelectField, SelectOption, TextField, ButtonDirective, PageHeader } from '../../shared/ui';
 import { errorMessage } from '../../core/api-error';
 import { MoneyPipe } from '../../core/money.pipe';
 import { ExpenseDeleteService } from '../../core/expense-delete.service';
@@ -32,6 +32,7 @@ import {
 } from '../../core/models';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { I18nService } from '../../core/i18n/i18n.service';
+import { DayPipe } from '../../core/day.pipe';
 
 function currentMonth(): string {
   const now = new Date();
@@ -58,7 +59,7 @@ const RING = 2 * Math.PI * 48;
 
 @Component({
   selector: 'app-dashboard',
-  imports: [
+  imports: [DayPipe, PageHeader, 
     Badge, ButtonDirective, Card, ChartView, EmptyState, ExpenseForm, ExpenseTable, FormsModule, LucideArrowRight, LucidePiggyBank,
     LucideTrendingUp, LucideWallet, MoneyPipe, RouterLink, SelectField, TextField, TranslatePipe,
   ],

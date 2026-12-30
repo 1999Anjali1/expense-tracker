@@ -11,6 +11,7 @@ import { MoneyPipe } from '../../core/money.pipe';
 import { sortArrow } from '../../core/sorting';
 import { Badge, EmptyState, IconButton } from '../../shared/ui';
 import { groupByDay } from './day-groups';
+import { DayPipe } from '../../core/day.pipe';
 
 /**
  * The list of expenses, used on the dashboard and on the Expenses page.
@@ -22,7 +23,7 @@ import { groupByDay } from './day-groups';
  */
 @Component({
   selector: 'app-expense-table',
-  imports: [Badge, EmptyState, IconButton, LucideScissors, MoneyPipe, RouterLink, TranslatePipe],
+  imports: [DayPipe, Badge, EmptyState, IconButton, LucideScissors, MoneyPipe, RouterLink, TranslatePipe],
   templateUrl: './expense-table.html',
 })
 export class ExpenseTable {

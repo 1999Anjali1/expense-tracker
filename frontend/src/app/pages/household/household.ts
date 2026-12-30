@@ -8,6 +8,7 @@ import { ExpenseService } from '../../core/expense.service';
 import { HouseholdService } from '../../core/household.service';
 import { BuiltInCategory, Debt, Household, Settlement, SharedExpense } from '../../core/models';
 import { MoneyPipe } from '../../core/money.pipe';
+import { PageHeader, TextField } from '../../shared/ui';
 
 function localDate(): string {
   const now = new Date();
@@ -16,7 +17,7 @@ function localDate(): string {
 
 @Component({
   selector: 'app-household',
-  imports: [DatePipe, FormsModule, MoneyPipe],
+  imports: [PageHeader, TextField, DatePipe, FormsModule, MoneyPipe],
   templateUrl: './household.html',
   styleUrl: './household.css',
 })

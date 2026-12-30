@@ -1,6 +1,6 @@
 <section class="card viewer" [attr.aria-label]="'Receipt' | t">
   <header>
-    <h3>{{ 'Receipt' | t }} · {{ expense().description }} <span class="muted">{{ expense().spent_on }} · {{ expense().amount | money }}</span></h3>
+    <h3>{{ 'Receipt' | t }} · {{ expense().description }} <span class="muted">{{ expense().spent_on | day }} · {{ expense().amount | money }}</span></h3>
     <button type="button" class="secondary" (click)="closed.emit()">{{ 'Close' | t }}</button>
   </header>
 

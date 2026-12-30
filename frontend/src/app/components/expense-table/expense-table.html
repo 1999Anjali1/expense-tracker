@@ -39,7 +39,7 @@
           <!-- Date (on a phone grouped by day, the day heading already says it) -->
           <td class="whitespace-nowrap px-3 py-3 text-ink-2 tabular-nums max-sm:order-3 max-sm:p-0 max-sm:text-xs max-sm:text-muted"
               [class]="byDay() ? 'max-sm:hidden' : ''">
-            {{ expense.spent_on }}
+            {{ expense.spent_on | day }}
           </td>
           <!-- Category -->
           <td class="px-3 py-3 max-sm:order-4 max-sm:col-start-2 max-sm:row-start-2 max-sm:p-0 max-sm:text-end">

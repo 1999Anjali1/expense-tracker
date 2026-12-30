@@ -7,6 +7,7 @@ import { ReceiptService } from '../../core/receipt.service';
 import { ConfirmService } from '../../shared/ui';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { I18nService } from '../../core/i18n/i18n.service';
+import { DayPipe } from '../../core/day.pipe';
 
 const MAX_BYTES = 5 * 1024 * 1024;
 
@@ -17,7 +18,7 @@ const MAX_BYTES = 5 * 1024 * 1024;
  */
 @Component({
   selector: 'app-receipt-viewer',
-  imports: [MoneyPipe, TranslatePipe],
+  imports: [DayPipe, MoneyPipe, TranslatePipe],
   templateUrl: './receipt-viewer.html',
   styleUrl: './receipt-viewer.css',
 })

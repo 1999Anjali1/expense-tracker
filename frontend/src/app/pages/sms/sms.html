@@ -1,9 +1,5 @@
-<div class="mb-5">
-  <h2 class="m-0 text-[26px] font-extrabold tracking-tight text-ink">{{ 'Bank SMS' | t }}</h2>
-  <p class="mt-1 mb-0 text-sm text-muted">
-    {{ 'Your phone sends each bank SMS here, and payments are added as expenses by themselves. Remove a wrong one with one click.' | t }}
-  </p>
-</div>
+<app-page-header [heading]="'Bank SMS' | t"
+                 [text]="'Your phone sends each bank SMS here, and payments are added as expenses by themselves. Remove a wrong one with one click.' | t" />
 
 @if (error()) {
   <p class="mb-4 rounded-xl border border-bad-line bg-bad-soft px-4 py-3 text-sm text-bad" role="alert">{{ error() }}</p>

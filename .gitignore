@@ -12,3 +12,6 @@ htmlcov/
 e2e/test-results/
 e2e/e2e.db
 e2e/server.log
+
+# The built Angular app, copied here to try the production setup
+backend/static/

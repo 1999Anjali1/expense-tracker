@@ -6,6 +6,7 @@ import { ACCOUNT_ICONS, AccountService } from '../../core/account.service';
 import { errorMessage } from '../../core/api-error';
 import { Account, AccountKind, Transfer } from '../../core/models';
 import { MoneyPipe } from '../../core/money.pipe';
+import { PageHeader } from '../../shared/ui';
 
 function today(): string {
   const now = new Date();
@@ -14,7 +15,7 @@ function today(): string {
 
 @Component({
   selector: 'app-accounts',
-  imports: [DatePipe, MoneyPipe, ReactiveFormsModule],
+  imports: [PageHeader, DatePipe, MoneyPipe, ReactiveFormsModule],
   templateUrl: './accounts.html',
   styleUrl: './accounts.css',
 })
@@ -38,7 +39,7 @@ export class AccountsPage implements OnInit {
   protected readonly transferForm = this.fb.group({
     from_account_id: [0, Validators.min(1)],
     to_account_id: [0, Validators.min(1)],
-    amount: [0, [Validators.required, Validators.min(0.01)]],
+    amount: [null as number | null, [Validators.required, Validators.min(0.01)]],
     made_on: [today(), Validators.required],
     note: ['', Validators.maxLength(100)],
   });
@@ -107,12 +108,12 @@ export class AccountsPage implements OnInit {
       return;
     }
     this.error.set('');
-    this.api.transfer({ ...value, from_account_id: +value.from_account_id, to_account_id: +value.to_account_id }).subscribe({
+    this.api.transfer({ ...value, amount: value.amount ?? 0, from_account_id: +value.from_account_id, to_account_id: +value.to_account_id }).subscribe({
       next: (transfer) => {
         this.message.set(
           `Moved to ${this.api.nameOf(transfer.to_account_id)} from ${this.api.nameOf(transfer.from_account_id)}.`,
         );
-        this.transferForm.reset({ from_account_id: 0, to_account_id: 0, amount: 0, made_on: today(), note: '' });
+        this.transferForm.reset({ from_account_id: 0, to_account_id: 0, amount: null, made_on: today(), note: '' });
         this.reload();
       },
       error: (err) => this.error.set(errorMessage(err)),

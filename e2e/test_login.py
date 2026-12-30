@@ -62,3 +62,25 @@ def test_too_many_wrong_passwords_locks_the_account_for_a_while(page: Page,
     log_in(page, email, PASSWORD)                    # even the right password has to wait
     expect(page.get_by_text("Too many failed attempts. Try again in 15 minutes.")).to_be_visible()
     expect(page).to_have_url(re.compile("/login"))
+
+
+def test_try_the_demo_with_one_click(page: Page):
+    page.goto("/login")
+    page.get_by_role("button", name="Open the demo").click()
+    expect(page).to_have_url("/dashboard")
+    expect(page.get_by_text("Left to spend")).to_be_visible()
+
+
+def test_the_page_may_only_run_its_own_code(page: Page):
+    """The security headers must not block the app, and must block injected code."""
+    problems: list[str] = []
+    page.on("console", lambda m: problems.append(m.text) if "Content Security" in m.text else None)
+    log_in(page, *DEMO)
+    expect(page).to_have_url("/dashboard")
+    for path in ("/dashboard", "/reports", "/settings", "/sms"):
+        page.goto(path)
+        expect(page.get_by_role("button", name="Log out")).to_be_visible()
+    assert problems == []
+    page.evaluate("""() => { const s = document.createElement('script');
+                             s.textContent = 'window.injected = true'; document.body.append(s); }""")
+    assert page.evaluate("window.injected") is None

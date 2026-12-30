@@ -1,15 +1,10 @@
-<div class="heading">
-  <h2>Accounts</h2>
+<app-page-header heading="Accounts" text="Cash, bank accounts, cards and savings. Balances follow your expenses, income and transfers.">
   @if (api.accounts().length) {
     <div class="net">
       Net worth <strong [class.neg]="api.overview().net_worth < 0">{{ api.overview().net_worth | money }}</strong>
     </div>
   }
-</div>
-<p class="muted intro">
-  Your wallets: cash, bank accounts, cards, savings. Link expenses and income to them and the balance
-  updates by itself. Transfers move money between them without counting as spending.
-</p>
+</app-page-header>
 
 @if (message()) {
   <p class="ok-message">{{ message() }}</p>

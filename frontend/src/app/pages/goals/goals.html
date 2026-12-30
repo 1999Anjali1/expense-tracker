@@ -1,9 +1,8 @@
-<div class="heading">
-  <h2>Savings goals</h2>
+<app-page-header heading="Savings goals">
   @if (goals().length) {
-    <span class="muted">Saved {{ totalSaved() | money }} of {{ totalTarget() | money }} across {{ goals().length }} goal(s)</span>
+    <span class="muted">Saved {{ totalSaved() | money }} of {{ totalTarget() | money }} in {{ goals().length }} {{ goals().length === 1 ? 'goal' : 'goals' }}</span>
   }
-</div>
+</app-page-header>
 
 <section class="card form-card">
   <h3>{{ editing() ? 'Edit "' + editing()?.name + '"' : 'New goal' }}</h3>

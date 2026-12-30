@@ -1,40 +1,40 @@
-"""Create a demo user with demo data.
+"""Create the demo users with a year of invented data.
 
 Run the migrations first:  alembic upgrade head
 Then:                      python -m app.seed
 Log in with:               demo@example.com / demo12345
 
-Safe to run again: it only adds what is missing.
+Running it again starts over: both demo users are deleted and created again. Other users are
+never touched. The server does the same once a day (see refresh_demo), so visitors always find
+data up to today, and nothing another visitor typed.
 """
-from datetime import date, timedelta
+import logging
+import random
+from datetime import UTC, date, datetime, time, timedelta
 
-from sqlalchemy import select, update
+from sqlalchemy import update
 from sqlalchemy.orm import Session
 
 from app.database import SessionLocal
 from app.models import (
-    Account,
     AccountKind,
     Category,
-    CategoryBudget,
     Expense,
     Income,
     IncomeSource,
     RecurringExpense,
-    SavingsGoal,
+    Transfer,
+    User,
 )
 from app.schemas import (
     AccountIn,
     CategoryIn,
     ContributionIn,
-    ExpenseCreate,
     GoalCreate,
-    IncomeCreate,
     LoanIn,
     RecurringCreate,
     SettlementIn,
     SharedExpenseIn,
-    TransferIn,
     UserCreate,
 )
 from app.services import (
@@ -42,58 +42,99 @@ from app.services import (
     budget_service,
     category_budget_service,
     category_service,
-    expense_service,
     goal_service,
     household_service,
-    income_service,
     loan_service,
     recurring_service,
+    sms_service,
+    tag_service,
     user_service,
 )
+from app.services.session_service import as_utc
 
 DEMO_EMAIL = "demo@example.com"
 DEMO_PASSWORD = "demo12345"
 PARTNER_EMAIL = "partner@example.com"   # a second demo login, to show the shared household
 
-EXPENSES = [
-    (1200, Category.BILLS, "Apartment electricity & water", 2),
-    (85.5, Category.FOOD, "Lulu groceries", 3),
-    (45, Category.TRANSPORT, "Karwa taxi", 5),
-    (320, Category.SHOPPING, "Winter clothes", 8),
-    (150, Category.HEALTH, "Pharmacy", 10),
-    (60.75, Category.FOOD, "Dinner with friends", 12),
-    (200, Category.BILLS, "Mobile and internet", 15),
+logger = logging.getLogger("app")
+
+# One month of spending: (from day, to day, category, description, lowest, highest, paid with).
+# The exact day and amount change every month, but are the same each time the demo is made.
+MONTH = [
+    (1, 3, Category.FOOD, "Lulu Hypermarket", 90, 170, "bank"),
+    (2, 6, Category.TRANSPORT, "Fuel, Woqod", 45, 80, "bank"),
+    (4, 8, Category.BILLS, "Kahramaa electricity and water", 140, 420, "bank"),
+    (5, 9, Category.FOOD, "Lunch with colleagues", 25, 60, "cash"),
+    (7, 11, Category.FOOD, "Al Meera groceries", 50, 120, "bank"),
+    (9, 13, Category.SHOPPING, "Clothes, Villaggio", 80, 260, "card"),
+    (11, 14, Category.FOOD, "Dinner with friends", 45, 110, "card"),
+    (12, 16, Category.HEALTH, "Pharmacy", 20, 95, "bank"),
+    (13, 17, Category.TRANSPORT, "Karwa taxi", 15, 40, "cash"),
+    (15, 19, Category.FOOD, "Lulu Hypermarket", 80, 160, "bank"),
+    (18, 22, Category.TRANSPORT, "Fuel, Woqod", 45, 80, "bank"),
+    (20, 24, Category.SHOPPING, "Home and kitchen", 40, 180, "card"),
+    (23, 27, Category.FOOD, "Al Meera groceries", 50, 120, "bank"),
+    (25, 28, Category.FOOD, "Karak and snacks", 8, 25, "cash"),
+]
+# Once in the year: (months ago, day, category, description, amount, tags)
+ONCE = [
+    (2, 9, Category.TRANSPORT, "Flight to Kochi", 1150, ["trip-india"]),
+    (2, 19, Category.SHOPPING, "Gifts for the family", 420, ["trip-india", "family"]),
+    (5, 12, Category.HEALTH, "Dentist", 350, []),
+    (8, 16, Category.SHOPPING, "Laptop repair", 480, ["work"]),
+]
+TAGS = {"Dinner with friends": ["friends"], "Lunch with colleagues": ["work"]}
+BANK_SMS = [
+    "Debit Card **0286 was used for QAR 38.50 at TALABAT on {day}. Available balance QAR 9,812.40",
+    "Debit Card **0286 was used for QAR 64.00 at WOQOD on {day}. Available balance QAR 9,748.40",
+    "Dear customer, cash withdrawal of QAR 300.00 from ATM with card **0286 on {day}.",
 ]
 
-# A few tags, to show them on the Expenses page
-DEMO_TAGS = {
-    "Dinner with friends": ["friends"],
-    "Karwa taxi": ["work"],
-    "Winter clothes": ["family", "winter"],
-}
+
+def month_start(today: date, months_ago: int) -> date:
+    year, month = divmod(today.year * 12 + today.month - 1 - months_ago, 12)
+    return date(year, month + 1, 1)
 
 
-def add_expenses(db: Session, user_id: int, today: date, last_month: date) -> None:
-    for amount, category, text, day in EXPENSES:
-        for when, factor in ((last_month.replace(day=day), 1.0),
-                             (today.replace(day=min(day, today.day)), 1.1)):
-            data = ExpenseCreate(amount=amount * factor, category=category, description=text,
-                                 spent_on=when, tags=DEMO_TAGS.get(text, []))
-            expense_service.create_expense(db, user_id, data)
-
-
-def add_income(db: Session, user_id: int, today: date, last_month: date) -> None:
-    for when in (last_month.replace(day=1), today.replace(day=1)):
-        salary = IncomeCreate(amount=4500, source=IncomeSource.SALARY,
-                              description="Monthly salary", received_on=when)
-        income_service.create_income(db, user_id, salary)
-    freelance = IncomeCreate(amount=600, source=IncomeSource.FREELANCE,
-                             description="Website project", received_on=last_month.replace(day=20))
-    income_service.create_income(db, user_id, freelance)
+def add_spending(db: Session, user_id: int, today: date, accounts: dict[str, int]) -> None:
+    """Twelve months, this one only up to today. Saved in one go, so it is quick on a remote
+    database too."""
+    for ago in range(11, -1, -1):
+        start = month_start(today, ago)
+        rng = random.Random(start.toordinal())
+        rows = [(start.replace(day=rng.randint(first, last)), category, text,
+                 round(rng.uniform(low, high) * 4) / 4, TAGS.get(text, []), wallet)
+                for first, last, category, text, low, high, wallet in MONTH]
+        rows += [(start.replace(day=day), category, text, amount, tags, "card")
+                 for months, day, category, text, amount, tags in ONCE if months == ago]
+        for when, category, text, amount, tags, wallet in rows:
+            if when <= today:
+                expense = Expense(user_id=user_id, amount=amount, category=category,
+                                  description=text, spent_on=when, account_id=accounts[wallet])
+                db.add(expense)
+                if tags:
+                    expense.tag_list = tag_service.get_or_create(db, user_id, tags)
+                    db.flush()
+        db.add(Income(user_id=user_id, amount=4500, source=IncomeSource.SALARY,
+                      description="Monthly salary", received_on=start,
+                      account_id=accounts["bank"]))
+        if ago % 4 == 1:
+            db.add(Income(user_id=user_id, amount=600, source=IncomeSource.FREELANCE,
+                          description="Website project", received_on=start.replace(day=20),
+                          account_id=accounts["bank"]))
+        moves = [(2, "cash", 120, "ATM withdrawal"), (3, "savings", 1200, "Monthly saving"),
+                 (5, "card", 400, "Card bill")]
+        for day, target, amount, note in moves:
+            if start.replace(day=day) <= today:
+                db.add(Transfer(user_id=user_id, from_account_id=accounts["bank"],
+                                to_account_id=accounts[target], amount=amount,
+                                made_on=start.replace(day=day), note=note))
+    db.commit()
 
 
 def add_category_budgets(db: Session, user_id: int) -> None:
-    limits = [(Category.FOOD, 800), (Category.BILLS, 1500), (Category.SHOPPING, 400)]
+    limits = [(Category.FOOD, 800), (Category.BILLS, 700), (Category.SHOPPING, 450),
+              (Category.TRANSPORT, 250)]
     for category, amount in limits:
         category_budget_service.set_category_budget(db, user_id, category, amount)
 
@@ -109,20 +150,18 @@ def add_recurring(db: Session, user_id: int, today: date) -> None:
         recurring_service.create_recurring(db, user_id, data)
 
 
-def add_subscription_history(db: Session, user_id: int, today: date) -> None:
+def add_subscription_history(db: Session, user_id: int, today: date, account_id: int) -> None:
     """Payments that came every month (but are not recurring yet), for the subscription
-    finder to discover: 4 months of Ooredoo Fiber and Spotify, the last one 10 days ago."""
+    finder to discover. The last one was 10 days ago."""
     last = today - timedelta(days=10)
     for amount, category, text in ((230, Category.BILLS, "Ooredoo Fiber"),
                                    (19.99, Category.OTHER, "Spotify Premium")):
-        for n in range(3, -1, -1):
-            year, month = last.year, last.month - n
-            while month < 1:
-                year, month = year - 1, month + 12
-            when = recurring_service.due_date(year, month, last.day)
-            data = ExpenseCreate(amount=amount, category=category,
-                                 description=f"{text} {when:%b}", spent_on=when)
-            expense_service.create_expense(db, user_id, data)
+        for ago in range(10, -1, -1):
+            start = month_start(last, ago)
+            when = recurring_service.due_date(start.year, start.month, last.day)
+            db.add(Expense(user_id=user_id, amount=amount, category=category, spent_on=when,
+                           description=f"{text} {when:%b}", account_id=account_id))
+    db.commit()
 
 
 def add_loans(db: Session, user_id: int) -> None:
@@ -156,27 +195,23 @@ def add_goals(db: Session, user_id: int, today: date) -> None:
                                 starting_amount=3000), today)
 
 
-def add_accounts(db: Session, user_id: int, today: date) -> None:
-    """Three wallets. The demo's existing expenses and income move into them."""
-    cash = account_service.create_account(
-        db, user_id, AccountIn(name="Cash wallet", kind=AccountKind.CASH, opening_balance=200))
-    bank = account_service.create_account(
-        db, user_id, AccountIn(name="QNB current", kind=AccountKind.BANK, opening_balance=6000))
-    card = account_service.create_account(
-        db, user_id, AccountIn(name="Visa card", kind=AccountKind.CARD, opening_balance=0))
-    for income in db.scalars(select(Income).where(Income.user_id == user_id)):
-        income.account_id = bank.id
-    for expense in db.scalars(select(Expense).where(Expense.user_id == user_id)):
-        if expense.category == Category.SHOPPING:
-            expense.account_id = card.id
-        elif expense.category in (Category.FOOD, Category.TRANSPORT):
-            expense.account_id = cash.id
-        else:
-            expense.account_id = bank.id
-    db.commit()
-    account_service.create_transfer(db, user_id, TransferIn(
-        from_account_id=bank.id, to_account_id=cash.id, amount=500, made_on=today,
-        note="ATM withdrawal"))
+def add_accounts(db: Session, user_id: int) -> dict[str, int]:
+    """Four wallets: {"cash": id, ...}"""
+    wallets = [("cash", "Cash wallet", AccountKind.CASH, 150),
+               ("bank", "QNB current", AccountKind.BANK, 3200),
+               ("card", "Visa card", AccountKind.CARD, 0),
+               ("savings", "Savings", AccountKind.SAVINGS, 2000)]
+    return {key: account_service.create_account(
+        db, user_id, AccountIn(name=name, kind=kind, opening_balance=opening)).id
+        for key, name, kind, opening in wallets}
+
+
+def add_bank_sms(db: Session, user: User, today: date) -> None:
+    """Three bank SMS, read by the real parser: two payments, and one waiting for a check."""
+    for days_ago, text in enumerate(BANK_SMS):
+        day = today - timedelta(days=days_ago)
+        sms_service.receive(db, user, text.format(day=f"{day:%d/%m/%Y}"), "QNB",
+                            datetime.combine(day, time(12), UTC))
 
 
 def add_household(db: Session, user_id: int, today: date) -> None:
@@ -205,61 +240,38 @@ def add_household(db: Session, user_id: int, today: date) -> None:
                                                           made_on=today))
 
 
-def seed() -> None:
-    today = date.today()
-    last_month = today.replace(day=1) - timedelta(days=1)
-    with SessionLocal() as db:
-        user = user_service.get_user_by_email(db, DEMO_EMAIL)
-        if user is None:
-            account = UserCreate(email=DEMO_EMAIL, password=DEMO_PASSWORD)
-            user = user_service.create_user(db, account)
-            add_expenses(db, user.id, today, last_month)
-            budget_service.set_budget(db, user.id, 2500)
-            print(f"Created {DEMO_EMAIL} / {DEMO_PASSWORD} with {len(EXPENSES) * 2} demo expenses.")
-        else:
-            print(f"The demo user already exists ({DEMO_EMAIL} / {DEMO_PASSWORD}).")
+def seed(db: Session, today: date) -> None:
+    """Delete both demo users and make them again."""
+    for email in (DEMO_EMAIL, PARTNER_EMAIL):
+        old = user_service.get_user_by_email(db, email)
+        if old is not None:
+            user_service.delete_account(db, old)
+    user = user_service.create_user(db, UserCreate(email=DEMO_EMAIL, password=DEMO_PASSWORD))
+    accounts = add_accounts(db, user.id)
+    add_spending(db, user.id, today, accounts)
+    add_subscription_history(db, user.id, today, accounts["bank"])
+    add_bank_sms(db, user, today)
+    budget_service.set_budget(db, user.id, 2500)
+    add_category_budgets(db, user.id)
+    add_recurring(db, user.id, today)
+    add_categories(db, user.id)
+    add_loans(db, user.id)
+    add_goals(db, user.id, today)
+    add_household(db, user.id, today)
 
-        if not income_service.list_income(db, user.id):
-            add_income(db, user.id, today, last_month)
-            print("Added demo income (salary and freelance).")
 
-        has_limits = db.scalar(select(CategoryBudget.id).where(CategoryBudget.user_id == user.id))
-        if has_limits is None:
-            add_category_budgets(db, user.id)
-            print("Added demo budgets per category (Food, Bills, Shopping).")
-
-        has_recurring = db.scalar(
-            select(RecurringExpense.id).where(RecurringExpense.user_id == user.id))
-        if has_recurring is None:
-            add_recurring(db, user.id, today)
-            print("Added demo recurring expenses (Netflix, gym).")
-
-        has_history = db.scalar(select(Expense.id).where(
-            Expense.user_id == user.id, Expense.description.like("Ooredoo Fiber%")))
-        if has_history is None:
-            add_subscription_history(db, user.id, today)
-            print("Added 4 months of Ooredoo Fiber and Spotify (for the subscription finder).")
-
-        if not loan_service.list_loans(db, user.id):
-            add_loans(db, user.id)
-            print("Added 2 demo loans (car loan, credit card).")
-
-        if not category_service.custom_categories(db, user.id):
-            add_categories(db, user.id)
-            print("Added a demo custom category (Subscriptions).")
-
-        if db.scalar(select(SavingsGoal.id).where(SavingsGoal.user_id == user.id)) is None:
-            add_goals(db, user.id, today)
-            print("Added demo savings goals (Trip to India, Emergency fund).")
-
-        if db.scalar(select(Account.id).where(Account.user_id == user.id)) is None:
-            add_accounts(db, user.id, today)
-            print("Added demo accounts (Cash wallet, QNB current, Visa card) and a transfer.")
-
-        if household_service.membership(db, user.id) is None:
-            add_household(db, user.id, today)
-            print(f"Added 'Demo home' shared with {PARTNER_EMAIL} / {DEMO_PASSWORD}.")
+def refresh_demo(db: Session, today: date) -> bool:
+    """Called when the server starts. Renews the demo if it was made before today. Does
+    nothing where nobody ran this script, so a private copy of the app has no demo users."""
+    user = user_service.get_user_by_email(db, DEMO_EMAIL)
+    if user is None or as_utc(user.created_at).date() >= today:
+        return False
+    seed(db, today)
+    logger.info("The demo data was renewed")
+    return True
 
 
 if __name__ == "__main__":
-    seed()
+    with SessionLocal() as session:
+        seed(session, date.today())
+    print(f"The demo is ready: {DEMO_EMAIL} / {DEMO_PASSWORD}, shared with {PARTNER_EMAIL}")

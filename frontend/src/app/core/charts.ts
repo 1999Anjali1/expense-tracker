@@ -6,7 +6,7 @@ import { CategoryTotal, Currency, TrendMonth } from './models';
 export const CATEGORY_COLORS: Record<string, string> = {
   Food: '#2e86de',
   Transport: '#10ac84',
-  Bills: '#3d6fb6',
+  Bills: '#6c5ce7',
   Shopping: '#ee5253',
   Health: '#ff9f43',
   Other: '#8395a7',

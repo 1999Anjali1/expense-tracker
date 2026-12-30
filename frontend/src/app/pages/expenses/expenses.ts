@@ -20,6 +20,7 @@ import { ExpenseTable } from '../../components/expense-table/expense-table';
 import { LucideCamera, LucidePlus, LucideScissors, LucideX } from '@lucide/angular';
 import {
   ButtonDirective, Card, ConfirmService, IconButton, SearchField, SelectField, SelectOption, TextField,
+  PageHeader,
 } from '../../shared/ui';
 import {
   Category,
@@ -39,7 +40,7 @@ import { I18nService } from '../../core/i18n/i18n.service';
 
 @Component({
   selector: 'app-expenses',
-  imports: [
+  imports: [PageHeader, 
     ButtonDirective, Card, ExpenseForm, ExpenseTable, FormsModule, IconButton, LucideCamera, LucidePlus, LucideScissors,
     MoneyPipe, ReceiptViewer, SearchField, SelectField, SplitForm, TextField, TranslatePipe,
   ],

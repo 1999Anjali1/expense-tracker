@@ -1,10 +1,5 @@
-.title { margin: 0; color: var(--text); font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
-.intro { margin: 6px 0 14px; max-width: 700px; }
 .narrow { max-width: 520px; }
 .small { font-size: 12px; }
-.heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
-.heading > div { display: flex; gap: 10px; align-items: center; }
-.month { font-size: 14px; font-weight: 600; display: flex; gap: 8px; align-items: center; }
 .chip { font-size: 11px; background: var(--light); color: var(--blue); border-radius: 10px; padding: 2px 8px; }
 .role { font-size: 12px; }
 .ok-message { color: var(--ok); font-size: 13px; }

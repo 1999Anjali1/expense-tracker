@@ -6,6 +6,7 @@ import { errorMessage } from '../../core/api-error';
 import { GoalService } from '../../core/goal.service';
 import { Contribution, Goal, GoalInput, GoalStatus } from '../../core/models';
 import { MoneyPipe } from '../../core/money.pipe';
+import { PageHeader } from '../../shared/ui';
 
 const STATUS_TEXT: Record<GoalStatus, string> = {
   ON_TRACK: 'In progress',
@@ -15,7 +16,7 @@ const STATUS_TEXT: Record<GoalStatus, string> = {
 
 @Component({
   selector: 'app-goals',
-  imports: [DatePipe, MoneyPipe, ReactiveFormsModule],
+  imports: [PageHeader, DatePipe, MoneyPipe, ReactiveFormsModule],
   templateUrl: './goals.html',
   styleUrl: './goals.css',
 })
@@ -37,7 +38,7 @@ export class GoalsPage implements OnInit {
 
   protected readonly form = inject(FormBuilder).nonNullable.group({
     name: ['', [Validators.required, Validators.maxLength(60)]],
-    target_amount: [0, [Validators.required, Validators.min(1)]],
+    target_amount: [null as number | null, [Validators.required, Validators.min(1)]],
     target_date: [''],
     starting_amount: [0, Validators.min(0)],
   });
@@ -72,7 +73,7 @@ export class GoalsPage implements OnInit {
     const value = this.form.getRawValue();
     const data: GoalInput = {
       name: value.name,
-      target_amount: value.target_amount,
+      target_amount: value.target_amount ?? 0,
       target_date: value.target_date || null,
     };
     const editing = this.editing();
@@ -109,7 +110,7 @@ export class GoalsPage implements OnInit {
 
   cancelEdit(): void {
     this.editing.set(null);
-    this.form.reset({ name: '', target_amount: 0, target_date: '', starting_amount: 0 });
+    this.form.reset({ name: '', target_amount: null, target_date: '', starting_amount: 0 });
   }
 
   /** direction 1 = add money, -1 = take money out. */

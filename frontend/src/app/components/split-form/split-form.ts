@@ -38,7 +38,7 @@ export class SplitForm {
   private readonly fb = inject(FormBuilder).nonNullable;
 
   protected readonly form = this.fb.group({
-    total: [0, [Validators.required, Validators.min(0.01)]],
+    total: [null as number | null, [Validators.required, Validators.min(0.01)]],
     description: ['', [Validators.required, Validators.maxLength(100)]],
     spent_on: [today(), Validators.required],
     account_id: [null as number | null],

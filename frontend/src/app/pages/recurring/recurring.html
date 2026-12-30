@@ -1,15 +1,10 @@
-<div class="heading">
-  <h2>Recurring expenses</h2>
-  <button type="button" class="secondary" (click)="runNow()">Check for due expenses</button>
-</div>
-<p class="muted intro">
-  Add rent, subscriptions or anything you pay every month. The app adds the expense for you on
-  that day each month.
-</p>
+<app-page-header heading="Recurring expenses" text="Rent, subscriptions and other monthly payments. The app adds each one on its day.">
+  <button appButton variant="secondary" type="button" (click)="runNow()">Check for due expenses</button>
+</app-page-header>
 
 @if (suggestions().length) {
   <section class="card finder" aria-label="Repeating payments found">
-    <h3>💡 Repeating payments found in your expenses</h3>
+    <h3>Repeating payments found in your expenses</h3>
     <p class="muted">
       These came back every month: {{ suggestedMonthly() | money }} a month, {{ suggestedMonthly() * 12 | money }} a year.
       Make them recurring so they are added for you (and you get reminders), or say they are not subscriptions.
@@ -21,7 +16,7 @@
             <strong>{{ s.description }}</strong>
             <span class="muted">
               {{ s.category }} · {{ s.amount_varies ? 'about ' : '' }}{{ s.amount | money }} on the {{ ordinal(s.day_of_month) }} ·
-              paid {{ s.times }} times ({{ s.first_date }} to {{ s.last_date }}) · {{ s.yearly_cost | money }} a year
+              paid {{ s.times }} times ({{ s.first_date | day }} to {{ s.last_date | day }}) · {{ s.yearly_cost | money }} a year
             </span>
           </div>
           <div class="finder-buttons">
@@ -47,7 +42,7 @@
   <section class="card">
     <h3>{{ editing() ? 'Edit "' + editing()?.description + '"' : 'Add a recurring expense' }}</h3>
     <form [formGroup]="form" (ngSubmit)="save()">
-      <input type="number" formControlName="amount" min="0.01" step="0.01" aria-label="Amount" />
+      <input type="number" formControlName="amount" min="0.01" step="0.01" placeholder="Amount" aria-label="Amount" />
       <select formControlName="category" aria-label="Category">
         @for (category of categories(); track category) {
           <option [value]="category">{{ category }}</option>
@@ -101,7 +96,7 @@
           <td class="num">{{ item.amount | money }}</td>
           <td>Monthly on the {{ ordinal(item.day_of_month) }}</td>
           <td>{{ accounts.nameOf(item.account_id) || '—' }}</td>
-          <td>{{ item.active ? item.next_due : '—' }}</td>
+          <td>{{ item.active ? (item.next_due | day) : '—' }}</td>
           <td>
             <span class="status" [class.on]="item.active">{{ item.active ? 'Active' : 'Paused' }}</span>
           </td>

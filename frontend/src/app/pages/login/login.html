@@ -1,5 +1,8 @@
 <section class="card auth-card">
   <h2>{{ 'Log in' | t }}</h2>
+  @if (!challenge()) {
+    <p class="muted intro">{{ 'See where your money goes, and what is left this month.' | t }}</p>
+  }
   @if (challenge()) {
   <form (ngSubmit)="submitCode()">
     <p class="muted">{{ 'Two-factor login is on. Open your authenticator app and enter the 6-digit code.' | t }}</p>
@@ -37,7 +40,25 @@
     }
   </form>
   }
-  <p class="muted"><a routerLink="/forgot-password">{{ 'Forgot your password?' | t }}</a></p>
-  <p class="muted">{{ 'No account yet?' | t }} <a routerLink="/register" queryParamsHandling="preserve">{{ 'Create one' | t }}</a></p>
-  <p class="muted">{{ 'Demo:' | t }} demo&#64;example.com / demo12345</p>
+  @if (!challenge()) {
+    <p class="muted links">
+      <a routerLink="/forgot-password">{{ 'Forgot your password?' | t }}</a>
+      <a routerLink="/register" queryParamsHandling="preserve">{{ 'Create an account' | t }}</a>
+    </p>
+  }
 </section>
+
+@if (!challenge()) {
+  <section class="card auth-card demo" [attr.aria-label]="'Try the demo' | t">
+    <h2>{{ 'Try the demo' | t }}</h2>
+    <p class="muted">{{ 'A year of invented expenses, new every day. No account needed.' | t }}</p>
+    <div class="demo-buttons">
+      <button appButton variant="secondary" type="button" [disabled]="loading()" (click)="tryDemo('demo@example.com')">
+        {{ 'Open the demo' | t }}
+      </button>
+      <button appButton variant="secondary" type="button" [disabled]="loading()" (click)="tryDemo('partner@example.com')">
+        {{ 'As the partner' | t }}
+      </button>
+    </div>
+  </section>
+}

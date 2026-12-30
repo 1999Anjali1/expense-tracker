@@ -251,9 +251,6 @@ export const AR: Record<string, string> = {
   Password: 'كلمة المرور',
   'Enter your password.': 'أدخل كلمة المرور.',
   'Logging in...': 'جارٍ تسجيل الدخول...',
-  'No account yet?': 'ليس لديك حساب؟',
-  'Create one': 'أنشئ حساباً',
-  'Demo:': 'تجربة:',
   'Enter the 6-digit code from your app, or a backup code.': 'أدخل الرمز المكون من 6 أرقام من تطبيقك، أو رمزاً احتياطياً.',
   'Create an account': 'إنشاء حساب',
   'Password (at least 8 characters)': 'كلمة المرور (8 أحرف على الأقل)',
@@ -512,4 +509,11 @@ export const AR: Record<string, string> = {
   'Money received': 'مبلغ مستلم',
   'Money received in another currency: add it yourself': 'مبلغ مستلم بعملة أخرى: أضفه بنفسك',
   'Card bill payment (money between your own accounts)': 'سداد بطاقة (تحويل بين حساباتك)',
+  // Log in page
+  'See where your money goes, and what is left this month.': 'اعرف أين تذهب أموالك وكم بقي لديك هذا الشهر.',
+  'Free, and only you can see your data.': 'مجاني، ولا يرى بياناتك أحد غيرك.',
+  'Try the demo': 'جرّب النسخة التجريبية',
+  'A year of invented expenses, new every day. No account needed.': 'سنة من المصروفات الوهمية تتجدد كل يوم. لا تحتاج إلى حساب.',
+  'Open the demo': 'افتح التجربة',
+  'As the partner': 'بحساب الشريك',
 };

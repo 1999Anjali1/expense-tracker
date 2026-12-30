@@ -1,12 +1,11 @@
-<div class="heading">
-  <h2>{{ 'Calendar' | t }}</h2>
+<app-page-header [heading]="'Calendar' | t">
   <div class="nav">
     <button type="button" class="secondary" (click)="go(-1)" [attr.aria-label]="'Previous month' | t">{{ i18n.rtl() ? '›' : '‹' }}</button>
     <strong class="month" aria-live="polite">{{ title() }}</strong>
     <button type="button" class="secondary" (click)="go(1)" [attr.aria-label]="'Next month' | t">{{ i18n.rtl() ? '‹' : '›' }}</button>
     <button type="button" class="secondary" (click)="goToday()">{{ 'Today' | t }}</button>
   </div>
-</div>
+</app-page-header>
 
 @if (error()) {
   <p class="error" role="alert">{{ error() }}</p>

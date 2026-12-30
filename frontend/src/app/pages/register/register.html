@@ -1,5 +1,6 @@
 <section class="card auth-card">
   <h2>{{ 'Create an account' | t }}</h2>
+  <p class="muted intro">{{ 'Free, and only you can see your data.' | t }}</p>
   <form [formGroup]="form" (ngSubmit)="submit()">
     <div class="field">
       <label for="email">{{ 'Email' | t }}</label>

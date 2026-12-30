@@ -1,0 +1,19 @@
+# What the app uses directly. After a change here, or to get newer versions, run:
+#   uv pip compile requirements.in -o requirements.txt --universal --python-version 3.13 --upgrade
+fastapi
+uvicorn
+sqlalchemy
+pydantic-settings
+alembic
+pyjwt
+pwdlib[argon2]
+python-multipart
+email-validator
+psycopg[binary]
+pyotp
+segno
+cryptography
+sentry-sdk
+pillow
+pytesseract
+pypdf

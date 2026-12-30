@@ -18,6 +18,7 @@ import { describeDevice } from '../../core/device';
 import { Currency, Session, TwoFactorSetup } from '../../core/models';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { I18nService } from '../../core/i18n/i18n.service';
+import { PageHeader } from '../../shared/ui';
 
 /** Form-level check: the new password and its confirmation must be the same. */
 function newPasswordsMatch(group: AbstractControl): ValidationErrors | null {
@@ -28,7 +29,7 @@ function newPasswordsMatch(group: AbstractControl): ValidationErrors | null {
 
 @Component({
   selector: 'app-settings',
-  imports: [DatePipe, FormsModule, ReactiveFormsModule, TranslatePipe],
+  imports: [PageHeader, DatePipe, FormsModule, ReactiveFormsModule, TranslatePipe],
   templateUrl: './settings.html',
   styleUrl: './settings.css',
 })
