@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
+import { InstallApp } from '../../components/install-app/install-app';
 import { errorMessage } from '../../core/api-error';
 import { AuthService } from '../../core/auth.service';
 import { DEMO } from '../../core/demo';
@@ -12,7 +13,7 @@ import { ButtonDirective } from '../../shared/ui/button';
 
 @Component({
   selector: 'app-login',
-  imports: [ButtonDirective, FormsModule, ReactiveFormsModule, RouterLink, TranslatePipe],
+  imports: [ButtonDirective, FormsModule, InstallApp, ReactiveFormsModule, RouterLink, TranslatePipe],
   templateUrl: './login.html',
   styleUrl: '../auth-page.css',
 })

@@ -17,7 +17,7 @@ from app.models import Expense, Income, IncomeSource, MerchantRule, SmsLink, Sms
 from app.schemas import ExpenseCreate, IncomeCreate, SmsMessageRead
 from app.services import category_service, expense_service, income_service, rate_service
 from app.services.session_service import hash_token
-from app.services.sms_parser import ParsedSms, guess_category, mask, merchant_key, parse
+from app.services.sms_parser import ParsedSms, guess_category, mask, mask_code, merchant_key, parse
 
 MAX_PER_DAY = 200   # a broken automation must not flood the account
 
@@ -69,9 +69,12 @@ def receive(db: Session, user: User, text: str, sender: str | None,
     if _received_since(db, user.id, now - timedelta(days=1)) >= MAX_PER_DAY:
         raise TooManyMessages
 
+    shown = mask(text)
+    if parsed.reason == "One-time password":
+        shown = mask_code(shown)
     message = SmsMessage(
         user_id=user.id, received_at=now, sender=(sender or "").strip()[:40] or None,
-        text=mask(text), kind=parsed.kind, status="ignored", reason=parsed.reason,
+        text=shown, kind=parsed.kind, status="ignored", reason=parsed.reason,
         amount=parsed.amount, currency=parsed.currency, merchant=parsed.merchant,
         card_last4=parsed.card_last4, paid_at=parsed.paid_at, fingerprint=fingerprint)
     db.add(message)

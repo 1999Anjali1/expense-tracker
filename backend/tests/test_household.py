@@ -265,3 +265,15 @@ def test_needs_a_household(client):
 
 def test_requires_login(anon_client):
     assert anon_client.get("/api/household").status_code == 401
+
+
+def test_deleting_an_account_also_removes_its_email_from_invites(people, db_session):
+    """An accepted invite knows the person by email address: it must not stay behind."""
+    def invites() -> int:
+        db_session.expire_all()
+        return db_session.query(HouseholdInvite).filter_by(email=SUDHEESH).count()
+
+    assert invites() == 1
+    response = people[1].request("DELETE", "/api/auth/me", json={"password": PASSWORD})
+    assert response.status_code == 204
+    assert invites() == 0

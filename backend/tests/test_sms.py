@@ -106,6 +106,9 @@ def test_two_payments_at_the_same_shop_minutes_apart_are_both_added(anon_client,
 def test_otp_is_kept_in_the_list_but_not_added(anon_client, client, key):
     result = send(anon_client, key, OTP).json()
     assert (result["status"], result["reason"]) == ("ignored", "One-time password")
+    saved = client.get("/api/sms/messages").json()["messages"][0]["text"]
+    assert "482913" not in saved                             # the code is never stored
+    assert "QAR 250.00 at Amazon" in saved
     assert expenses(client) == []
 
 

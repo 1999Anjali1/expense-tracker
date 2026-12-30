@@ -8,7 +8,9 @@ import {
   ValidationErrors,
   Validators,
 } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 
+import { InstallApp } from '../../components/install-app/install-app';
 import { errorMessage } from '../../core/api-error';
 import { AuthService } from '../../core/auth.service';
 import { BackupService } from '../../core/backup.service';
@@ -29,7 +31,7 @@ function newPasswordsMatch(group: AbstractControl): ValidationErrors | null {
 
 @Component({
   selector: 'app-settings',
-  imports: [PageHeader, DatePipe, FormsModule, ReactiveFormsModule, TranslatePipe],
+  imports: [PageHeader, DatePipe, FormsModule, InstallApp, ReactiveFormsModule, RouterLink, TranslatePipe],
   templateUrl: './settings.html',
   styleUrl: './settings.css',
 })

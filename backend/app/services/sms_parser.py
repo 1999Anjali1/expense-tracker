@@ -332,6 +332,11 @@ def mask(text: str) -> str:
     return text.strip()[:1000]
 
 
+def mask_code(text: str) -> str:
+    """A one-time password SMS: the code itself is never stored (amounts stay readable)."""
+    return re.sub(r"(?<![\d.,])(?:\d{4,8}|\d{3}[- ]\d{3})(?![.,]?\d)", "•••", text)
+
+
 # ---------- helpers ----------
 
 _DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹٫٬", "01234567890123456789.,")

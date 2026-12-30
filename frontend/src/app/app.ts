@@ -7,6 +7,7 @@ import { OfflineBanner } from './components/offline-banner/offline-banner';
 // in the first download (-68 kB)
 import { ConfirmDialog } from './shared/ui/confirm-dialog';
 import { AuthService } from './core/auth.service';
+import './core/install.service'; // in the first download, so the browser's install event is not missed
 import { I18nService } from './core/i18n/i18n.service';
 import { ThemeService } from './core/theme.service';
 import { TranslatePipe } from './core/i18n/translate.pipe';

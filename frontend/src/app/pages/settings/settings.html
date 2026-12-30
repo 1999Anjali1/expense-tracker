@@ -50,6 +50,13 @@
   </div>
 </section>
 
+<!-- Install -->
+<section class="card" [attr.aria-label]="'Install the app' | t">
+  <h3>{{ 'Install the app' | t }}</h3>
+  <p class="muted">{{ 'Open it from your home screen like any other app. It also works without internet.' | t }}</p>
+  <app-install-app />
+</section>
+
 <!-- Email -->
 <section class="card">
   <h3>{{ 'Email' | t }}</h3>
@@ -211,7 +218,7 @@
 </section>
 
 <!-- Danger zone -->
-<section class="card danger-zone">
+<section class="card danger-zone" id="delete-account">
   <h3>{{ 'Delete account' | t }}</h3>
   <p>
     {{ 'This permanently deletes your account and' | t }} <strong>{{ 'all' | t }}</strong> {{ 'your expenses, income, budgets and recurring expenses. It cannot be undone. Tip: download a backup first (above) if you want to keep a copy.' | t }}
@@ -227,3 +234,5 @@
     </button>
   </form>
 </section>
+
+<p class="muted"><a routerLink="/privacy">{{ 'Privacy policy' | t }}</a></p>

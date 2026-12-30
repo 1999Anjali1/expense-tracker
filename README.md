@@ -70,6 +70,8 @@ flowchart LR
 - **No weak start.** The server refuses to start in production with the example secret key.
 - **Migrations are checked.** The build fails when a table changes without a migration.
 
+What the app saves and shares is written in plain words in the [privacy policy](https://expense-tracker-nksc.onrender.com/privacy).
+
 The reasons behind each feature are in [docs/DESIGN.md](docs/DESIGN.md), and the endpoints are in [docs/API.md](docs/API.md). The running app also has [interactive API documentation](https://expense-tracker-nksc.onrender.com/docs).
 
 ## Run it locally

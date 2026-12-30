@@ -7,7 +7,7 @@
 .stack label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; }
 .stack button { align-self: flex-start; }
 .ok-message { color: var(--ok); font-size: 13px; margin: 8px 0 0; }
-.danger-zone { border-color: var(--bad-border); }
+.danger-zone { scroll-margin-top: 84px; /* not under the header */ border-color: var(--bad-border); }
 .danger-zone h3 { color: var(--over); }
 .danger-zone p { font-size: 14px; }
 button.delete { background: var(--over); }

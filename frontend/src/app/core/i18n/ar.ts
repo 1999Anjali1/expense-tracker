@@ -511,7 +511,7 @@ export const AR: Record<string, string> = {
   'Card bill payment (money between your own accounts)': 'سداد بطاقة (تحويل بين حساباتك)',
   // Log in page
   'See where your money goes, and what is left this month.': 'اعرف أين تذهب أموالك وكم بقي لديك هذا الشهر.',
-  'Free, and only you can see your data.': 'مجاني، ولا يرى بياناتك أحد غيرك.',
+  'Free, and other users cannot see your data.': 'مجاني، ولا يستطيع المستخدمون الآخرون رؤية بياناتك.',
   'Try the demo': 'جرّب النسخة التجريبية',
   'A year of invented expenses, new every day. No account needed.': 'سنة من المصروفات الوهمية تتجدد كل يوم. لا تحتاج إلى حساب.',
   'Open the demo': 'افتح التجربة',
@@ -519,4 +519,21 @@ export const AR: Record<string, string> = {
   // Demo notice
   'You are in the demo. Everyone can see this data, and it starts again every day.': 'أنت في النسخة التجريبية. هذه البيانات يراها الجميع وتبدأ من جديد كل يوم.',
   'Create your own account': 'أنشئ حسابك الخاص',
+  // Install the app
+  'Install app': 'ثبّت التطبيق',
+  'Install the app': 'تثبيت التطبيق',
+  'Open it from your home screen like any other app. It also works without internet.': 'افتحه من شاشتك الرئيسية كأي تطبيق آخر. ويعمل أيضًا دون إنترنت.',
+  'Install on iPhone or iPad': 'التثبيت على iPhone أو iPad',
+  'Tap the Share button, then “Add to Home Screen”.': 'اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».',
+  'The app is installed on this device.': 'التطبيق مثبّت على هذا الجهاز.',
+  'Open the menu of your browser and choose “Install app” or “Add to Home screen”.': 'افتح قائمة المتصفح واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».',
+  // Privacy and deleting the account
+  'Privacy policy': 'سياسة الخصوصية',
+  'Last updated: 30 December 2026': 'آخر تحديث: 30 ديسمبر 2026',
+  'How to delete your account': 'كيف تحذف حسابك',
+  'Delete your account': 'حذف حسابك',
+  'You can delete your account and your data at any time.': 'يمكنك حذف حسابك وبياناتك في أي وقت.',
+  'Go to Delete account in Settings': 'انتقل إلى حذف الحساب في الإعدادات',
+  'Log in to delete my account': 'سجّل الدخول لحذف حسابي',
+  'What the app saves, and how to delete it:': 'ما يحفظه التطبيق وكيف تحذفه:',
 };

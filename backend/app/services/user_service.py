@@ -11,8 +11,10 @@ from app.models import (
     DismissedSuggestion,
     Expense,
     GoalContribution,
+    HouseholdInvite,
     Income,
     Loan,
+    LoginAttempt,
     MerchantRule,
     PasswordResetToken,
     Receipt,
@@ -83,5 +85,8 @@ def delete_account(db: Session, user: User) -> None:
     tag_service.delete_all_for_user(db, user.id)    # tag links first: they point to expenses
     for table in USER_TABLES:
         db.execute(delete(table).where(table.user_id == user.id))
+    # rows that know the person by email address, not by user id
+    db.execute(delete(HouseholdInvite).where(HouseholdInvite.email == user.email))
+    db.execute(delete(LoginAttempt).where(LoginAttempt.email == user.email))
     db.delete(user)
     db.commit()

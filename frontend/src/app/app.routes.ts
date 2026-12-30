@@ -28,6 +28,17 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/register/register').then((m) => m.RegisterPage),
   },
   {
+    // Open to everybody, logged in or not: app stores and search engines need these addresses
+    path: 'privacy',
+    title: 'Privacy policy · Expense Tracker',
+    loadComponent: () => import('./pages/privacy/privacy').then((m) => m.PrivacyPage),
+  },
+  {
+    path: 'delete-account',
+    title: 'Delete your account · Expense Tracker',
+    loadComponent: () => import('./pages/delete-account/delete-account').then((m) => m.DeleteAccountPage),
+  },
+  {
     // The shared UI components on one page (style guide); no user data, so no login needed
     path: 'ui',
     title: 'UI components · Expense Tracker',
