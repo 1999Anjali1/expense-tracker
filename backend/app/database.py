@@ -9,7 +9,9 @@ from app.config import settings
 # SQLite needs this option to be used from FastAPI's worker threads
 connect_args = {"check_same_thread": False} if settings.database_url.startswith("sqlite") else {}
 
-engine = create_engine(settings.database_url, connect_args=connect_args)
+# pre_ping: the hosted database closes connections when nobody uses the app. Test one before using
+# it, and quietly open a new one if it is dead. Without this the first visitor sees an error.
+engine = create_engine(settings.database_url, connect_args=connect_args, pool_pre_ping=True)
 SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 
 # Predictable names for indexes and constraints, so migrations can find them later
