@@ -26,7 +26,11 @@ class Settings(BaseSettings):
     # "console" prints emails in the server log (development and tests).
     # "brevo" sends them with Brevo's HTTP API (works on Render's free plan, where the
     # usual SMTP ports are blocked).
-    email_backend: Literal["console", "brevo"] = "console"
+    # "gmail" sends them from the owner's Gmail, through a small Google Apps Script
+    # (docs/EMAIL.md). No email company or own domain needed.
+    email_backend: Literal["console", "brevo", "gmail"] = "console"
+    gmail_script_url: str = ""                  # https://script.google.com/macros/s/.../exec
+    gmail_script_secret: str = ""               # the same long password as in the script
     brevo_api_key: str = ""
     email_from: str = ""                        # a sender address verified in Brevo
     email_from_name: str = "Smart Expense Tracker"

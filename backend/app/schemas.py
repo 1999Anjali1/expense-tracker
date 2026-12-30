@@ -795,7 +795,8 @@ class InviteRead(BaseModel):
 
 
 class InviteCreated(InviteRead):
-    link: str               # also emailed; the owner can copy it (e.g. to WhatsApp)
+    link: str               # the owner can copy it (e.g. to WhatsApp)
+    emailed: bool = False   # False when email is not set up, and always in the demo
 
 
 class HouseholdView(BaseModel):

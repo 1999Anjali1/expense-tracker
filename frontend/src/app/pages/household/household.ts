@@ -135,7 +135,11 @@ export class HouseholdPage implements OnInit {
       next: (invite) => {
         this.inviteLink.set(invite.link ?? '');
         this.inviteEmail.set('');
-        this.done(`Invite sent to ${invite.email}. You can also copy the link below.`);
+        this.done(
+          invite.emailed
+            ? `Invite sent to ${invite.email}. You can also copy the link below.`
+            : `Invite ready for ${invite.email}. Copy the link below and send it to them.`,
+        );
       },
       error: (e) => this.failed(e),
     });

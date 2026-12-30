@@ -1,11 +1,13 @@
 """HTTP endpoints for the shared household. Every endpoint needs a logged-in user."""
 from collections.abc import Callable
+from html import escape
 from typing import Annotated
 
 from fastapi import APIRouter, BackgroundTasks, HTTPException, Query, Request, status
 
+from app.config import settings
 from app.dependencies import CurrentUser, DbSession
-from app.email import Email, page, send_safely
+from app.email import Email, SendLimit, is_set_up, page, send_safely
 from app.routers.auth import site_url
 from app.routers.expenses import MONTH_PATTERN
 from app.schemas import (
@@ -80,19 +82,30 @@ def invite_email(to: str, inviter: str, household: str, link: str) -> Email:
              f"The link works for {service.INVITE_DAYS} days, for this email address only."]
     return Email(to=to, subject=f"Join \"{household}\" on Smart Expense Tracker",
                  text="\n\n".join([lines[0], link, lines[1]]),
-                 html=page("You're invited", lines, ("Join the household", link)))
+                 html=page("You're invited", [escape(line) for line in lines],
+                           ("Join the household", link)))
+
+
+invite_emails = SendLimit(most=20, seconds=24 * 3600)
 
 
 @router.post("/invites", response_model=InviteCreated, status_code=status.HTTP_201_CREATED)
 def create_invite(data: InviteIn, request: Request, background: BackgroundTasks,
                   user: CurrentUser, db: DbSession):
-    """Owner only. Emails a one-time link, and returns it so it can also be shared by hand."""
+    """Owner only. Emails a one-time link, and returns it so it can also be shared by hand.
+    The demo makes the link but sends no email: anybody can use the demo."""
+    demo = user.email in settings.demo_emails
+    if not demo and not invite_emails.allow(user.id):
+        raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                            detail="Too many invites today. Try again tomorrow.")
     row, raw = run(lambda: service.invite(db, user.id, data.email, service.now()))
     link = f"{site_url(request)}/household/join?token={raw}"
     view = service.view(db, user.id, service.now())
-    background.add_task(send_safely, invite_email(row.email, user.email,
-                                                  view.name if view else "", link))
-    return InviteCreated(id=row.id, email=row.email, expires_at=as_utc(row.expires_at), link=link)
+    if not demo:
+        background.add_task(send_safely, invite_email(row.email, user.email,
+                                                      view.name if view else "", link))
+    return InviteCreated(id=row.id, email=row.email, expires_at=as_utc(row.expires_at), link=link,
+                         emailed=is_set_up() and not demo)
 
 
 @router.delete("/invites/{invite_id}", status_code=status.HTTP_204_NO_CONTENT)

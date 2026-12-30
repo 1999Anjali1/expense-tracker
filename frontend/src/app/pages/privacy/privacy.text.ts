@@ -47,7 +47,7 @@ export const PRIVACY: Record<Lang, TextSection[]> = {
       list: [
         'Render runs the server. Its technical logs can contain your IP address.',
         'Neon stores the database.',
-        'Brevo sends emails, such as password reset links and the reminders you turn on.',
+        'Google (Gmail) sends the app’s emails, such as password reset links, household invites and the reminders you turn on.',
         'Sentry, if it is switched on, receives technical error reports. They contain an account number, but no email address and no amounts typed in forms.',
       ],
     },
@@ -134,7 +134,7 @@ export const PRIVACY: Record<Lang, TextSection[]> = {
       list: [
         'Render تشغّل الخادم. قد تحتوي سجلاتها التقنية على عنوان IP الخاص بك.',
         'Neon تخزّن قاعدة البيانات.',
-        'Brevo ترسل الرسائل الإلكترونية، مثل روابط إعادة تعيين كلمة المرور والتذكيرات التي تفعّلها.',
+        'Google (Gmail) ترسل رسائل التطبيق، مثل روابط إعادة تعيين كلمة المرور ودعوات الأسرة والتذكيرات التي تفعّلها.',
         'Sentry، إذا كانت مفعّلة، تستلم تقارير الأخطاء التقنية. تحتوي على رقم حساب، دون البريد الإلكتروني ودون المبالغ المكتوبة في النماذج.',
       ],
     },

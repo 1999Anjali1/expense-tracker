@@ -11,8 +11,10 @@
   already-rotated token is used again, all of that user's sessions end (theft detection).
   A `token_version` on the user makes "log out everywhere" and a password change cancel
   access tokens immediately.
-- **Email:** sent through Brevo's HTTP API, because Render's free plan blocks the SMTP
-  ports. Locally (`EMAIL_BACKEND=console`) emails are only printed in the terminal.
+- **Email:** sent over HTTPS, because Render's free plan blocks the SMTP ports: from the
+  owner's Gmail through a small Apps Script ([EMAIL.md](EMAIL.md)), or with Brevo's API. The
+  script checks a shared secret and can only send, not read, mail. Limits per user protect the
+  daily quota, and the public demo never sends email. Locally (`EMAIL_BACKEND=console`) emails are only printed in the terminal.
   "Forgot password" always gives the same answer, so it never reveals who has an account.
 - **Shared household:** a separate shared space, so personal data stays private. The
   balance is "paid − own shares ± payments"; splits are exact to the cent and "who pays whom"

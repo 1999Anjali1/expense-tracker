@@ -14,6 +14,7 @@ from sqlalchemy.pool import StaticPool
 
 from app.database import Base, get_db
 from app.main import app
+from app.routers import auth, household
 
 PASSWORD = "secret-pass-123"
 # HTTPS like production, so the "Secure" refresh cookie is sent back by the test client.
@@ -74,3 +75,10 @@ def db_session(anon_client: TestClient) -> Iterator[Session]:
     db = next(app.dependency_overrides[get_db]())
     yield db
     db.close()
+
+
+@pytest.fixture(autouse=True)
+def fresh_email_limits() -> None:
+    """Every test has a new database, where user ids start at 1 again."""
+    auth.test_emails.reset()
+    household.invite_emails.reset()

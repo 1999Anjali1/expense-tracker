@@ -23,7 +23,7 @@ from fastapi.security import OAuth2PasswordRequestForm
 
 from app.config import settings
 from app.dependencies import CurrentUser, DbSession
-from app.email import Email, EmailError, page, send_email, send_safely
+from app.email import Email, EmailError, SendLimit, is_set_up, page, send_email, send_safely
 from app.models import User
 from app.schemas import (
     CURRENCIES,
@@ -297,9 +297,19 @@ def reset_password(data: ResetPassword, db: DbSession) -> None:
                             detail="This link is not valid or has expired.")
 
 
+test_emails = SendLimit(most=5, seconds=3600)
+
+
 @router.post("/me/test-email", status_code=status.HTTP_202_ACCEPTED)
 def send_test_email(user: CurrentUser, request: Request) -> dict[str, str]:
     """Check that email works: sends a short message to the logged-in user."""
+    refuse_for_demo(user)
+    if not is_set_up():
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT,
+                            detail="Email is not set up yet, so nothing was sent.")
+    if not test_emails.allow(user.id):
+        raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                            detail="Too many test emails. Try again in an hour.")
     email = Email(to=user.email, subject="Test email from Smart Expense Tracker",
                   text="Email is working. You will get bill reminders here.",
                   html=page("Email is working", ["You will get bill reminders here."],

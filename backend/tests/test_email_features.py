@@ -1,4 +1,5 @@
 """Tests for "forgot password", bill reminders and the email sender."""
+import io
 import json
 import re
 from datetime import UTC, date, datetime, timedelta
@@ -127,13 +128,15 @@ def test_turn_reminders_on_without_changing_the_currency(client):
     assert (me["bill_reminders"], me["currency"]) == (True, "USD")
 
 
-def test_send_a_test_email(client):
+def test_test_email_says_when_email_is_off(client):
     response = client.post("/api/auth/me/test-email")
-    assert response.status_code == 202
-    assert email_module.SENT[0].subject == "Test email from Smart Expense Tracker"
+    assert response.status_code == 409
+    assert response.json()["detail"] == "Email is not set up yet, so nothing was sent."
+    assert email_module.SENT == []
 
 
-def test_test_email_reports_a_missing_setup(client, monkeypatch):
+def test_test_email_reports_a_missing_setup(login_as, monkeypatch):
+    client = login_as("someone@mail.example.org")
     monkeypatch.setattr(settings, "email_backend", "brevo")
     monkeypatch.setattr(settings, "brevo_api_key", "")
     response = client.post("/api/auth/me/test-email")
@@ -214,14 +217,14 @@ def test_brevo_request(monkeypatch):
     monkeypatch.setattr(settings, "email_from", "me@example.com")
     monkeypatch.setattr(email_module.urllib.request, "urlopen", fake_urlopen)
 
-    email_module.send_email(email_module.Email("you@example.com", "Hi", "text", "<p>html</p>"))
+    email_module.send_email(email_module.Email("you@mail.example.org", "Hi", "text", "<p>html</p>"))
 
     request, timeout = calls[0]
     body = json.loads(request.data)
     assert request.full_url == "https://api.brevo.com/v3/smtp/email" and timeout == 15
     assert request.get_header("Api-key") == "key-123"
     assert body["sender"]["email"] == "me@example.com" and body["to"] == [{"email":
-                                                                          "you@example.com"}]
+                                                                          "you@mail.example.org"}]
     assert email_module.SENT == []                       # nothing went to the console outbox
 
 
@@ -234,3 +237,94 @@ def test_brevo_network_error(monkeypatch):
     monkeypatch.setattr(settings, "email_from", "me@example.com")
     monkeypatch.setattr(email_module.urllib.request, "urlopen", broken)
     assert email_module.send_safely(email_module.Email("a@b.c", "s", "t", "h")) is False
+
+
+# ---------- Gmail sender (Apps Script) ----------
+SCRIPT = "https://script.google.com/macros/s/abc/exec"
+MAIL = email_module.Email("you@mail.example.org", "Hi", "text", "<p>html</p>")
+
+
+@pytest.fixture
+def gmail(monkeypatch):
+    """Turns the Gmail sender on. `gmail.reply` is what Google answers; `gmail.calls` = requests."""
+    class Fake:
+        reply = b'{"ok": true}'
+        calls: list = []
+
+        def __call__(self, request, timeout):
+            self.calls.append(request)
+            if isinstance(self.reply, Exception):
+                raise self.reply
+            return io.BytesIO(self.reply)
+
+    fake = Fake()
+    fake.calls = []
+    monkeypatch.setattr(settings, "email_backend", "gmail")
+    monkeypatch.setattr(settings, "gmail_script_url", SCRIPT)
+    monkeypatch.setattr(settings, "gmail_script_secret", "s3cret")
+    monkeypatch.setattr(email_module.urllib.request, "urlopen", fake)
+    return fake
+
+
+def test_gmail_request(gmail):
+    email_module.send_email(MAIL)
+    [request] = gmail.calls
+    assert request.full_url == SCRIPT and request.get_method() == "POST"
+    assert json.loads(request.data) == {
+        "secret": "s3cret", "to": "you@mail.example.org", "subject": "Hi", "text": "text",
+        "html": "<p>html</p>", "name": "Smart Expense Tracker"}
+
+
+@pytest.mark.parametrize(("reply", "message"), [
+    (b'{"ok": false, "error": "secret"}', "are not the same"),
+    (b'{"ok": false, "error": "quota"}', "limit is used up"),
+    (b'{"ok": false, "error": "failed"}', "could not send it"),
+    (b"[]", "could not send it"),
+    (b"<html>Sign in</html>", "Anyone"),              # deployed for "Only myself"
+    (b"\xff\xfe", "Anyone"),
+    (OSError("no network"), "could not be reached"),
+])
+def test_gmail_problems_are_never_reported_as_sent(gmail, reply, message):
+    gmail.reply = reply
+    with pytest.raises(email_module.EmailError, match=message) as error:
+        email_module.send_email(MAIL)
+    assert "s3cret" not in str(error.value) and SCRIPT not in str(error.value)
+    assert email_module.send_safely(MAIL) is False
+
+
+@pytest.mark.parametrize("url", ["", "https://evil.test/macros/s/abc/exec",
+                                 "https://script.google.com/macros/s/abc/dev"])
+def test_gmail_needs_the_right_link(gmail, monkeypatch, url):
+    monkeypatch.setattr(settings, "gmail_script_url", url)
+    with pytest.raises(email_module.EmailError):
+        email_module.send_email(MAIL)
+    assert gmail.calls == []                              # the secret went nowhere
+
+
+def test_test_email_goes_out_but_not_endlessly(gmail, login_as):
+    client = login_as("someone@mail.example.org")
+    answers = [client.post("/api/auth/me/test-email").status_code for _ in range(6)]
+    assert answers == [202] * 5 + [429]
+    assert len(gmail.calls) == 5
+
+
+def test_strangers_cannot_send_email_from_the_demo(gmail, login_as):
+    demo = login_as("demo@example.com")
+    assert demo.post("/api/auth/me/test-email").status_code == 403
+    demo.post("/api/household", json={"name": "Home"})
+    invite = demo.post("/api/household/invites", json={"email": "victim@mail.example.org"}).json()
+    assert "token=" in invite["link"] and invite["emailed"] is False
+    demo.post("/api/auth/forgot-password", json={"email": "demo@example.com"})
+    assert gmail.calls == []
+
+
+def test_invites_are_limited_and_names_cannot_add_html(gmail, login_as):
+    owner = login_as("owner@mail.example.org")
+    owner.post("/api/household", json={"name": "<a href=x>Win</a>"})
+    codes = []
+    for _ in range(21):                                   # invite, cancel, invite again ...
+        response = owner.post("/api/household/invites", json={"email": "friend@mail.example.org"})
+        codes.append(response.status_code)
+    assert codes == [201] * 20 + [429]
+    html = json.loads(gmail.calls[0].data)["html"]
+    assert "<a href=x>" not in html and "&lt;a href=x&gt;" in html

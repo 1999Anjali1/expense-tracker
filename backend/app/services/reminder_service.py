@@ -1,6 +1,7 @@
 """Email users a few days before their recurring expenses are due."""
 from collections import defaultdict
 from datetime import date, timedelta
+from html import escape
 
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
@@ -19,7 +20,7 @@ def reminder_email(user: User, items: list[RecurringExpense], app_url: str) -> E
         to=user.email,
         subject=f"Coming up: {len(items)} bill(s), {user.currency} {total:,.2f}",
         text="\n".join([intro, "", *lines, "", f"See them: {app_url}/recurring"]),
-        html=page("Bills coming up", [intro, "<br>".join(lines),
+        html=page("Bills coming up", [intro, "<br>".join(escape(line) for line in lines),
                                       f"Total: <strong>{user.currency} {total:,.2f}</strong>"],
                   ("Open Recurring", f"{app_url}/recurring")),
     )

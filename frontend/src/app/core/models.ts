@@ -405,6 +405,7 @@ export interface Invite {
   email: string;
   expires_at: string;
   link?: string;
+  emailed?: boolean; // false: the owner has to share the link
 }
 
 export interface Household {
