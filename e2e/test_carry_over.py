@@ -1,24 +1,22 @@
 """A budget that adds its unspent money to the next month."""
 from datetime import date, timedelta
 
-import requests
 from conftest import PASSWORD, log_in
-from playwright.sync_api import Page, expect
+from playwright.sync_api import APIRequestContext, Page, expect
 
 LAST_MONTH = (date.today().replace(day=1) - timedelta(days=1)).strftime("%Y-%m")
 
 
-def test_unspent_money_is_added_to_the_next_month(page: Page, base_url: str, new_user):
+def test_unspent_money_is_added_to_the_next_month(page: Page, api: APIRequestContext, new_user):
     email = new_user()
-    api = requests.Session()
-    token = api.post(f"{base_url}/api/auth/login",
-                     data={"username": email, "password": PASSWORD}).json()["access_token"]
-    api.headers["Authorization"] = f"Bearer {token}"
+    login = api.post("/api/auth/login", form={"username": email, "password": PASSWORD})
+    headers = {"Authorization": f"Bearer {login.json()['access_token']}"}
     # Last month: 800 for food, 300 spent, carrying over turned on then
-    api.put(f"{base_url}/api/category-budgets/Food",
-            json={"monthly_amount": 800, "carry_over": True, "month": LAST_MONTH})
-    api.post(f"{base_url}/api/expenses", json={"amount": 300, "category": "Food",
-             "description": "Groceries", "spent_on": f"{LAST_MONTH}-10"})
+    limit = {"monthly_amount": 800, "carry_over": True, "month": LAST_MONTH}
+    assert api.put("/api/category-budgets/Food", data=limit, headers=headers).ok
+    expense = {"amount": 300, "category": "Food", "description": "Groceries",
+               "spent_on": f"{LAST_MONTH}-10"}
+    assert api.post("/api/expenses", data=expense, headers=headers).ok
 
     log_in(page, email)
     expect(page).to_have_url("/dashboard")
