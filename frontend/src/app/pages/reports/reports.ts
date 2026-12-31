@@ -8,6 +8,8 @@ import { AuthService } from '../../core/auth.service';
 import { shortMonth, trendChartConfig } from '../../core/charts';
 import { MonthComparison, YearReport } from '../../core/models';
 import { ReportService, changeLabel, downloadBlob } from '../../core/report.service';
+import { I18nService } from '../../core/i18n/i18n.service';
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { PageHeader } from '../../shared/ui';
 
 function localDate(date: Date): string {
@@ -20,16 +22,16 @@ function currentMonth(): string {
 
 @Component({
   selector: 'app-reports',
-  imports: [PageHeader, MoneyPipe, FormsModule, ChartView],
+  imports: [TranslatePipe, PageHeader, MoneyPipe, FormsModule, ChartView],
   templateUrl: './reports.html',
   styleUrl: './reports.css',
 })
 export class ReportsPage implements OnInit {
+  protected readonly i18n = inject(I18nService);
   private readonly api = inject(ReportService);
   private readonly auth = inject(AuthService);
 
   protected readonly changeLabel = changeLabel;
-  protected readonly shortMonth = shortMonth;
   protected readonly thisYear = new Date().getFullYear();
   protected readonly years = Array.from({ length: 6 }, (_, i) => this.thisYear - i);
 
@@ -48,8 +50,17 @@ export class ReportsPage implements OnInit {
     const report = this.report();
     if (!report) return null;
     const trend = report.months.map((m) => ({ month: m.month, total: m.spent, income: m.income }));
-    return trendChartConfig(trend, null, this.auth.currency());
+    return trendChartConfig(trend, null, this.auth.currency(), {
+      t: (text) => this.i18n.t(text),
+      locale: this.i18n.locale(),
+      rtl: this.i18n.rtl(),
+    });
   });
+
+  /** "Dec 26", or "ديسمبر 26" in Arabic. */
+  monthText(month: string): string {
+    return shortMonth(month, this.i18n.lang() === 'ar' ? this.i18n.locale() : 'en-US');
+  }
 
   ngOnInit(): void {
     this.loadYear();
@@ -82,7 +93,7 @@ export class ReportsPage implements OnInit {
 
   download(): void {
     if (!this.dateFrom() || !this.dateTo() || this.dateFrom() > this.dateTo()) {
-      this.exportMessage.set('Choose a start date that is on or before the end date.');
+      this.exportMessage.set(this.i18n.t('Choose a start date that is on or before the end date.'));
       return;
     }
     this.exporting.set(true);
@@ -90,7 +101,7 @@ export class ReportsPage implements OnInit {
     this.api.exportCsv(this.dateFrom(), this.dateTo()).subscribe({
       next: (blob) => {
         downloadBlob(blob, `expenses_${this.dateFrom()}_to_${this.dateTo()}.csv`);
-        this.exportMessage.set('Downloaded. Open the file in Excel or Numbers.');
+        this.exportMessage.set(this.i18n.t('Downloaded. Open the file in Excel or Numbers.'));
         this.exporting.set(false);
       },
       error: (err) => {

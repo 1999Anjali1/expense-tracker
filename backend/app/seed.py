@@ -28,6 +28,7 @@ from app.models import (
 )
 from app.schemas import (
     AccountIn,
+    BudgetIn,
     CategoryIn,
     ContributionIn,
     GoalCreate,
@@ -132,11 +133,16 @@ def add_spending(db: Session, user_id: int, today: date, accounts: dict[str, int
     db.commit()
 
 
-def add_category_budgets(db: Session, user_id: int) -> None:
+def add_category_budgets(db: Session, user_id: int, today: date) -> None:
+    """Shopping carries its unspent money over, since last month."""
     limits = [(Category.FOOD, 800), (Category.BILLS, 700), (Category.SHOPPING, 450),
               (Category.TRANSPORT, 250)]
     for category, amount in limits:
-        category_budget_service.set_category_budget(db, user_id, category, amount)
+        limit = category_budget_service.set_category_budget(
+            db, user_id, category, BudgetIn(monthly_amount=amount))
+        if category is Category.SHOPPING:
+            limit.carry_from = (today.replace(day=1) - timedelta(days=1)).strftime("%Y-%m")
+    db.commit()
 
 
 def add_recurring(db: Session, user_id: int, today: date) -> None:
@@ -251,8 +257,8 @@ def seed(db: Session, today: date) -> None:
     add_spending(db, user.id, today, accounts)
     add_subscription_history(db, user.id, today, accounts["bank"])
     add_bank_sms(db, user, today)
-    budget_service.set_budget(db, user.id, 2500)
-    add_category_budgets(db, user.id)
+    budget_service.set_budget(db, user.id, BudgetIn(monthly_amount=2500))
+    add_category_budgets(db, user.id, today)
     add_recurring(db, user.id, today)
     add_categories(db, user.id)
     add_loans(db, user.id)

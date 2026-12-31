@@ -68,6 +68,6 @@ def test_users_only_see_their_own_data(login_as):
     assert ravi.get("/api/expenses").json() == []                     # Ravi sees nothing
     assert ravi.get(f"/api/expenses/{expense_id}").status_code == 404  # can't read it
     assert ravi.delete(f"/api/expenses/{expense_id}").status_code == 404   # can't delete it
-    assert ravi.get("/api/budget").json() == {"monthly_amount": None}
+    assert ravi.get("/api/budget").json()["monthly_amount"] is None
     assert ravi.get("/api/summary").json()["total"] == 0
     assert len(anjali.get("/api/expenses").json()) == 1               # Anjali's data is safe

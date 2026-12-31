@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { environment } from '../../environments/environment';
+import { thisMonth } from './day.pipe';
 import {
   BuiltInCategory,
   Category,
@@ -86,9 +87,12 @@ export class ExpenseService {
     return this.http.get<BuiltInCategory[]>(`${this.api}/categories`);
   }
 
-  setBudget(monthlyAmount: number): Observable<{ monthly_amount: number }> {
+  /** Without `carryOver`, carrying unspent money over stays as it is. */
+  setBudget(monthlyAmount: number, carryOver?: boolean): Observable<{ monthly_amount: number }> {
     return this.http.put<{ monthly_amount: number }>(`${this.api}/budget`, {
       monthly_amount: monthlyAmount,
+      month: thisMonth(),
+      ...(carryOver !== undefined && { carry_over: carryOver }),
     });
   }
 }

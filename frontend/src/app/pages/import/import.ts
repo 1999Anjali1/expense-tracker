@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -10,6 +9,9 @@ import { ExpenseService } from '../../core/expense.service';
 import { ImportService } from '../../core/import.service';
 import { Category, CategorySource, ColumnMapping, ImportPreview, ImportRow } from '../../core/models';
 import { MoneyPipe } from '../../core/money.pipe';
+import { I18nService } from '../../core/i18n/i18n.service';
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
+import { DayPipe } from '../../core/day.pipe';
 import { PageHeader } from '../../shared/ui';
 
 /** One row on screen: the server's suggestion plus what the user changed. */
@@ -39,11 +41,12 @@ const SOURCE_TEXT: Record<CategorySource, string> = {
 
 @Component({
   selector: 'app-import',
-  imports: [PageHeader, DatePipe, FormsModule, MoneyPipe, RouterLink],
+  imports: [TranslatePipe, DayPipe, PageHeader, FormsModule, MoneyPipe, RouterLink],
   templateUrl: './import.html',
   styleUrl: './import.css',
 })
 export class ImportPage implements OnInit {
+  protected readonly i18n = inject(I18nService);
   private readonly api = inject(ImportService);
   private readonly expenses = inject(ExpenseService);
   protected readonly accounts = inject(AccountService);
@@ -110,6 +113,12 @@ export class ImportPage implements OnInit {
     this.mapping.set({ ...current, [field]: value === '' ? null : value } as ColumnMapping);
   }
 
+  /** "Row 7: could not read the date or amount", as the server says it. */
+  rowError(text: string): string {
+    const row = /^Row (\d+): could not read the date or amount$/.exec(text);
+    return row ? this.i18n.t('Row {number}: could not read the date or amount', { number: row[1] }) : text;
+  }
+
   toggle(row: EditableRow): void {
     this.rows.update((rows) => rows.map((r) => (r === row ? { ...r, selected: !r.selected } : r)));
   }
@@ -135,7 +144,7 @@ export class ImportPage implements OnInit {
     this.busy.set(true);
     this.api.commit(items).subscribe({
       next: ({ created }) => {
-        this.done.set(`${created} expense${created === 1 ? '' : 's'} imported.`);
+        this.done.set(this.i18n.t(created === 1 ? '1 expense imported.' : '{count} expenses imported.', { count: created }));
         this.preview.set(null);
         this.rows.set([]);
         this.file.set(null);

@@ -1,5 +1,5 @@
-<app-page-header heading="Categories & tags"
-                 text="Add your own categories next to the built-in ones. Renaming one changes all its expenses. Hiding one keeps its history." />
+<app-page-header [heading]="'Categories & tags' | t"
+                 [text]="'Add your own categories next to the built-in ones. Renaming one changes all its expenses. Hiding one keeps its history.' | t" />
 
 @if (message()) {
   <p class="ok-message" role="status">{{ message() }}</p>
@@ -10,44 +10,44 @@
 
 <div class="layout">
   <section class="card">
-    <h3>{{ editing() ? 'Edit "' + editing()?.name + '"' : 'Add a category' }}</h3>
+    <h3>{{ (editing() ? 'Edit "{name}"' : 'Add a category') | t: { name: editing()?.name } }}</h3>
     <form [formGroup]="form" (ngSubmit)="save()" class="stack">
       <div class="preview" aria-hidden="true">
         <span class="chip" [style.border-color]="form.controls.color.value">
           <span class="dot" [style.background]="form.controls.color.value"></span>
-          {{ form.controls.icon.value }} {{ form.controls.name.value || 'New category' }}
+          {{ form.controls.icon.value }} {{ form.controls.name.value || ('New category' | t) }}
         </span>
       </div>
-      <label>Name
-        <input formControlName="name" placeholder="e.g. Kids school" maxlength="20" />
+      <label>{{ 'Name' | t }}
+        <input formControlName="name" [placeholder]="'e.g. Kids school' | t" maxlength="20" />
         @if (form.controls.name.touched && form.controls.name.hasError('pattern')) {
-          <small class="error">A name cannot contain / \ ? # or %</small>
+          <small class="error">{{ 'A name cannot contain / \\ ? # or %' | t }}</small>
         }
       </label>
-      <label>Icon (one emoji)
+      <label>{{ 'Icon (one emoji)' | t }}
         <input formControlName="icon" maxlength="8" class="icon-input" />
       </label>
-      <div class="picks" role="group" aria-label="Quick icons">
+      <div class="picks" role="group" [attr.aria-label]="'Quick icons' | t">
         @for (icon of quickIcons; track icon) {
           <button type="button" class="pick" [class.chosen]="form.controls.icon.value === icon" (click)="pickIcon(icon)">{{ icon }}</button>
         }
       </div>
-      <label>Colour
+      <label>{{ 'Colour' | t }}
         <input type="color" formControlName="color" />
       </label>
-      <div class="picks" role="group" aria-label="Quick colours">
+      <div class="picks" role="group" [attr.aria-label]="'Quick colours' | t">
         @for (color of quickColors; track color) {
           <button type="button" class="swatch" [style.background]="color" [class.chosen]="form.controls.color.value === color"
-                  [attr.aria-label]="'Colour ' + color" (click)="pickColor(color)"></button>
+                  [attr.aria-label]="'Colour {color}' | t: { color }" (click)="pickColor(color)"></button>
         }
       </div>
       @if (editing()) {
-        <label class="check"><input type="checkbox" formControlName="hidden" /> Hide from the lists when adding expenses</label>
+        <label class="check"><input type="checkbox" formControlName="hidden" /> {{ 'Hide from the lists when adding expenses' | t }}</label>
       }
       <div class="buttons">
-        <button type="submit" [disabled]="busy()">{{ editing() ? 'Save' : 'Add category' }}</button>
+        <button type="submit" [disabled]="busy()">{{ (editing() ? 'Save' : 'Add category') | t }}</button>
         @if (editing()) {
-          <button type="button" class="secondary" (click)="cancelEdit()">Cancel</button>
+          <button type="button" class="secondary" (click)="cancelEdit()">{{ 'Cancel' | t }}</button>
         }
       </div>
     </form>
@@ -55,9 +55,9 @@
 
   <div>
     <section class="card">
-      <h3>Your categories</h3>
+      <h3>{{ 'Your categories' | t }}</h3>
       @if (custom().length === 0) {
-        <p class="muted">None yet. Add one on the left, for example "Kids school", "Pets" or "Gym".</p>
+        <p class="muted">{{ 'None yet. Add one on the left, for example "Kids school", "Pets" or "Gym".' | t }}</p>
       }
       <ul class="list">
         @for (c of custom(); track c.id) {
@@ -65,27 +65,27 @@
             <span class="dot" [style.background]="c.color" aria-hidden="true"></span>
             <span class="icon" aria-hidden="true">{{ c.icon }}</span>
             <span class="name">{{ c.name }}
-              @if (c.hidden) { <span class="tag">hidden</span> }
+              @if (c.hidden) { <span class="tag">{{ 'hidden' | t }}</span> }
             </span>
-            <span class="count muted">{{ c.expense_count }} expense{{ c.expense_count === 1 ? '' : 's' }}</span>
+            <span class="count muted">{{ c.expense_count | count: 'expense' }}</span>
             <span class="actions">
-              <button type="button" class="link" (click)="edit(c)">Edit</button>
-              <button type="button" class="link" (click)="toggleHidden(c)">{{ c.hidden ? 'Show' : 'Hide' }}</button>
-              <button type="button" class="link danger-link" (click)="askDelete(c)">Delete</button>
+              <button type="button" class="link" (click)="edit(c)">{{ 'Edit' | t }}</button>
+              <button type="button" class="link" (click)="toggleHidden(c)">{{ (c.hidden ? 'Show' : 'Hide') | t }}</button>
+              <button type="button" class="link danger-link" (click)="askDelete(c)">{{ 'Delete' | t }}</button>
             </span>
             @if (deleting()?.id === c.id) {
-              <div class="confirm" role="group" [attr.aria-label]="'Delete ' + c.name">
+              <div class="confirm" role="group" [attr.aria-label]="'Delete {name}' | t: { name: c.name }">
                 @if (c.expense_count) {
-                  <label>Move its {{ c.expense_count }} expense{{ c.expense_count === 1 ? '' : 's' }} to
+                  <label>{{ 'Move its {expenses} to' | t: { expenses: (c.expense_count | count: 'expense') } }}
                     <select [ngModel]="moveTo()" (ngModelChange)="moveTo.set($event)" [ngModelOptions]="{ standalone: true }">
-                      @for (name of moveChoices(); track name) { <option [value]="name">{{ name }}</option> }
+                      @for (name of moveChoices(); track name) { <option [value]="name">{{ name | t }}</option> }
                     </select>
                   </label>
                 } @else {
-                  <span>Delete "{{ c.name }}"?</span>
+                  <span>{{ 'Delete "{name}"?' | t: { name: c.name } }}</span>
                 }
-                <button type="button" class="danger" (click)="confirmDelete()" [disabled]="busy()">Delete</button>
-                <button type="button" class="secondary" (click)="deleting.set(null)">Cancel</button>
+                <button type="button" class="danger" (click)="confirmDelete()" [disabled]="busy()">{{ 'Delete' | t }}</button>
+                <button type="button" class="secondary" (click)="deleting.set(null)">{{ 'Cancel' | t }}</button>
               </div>
             }
           </li>
@@ -94,12 +94,12 @@
     </section>
 
     <section class="card">
-      <h3>Tags</h3>
+      <h3>{{ 'Tags' | t }}</h3>
       <p class="muted small">
-        Labels across categories, e.g. <em>trip-india</em> or <em>work</em>. Add them when you add or edit an expense.
+        {{ 'Labels across categories, e.g. trip-india or work. Add them when you add or edit an expense.' | t }}
       </p>
       @if (tags().length === 0) {
-        <p class="muted">No tags yet.</p>
+        <p class="muted">{{ 'No tags yet.' | t }}</p>
       }
       <ul class="list tags">
         @for (t of tags(); track t.name) {
@@ -107,18 +107,18 @@
             @if (renamingTag() === t.name) {
               <span class="rename">
                 <input [ngModel]="newTagName()" (ngModelChange)="newTagName.set($event)" [ngModelOptions]="{ standalone: true }"
-                       maxlength="20" [attr.aria-label]="'New name for ' + t.name" (keyup.enter)="saveTagName(t)" />
-                <button type="button" (click)="saveTagName(t)">Save</button>
-                <button type="button" class="secondary" (click)="renamingTag.set(null)">Cancel</button>
+                       maxlength="20" [attr.aria-label]="'New name for {name}' | t: { name: t.name }" (keyup.enter)="saveTagName(t)" />
+                <button type="button" (click)="saveTagName(t)">{{ 'Save' | t }}</button>
+                <button type="button" class="secondary" (click)="renamingTag.set(null)">{{ 'Cancel' | t }}</button>
               </span>
             } @else {
               <a class="tag-name" [routerLink]="['/expenses']" [queryParams]="{ tag: t.name }">#{{ t.name }}</a>
             }
-            <span class="count muted">{{ t.count }} expense{{ t.count === 1 ? '' : 's' }}</span>
+            <span class="count muted">{{ t.count | count: 'expense' }}</span>
             <span class="total">{{ t.total | money }}</span>
             <span class="actions">
-              <button type="button" class="link" (click)="startRenameTag(t)">Rename</button>
-              <button type="button" class="link danger-link" (click)="removeTag(t)">Remove</button>
+              <button type="button" class="link" (click)="startRenameTag(t)">{{ 'Rename' | t }}</button>
+              <button type="button" class="link danger-link" (click)="removeTag(t)">{{ 'Remove' | t }}</button>
             </span>
           </li>
         }
@@ -126,15 +126,15 @@
     </section>
 
     <section class="card">
-      <h3>Built-in</h3>
-      <p class="muted small">Always there. Shared household expenses use only these.</p>
+      <h3>{{ 'Built-in' | t }}</h3>
+      <p class="muted small">{{ 'Always there. Shared household expenses use only these.' | t }}</p>
       <ul class="list">
         @for (c of builtIn(); track c.name) {
           <li>
             <span class="dot" [style.background]="c.color" aria-hidden="true"></span>
             <span class="icon" aria-hidden="true">{{ c.icon }}</span>
-            <span class="name">{{ c.name }}</span>
-            <span class="count muted">{{ c.expense_count }} expense{{ c.expense_count === 1 ? '' : 's' }}</span>
+            <span class="name">{{ c.name | t }}</span>
+            <span class="count muted">{{ c.expense_count | count: 'expense' }}</span>
           </li>
         }
       </ul>

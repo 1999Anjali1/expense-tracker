@@ -17,3 +17,6 @@
 .numbers { font-size: 14px; margin: 10px 0 12px; }
 .limit-form { display: flex; gap: 8px; flex-wrap: wrap; }
 .limit-form input { flex: 1; min-width: 120px; }
+.carried { display: block; margin-top: 4px; font-size: 13px; color: var(--ok); }
+.carry { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 13px; color: var(--text-2); cursor: pointer; }
+.carry input { width: 16px; height: 16px; margin: 0; flex: none; }

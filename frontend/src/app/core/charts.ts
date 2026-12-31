@@ -116,12 +116,13 @@ export function trendChartConfig(
 export function payoffChartConfig(
   lines: { label: string; balances: number[]; color: string }[],
   currency: Currency = 'QAR',
+  lang: ChartLanguage = ENGLISH,
 ): ChartConfiguration<'line'> {
   const longest = Math.max(0, ...lines.map((line) => line.balances.length));
   return {
     type: 'line',
     data: {
-      labels: Array.from({ length: longest }, (_, i) => `Month ${i + 1}`),
+      labels: Array.from({ length: longest }, (_, i) => `${lang.t('Month')} ${i + 1}`),
       datasets: lines.map((line) => ({
         label: line.label,
         data: line.balances,
@@ -136,7 +137,7 @@ export function payoffChartConfig(
       maintainAspectRatio: false,
       interaction: { mode: 'index', intersect: false },
       plugins: {
-        legend: { position: 'bottom' },
+        legend: { position: 'bottom', rtl: lang.rtl },
         tooltip: {
           callbacks: { label: (ctx) => ` ${ctx.dataset.label}: ${formatMoney(ctx.parsed.y ?? 0, currency)}` },
         },

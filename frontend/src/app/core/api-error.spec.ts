@@ -43,4 +43,25 @@ describe('errorMessage', () => {
     });
     expect(errorMessage(error)).toBe('Bad date');
   });
+
+  describe('on an Arabic page', () => {
+    beforeEach(() => (document.documentElement.lang = 'ar'));
+    afterEach(() => (document.documentElement.lang = 'en'));
+    const say = (detail: unknown, status = 400) => errorMessage(new HttpErrorResponse({ status, error: { detail } }));
+
+    it('translates what the server says', () => {
+      expect(say('Wrong email or password')).toBe('البريد الإلكتروني أو كلمة المرور غير صحيحة');
+      expect(say([{ msg: 'Value error, The name cannot be empty' }], 422)).toBe('لا يمكن أن يكون الاسم فارغاً');
+    });
+
+    it('keeps names and numbers', () => {
+      expect(say('You already have a category called "Pets"')).toBe('لديك فئة باسم "Pets" بالفعل');
+      expect(say('Too many failed attempts. Try again in 1 minute.')).toContain('1');
+      expect(say('a@b.co must settle up first (balance -12.50)')).toContain('-12.50');
+    });
+
+    it('shows an unknown message as it is', () => {
+      expect(say('Something nobody translated')).toBe('Something nobody translated');
+    });
+  });
 });

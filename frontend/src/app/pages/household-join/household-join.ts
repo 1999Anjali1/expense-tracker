@@ -1,20 +1,23 @@
-import { DatePipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { errorMessage } from '../../core/api-error';
 import { AuthService } from '../../core/auth.service';
 import { HouseholdService } from '../../core/household.service';
+import { I18nService } from '../../core/i18n/i18n.service';
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
+import { DayPipe } from '../../core/day.pipe';
 import { InvitePreview } from '../../core/models';
 
 /** Opened from the invite email: /household/join?token=... */
 @Component({
   selector: 'app-household-join',
-  imports: [DatePipe, RouterLink],
+  imports: [TranslatePipe, DayPipe, RouterLink],
   templateUrl: './household-join.html',
   styleUrl: '../household/household.css',
 })
 export class HouseholdJoinPage implements OnInit {
+  protected readonly i18n = inject(I18nService);
   private readonly api = inject(HouseholdService);
   private readonly router = inject(Router);
   protected readonly auth = inject(AuthService);
@@ -30,7 +33,7 @@ export class HouseholdJoinPage implements OnInit {
 
   ngOnInit(): void {
     if (!this.token) {
-      this.error.set('This page needs the link from the invite email.');
+      this.error.set(this.i18n.t('This page needs the link from the invite email.'));
       return;
     }
     this.api.preview(this.token).subscribe({

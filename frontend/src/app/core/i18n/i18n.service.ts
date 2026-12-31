@@ -28,6 +28,9 @@ export class I18nService {
   /** For dates and month names: Arabic names, but the usual 0-9 digits (as on Qatari bills). */
   readonly locale = computed(() => (this.lang() === 'ar' ? 'ar-QA-u-nu-latn' : 'en-GB'));
 
+  /** Between two names, "from → to": it must point the way the page is read. */
+  readonly arrow = computed(() => (this.rtl() ? '←' : '→'));
+
   constructor() {
     this.apply();
   }

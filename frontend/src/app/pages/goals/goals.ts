@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
@@ -6,6 +5,10 @@ import { errorMessage } from '../../core/api-error';
 import { GoalService } from '../../core/goal.service';
 import { Contribution, Goal, GoalInput, GoalStatus } from '../../core/models';
 import { MoneyPipe } from '../../core/money.pipe';
+import { I18nService } from '../../core/i18n/i18n.service';
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
+import { CountPipe } from '../../core/i18n/count';
+import { DayPipe } from '../../core/day.pipe';
 import { PageHeader } from '../../shared/ui';
 
 const STATUS_TEXT: Record<GoalStatus, string> = {
@@ -16,11 +19,12 @@ const STATUS_TEXT: Record<GoalStatus, string> = {
 
 @Component({
   selector: 'app-goals',
-  imports: [PageHeader, DatePipe, MoneyPipe, ReactiveFormsModule],
+  imports: [TranslatePipe, CountPipe, DayPipe, PageHeader, MoneyPipe, ReactiveFormsModule],
   templateUrl: './goals.html',
   styleUrl: './goals.css',
 })
 export class GoalsPage implements OnInit {
+  protected readonly i18n = inject(I18nService);
   private readonly api = inject(GoalService);
 
   protected readonly statusText = STATUS_TEXT;
@@ -84,7 +88,7 @@ export class GoalsPage implements OnInit {
     this.error.set('');
     request.subscribe({
       next: (goal) => {
-        this.message.set(editing ? `"${goal.name}" saved.` : `Goal "${goal.name}" added.`);
+        this.message.set(this.i18n.t(editing ? '"{name}" saved.' : 'Goal "{name}" added.', { name: goal.name }));
         this.saving.set(false);
         this.cancelEdit();
         this.load();
@@ -117,7 +121,7 @@ export class GoalsPage implements OnInit {
   move(goal: Goal, input: HTMLInputElement, direction: 1 | -1): void {
     const amount = input.valueAsNumber;
     if (!(amount > 0)) {
-      this.error.set('Enter an amount above 0.');
+      this.error.set(this.i18n.t('Enter an amount above 0.'));
       return;
     }
     this.error.set('');
@@ -126,11 +130,14 @@ export class GoalsPage implements OnInit {
         input.value = '';
         this.replace(updated);
         this.message.set(
-          updated.status === 'ACHIEVED' && goal.status !== 'ACHIEVED'
-            ? `🎉 You reached "${goal.name}"!`
-            : direction === 1
-              ? `Added to "${goal.name}".`
-              : `Taken out of "${goal.name}".`,
+          this.i18n.t(
+            updated.status === 'ACHIEVED' && goal.status !== 'ACHIEVED'
+              ? '🎉 You reached "{name}"!'
+              : direction === 1
+                ? 'Added to "{name}".'
+                : 'Taken out of "{name}".',
+            { name: goal.name },
+          ),
         );
         if (this.historyFor() === goal.id) this.showHistory(goal, true);
       },
@@ -150,10 +157,10 @@ export class GoalsPage implements OnInit {
   }
 
   remove(goal: Goal): void {
-    if (!confirm(`Delete the goal "${goal.name}" and its history?`)) return;
+    if (!confirm(this.i18n.t('Delete the goal "{name}" and its history?', { name: goal.name }))) return;
     this.api.delete(goal.id).subscribe({
       next: () => {
-        this.message.set(`"${goal.name}" deleted.`);
+        this.message.set(this.i18n.t('"{name}" deleted.', { name: goal.name }));
         this.load();
       },
       error: (err) => this.error.set(errorMessage(err)),

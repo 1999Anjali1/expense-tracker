@@ -48,6 +48,11 @@
   dark) is kept per device in localStorage; "system" follows `prefers-color-scheme` live.
   A tiny script in `index.html` sets the theme before Angular starts, so a dark screen never
   flashes white. Charts redraw with readable text and grid colours when the theme changes.
+- **Carrying unspent money over:** nothing is stored per month. A budget keeps the month the
+  carrying started (`carry_from`) and what was carried into it (`carry_base`); the rest is worked
+  out from the expenses, so correcting an old expense corrects the carried money too. A month that
+  went over budget carries nothing. A new amount moves the start to the current month, so the past
+  is not worked out again with an amount it never had.
 - **Arabic / right-to-left:** the English text itself is the translation key
   (`{{ 'Add expense' | t }}`, `i18n.t('Deleted "{name}".', { name })`), and `core/i18n/ar.ts`
   holds the Arabic. A missing text simply stays English, and `scripts/check-translations.mjs`

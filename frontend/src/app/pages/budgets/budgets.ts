@@ -100,6 +100,31 @@ export class BudgetsPage implements OnInit {
     });
   }
 
+  /** Turn "add unspent money to the next month" on or off; it starts with the current month. */
+  carryOver(row: CategoryBudgetStatus, on: boolean): void {
+    if (row.monthly_amount === null) return;
+    this.saving.set(row.category);
+    this.api.set(row.category, row.monthly_amount, on).subscribe({
+      next: () => {
+        this.message.set(
+          this.i18n.t(
+            on
+              ? '{category}: what is left at the end of this month is added to the next one.'
+              : '{category}: every month starts with the same limit again.',
+            { category: this.i18n.t(row.category) },
+          ),
+        );
+        this.saving.set(null);
+        this.load();
+      },
+      error: (err) => {
+        this.error.set(errorMessage(err));
+        this.saving.set(null);
+        this.load();
+      },
+    });
+  }
+
   remove(row: CategoryBudgetStatus): void {
     if (!confirm(this.i18n.t('Remove the {category} limit?', { category: this.i18n.t(row.category) }))) {
       return;

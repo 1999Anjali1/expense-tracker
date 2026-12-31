@@ -28,9 +28,9 @@ def list_category_budgets(
 def set_category_budget(category: str, data: CategoryBudgetIn, user: CurrentUser,
                         db: DbSession):
     check_categories(db, user.id, category)
-    limit = category_budget_service.set_category_budget(db, user.id, category,
-                                                        data.monthly_amount)
-    return CategoryBudgetOut(category=category, monthly_amount=limit.monthly_amount)
+    limit = category_budget_service.set_category_budget(db, user.id, category, data)
+    return CategoryBudgetOut(category=category, monthly_amount=limit.monthly_amount,
+                             carry_over=limit.carry_from is not None)
 
 
 @router.delete("/{category}", status_code=status.HTTP_204_NO_CONTENT)

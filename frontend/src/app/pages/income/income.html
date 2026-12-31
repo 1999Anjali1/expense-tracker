@@ -1,46 +1,46 @@
-<app-page-header heading="Income">
-  <app-text-field class="w-44" type="month" aria-label="Month" [ngModel]="month()" (ngModelChange)="changeMonth($event)" />
+<app-page-header [heading]="'Income' | t">
+  <app-text-field class="w-44" type="month" [aria-label]="'Month' | t" [ngModel]="month()" (ngModelChange)="changeMonth($event)" />
 </app-page-header>
 
 <div class="grid">
   <!-- Total for the month -->
   <section class="card">
-    <h3>Received this month</h3>
+    <h3>{{ 'Received this month' | t }}</h3>
     <div class="big">{{ total() | money }}</div>
     @for (row of bySource(); track row.source) {
       <div class="source-row">
-        <span>{{ row.source }}</span>
+        <span>{{ row.source | t }}</span>
         <span>{{ row.amount | money }}</span>
       </div>
     } @empty {
-      <p class="muted">No income recorded for this month.</p>
+      <p class="muted">{{ 'No income recorded for this month.' | t }}</p>
     }
   </section>
 
   <!-- Add / edit -->
   <section class="card">
-    <h3>{{ editing() ? 'Edit income #' + editing()?.id : 'Add income' }}</h3>
+    <h3>{{ (editing() ? 'Edit income #{id}' : 'Add income') | t: { id: editing()?.id } }}</h3>
     <form [formGroup]="form" (ngSubmit)="save()">
-      <input type="number" formControlName="amount" min="0.01" step="0.01" placeholder="Amount" aria-label="Amount" />
-      <select formControlName="source" aria-label="Source">
+      <input type="number" formControlName="amount" min="0.01" step="0.01" [placeholder]="'Amount' | t" [attr.aria-label]="'Amount' | t" />
+      <select formControlName="source" [attr.aria-label]="'Source' | t">
         @for (source of sources(); track source) {
-          <option [value]="source">{{ source }}</option>
+          <option [value]="source">{{ source | t }}</option>
         }
       </select>
-      <input class="full" formControlName="description" placeholder="Description (optional)" maxlength="100" />
-      <input type="date" formControlName="received_on" aria-label="Date" />
-      <select formControlName="account_id" aria-label="Account">
-        <option [ngValue]="null">No account</option>
+      <input class="full" formControlName="description" [placeholder]="'Description (optional)' | t" maxlength="100" />
+      <input type="date" formControlName="received_on" [attr.aria-label]="'Date' | t" />
+      <select formControlName="account_id" [attr.aria-label]="'Account' | t">
+        <option [ngValue]="null">{{ 'No account' | t }}</option>
         @for (account of accounts.accounts(); track account.id) {
           <option [ngValue]="account.id">{{ account.name }}</option>
         }
       </select>
-      <button type="submit" [disabled]="saving()">{{ editing() ? 'Save changes' : 'Add' }}</button>
+      <button type="submit" [disabled]="saving()">{{ (editing() ? 'Save changes' : 'Add') | t }}</button>
       @if (editing()) {
-        <button type="button" class="secondary full" (click)="cancelEdit()">Cancel editing</button>
+        <button type="button" class="secondary full" (click)="cancelEdit()">{{ 'Cancel editing' | t }}</button>
       }
       @if (form.touched && form.invalid) {
-        <p class="error full">The amount must be above 0.</p>
+        <p class="error full">{{ 'The amount must be above 0.' | t }}</p>
       }
     </form>
     @if (message()) {
@@ -55,28 +55,28 @@
 
 <!-- List -->
 <section class="card">
-  <h3>Income in {{ month() | day }}</h3>
+  <h3>{{ 'Income in {month}' | t: { month: (month() | day) } }}</h3>
   <!-- Wide on a phone: the table scrolls sideways, not the whole page -->
   <div class="max-w-full overflow-x-auto">
   <table>
     <thead>
-      <tr><th>Date</th><th>Source</th><th>Description</th><th class="num">Amount</th><th></th></tr>
+      <tr><th>{{ 'Date' | t }}</th><th>{{ 'Source' | t }}</th><th>{{ 'Description' | t }}</th><th class="num">{{ 'Amount' | t }}</th><th></th></tr>
     </thead>
     <tbody>
       @for (item of items(); track item.id) {
         <tr [class.editing]="editing()?.id === item.id">
           <td class="whitespace-nowrap">{{ item.received_on | day }}</td>
-          <td><span class="chip">{{ item.source }}</span></td>
+          <td><span class="chip">{{ item.source | t }}</span></td>
           <td>{{ item.description || '—' }}</td>
           <td class="num whitespace-nowrap">{{ item.amount | money }}</td>
           <td class="actions">
-            <button type="button" class="link" (click)="edit(item)">Edit</button>
-            <button type="button" class="danger" (click)="remove(item)">Delete</button>
+            <button type="button" class="link" (click)="edit(item)">{{ 'Edit' | t }}</button>
+            <button type="button" class="danger" (click)="remove(item)">{{ 'Delete' | t }}</button>
           </td>
         </tr>
       } @empty {
         @if (!loading()) {
-          <tr><td colspan="5" class="muted empty">Nothing yet. Add your salary above.</td></tr>
+          <tr><td colspan="5" class="muted empty">{{ 'Nothing yet. Add your salary above.' | t }}</td></tr>
         }
       }
     </tbody>

@@ -1,14 +1,14 @@
-<app-page-header heading="Import from your bank"
-                 text="Download your statement from online banking as a CSV file and choose it below. Nothing is saved until you press Import." />
+<app-page-header [heading]="'Import from your bank' | t"
+                 [text]="'Download your statement from online banking as a CSV file and choose it below. Nothing is saved until you press Import.' | t" />
 
 <section class="card">
-  <h3>1. Choose the file</h3>
+  <h3>{{ '1. Choose the file' | t }}</h3>
   <div class="file-row">
-    <input #fileInput type="file" accept=".csv,text/csv" (change)="chooseFile(fileInput)" aria-label="Bank statement CSV file" />
-    <a href="/sample-bank-statement.csv" download class="sample">Download a sample bank CSV to try</a>
+    <input #fileInput type="file" accept=".csv,text/csv" (change)="chooseFile(fileInput)" [attr.aria-label]="'Bank statement CSV file' | t" />
+    <a href="/sample-bank-statement.csv" download class="sample">{{ 'Download a sample bank CSV to try' | t }}</a>
   </div>
   @if (file(); as f) {
-    <p class="muted">{{ busy() ? 'Reading' : 'File' }}: <strong>{{ f.name }}</strong></p>
+    <p class="muted">{{ (busy() ? 'Reading' : 'File') | t }}: <strong>{{ f.name }}</strong></p>
   }
 </section>
 
@@ -16,66 +16,66 @@
   <p class="error banner">{{ error() }}</p>
 }
 @if (done()) {
-  <p class="ok-message big">✅ {{ done() }} <a routerLink="/expenses">See them on the Expenses page →</a></p>
+  <p class="ok-message big">✅ {{ done() }} <a routerLink="/expenses">{{ 'See them on the Expenses page →' | t }}</a></p>
 }
 
 @if (preview(); as p) {
   @if (mapping(); as m) {
     <section class="card">
-      <h3>2. Check the columns</h3>
-      <p class="muted small">These were guessed from the file. Change them if something looks wrong, then press <em>Read again</em>.</p>
+      <h3>{{ '2. Check the columns' | t }}</h3>
+      <p class="muted small">{{ 'These were guessed from the file. Change them if something looks wrong, then press "Read again".' | t }}</p>
       <div class="mapping">
-        <label>Date
+        <label>{{ 'Date' | t }}
           <select [ngModel]="m.date" (ngModelChange)="setMapping('date', $event)">
             @for (c of p.columns; track c) { <option [value]="c">{{ c }}</option> }
           </select>
         </label>
-        <label>Date format
+        <label>{{ 'Date format' | t }}
           <select [ngModel]="m.date_format" (ngModelChange)="setMapping('date_format', $event)">
             @for (f of dateFormats; track f.value) { <option [value]="f.value">{{ f.label }}</option> }
           </select>
         </label>
-        <label>Description
+        <label>{{ 'Description' | t }}
           <select [ngModel]="m.description" (ngModelChange)="setMapping('description', $event)">
             @for (c of p.columns; track c) { <option [value]="c">{{ c }}</option> }
           </select>
         </label>
-        <label>Money out (debit)
+        <label>{{ 'Money out (debit)' | t }}
           <select [ngModel]="m.debit ?? ''" (ngModelChange)="setMapping('debit', $event)">
-            <option value="">— none —</option>
+            <option value="">{{ '— none —' | t }}</option>
             @for (c of p.columns; track c) { <option [value]="c">{{ c }}</option> }
           </select>
         </label>
         @if (!m.debit) {
-          <label>Amount
+          <label>{{ 'Amount' | t }}
             <select [ngModel]="m.amount ?? ''" (ngModelChange)="setMapping('amount', $event)">
-              <option value="">— none —</option>
+              <option value="">{{ '— none —' | t }}</option>
               @for (c of p.columns; track c) { <option [value]="c">{{ c }}</option> }
             </select>
           </label>
-          <label>Spending is shown as
+          <label>{{ 'Spending is shown as' | t }}
             <select [ngModel]="m.sign" (ngModelChange)="setMapping('sign', $event)">
-              <option value="negative">negative (-45.00)</option>
-              <option value="positive">positive (45.00)</option>
+              <option value="negative">{{ 'negative (-45.00)' | t }}</option>
+              <option value="positive">{{ 'positive (45.00)' | t }}</option>
             </select>
           </label>
         }
-        <button type="button" class="secondary" (click)="read(true)" [disabled]="busy()">Read again</button>
+        <button type="button" class="secondary" (click)="read(true)" [disabled]="busy()">{{ 'Read again' | t }}</button>
       </div>
     </section>
   }
 
   <section class="card">
-    <h3>3. Choose what to import</h3>
+    <h3>{{ '3. Choose what to import' | t }}</h3>
     <p class="summary">
-      {{ p.rows.length }} expense(s) found
-      @if (p.skipped_income) { · {{ p.skipped_income }} incoming payment(s) skipped }
-      @if (duplicates()) { · <span class="dup">{{ duplicates() }} already saved (unticked)</span> }
+      {{ '{count} expense(s) found' | t: { count: p.rows.length } }}
+      @if (p.skipped_income) { · {{ '{count} incoming payment(s) skipped' | t: { count: p.skipped_income } }} }
+      @if (duplicates()) { · <span class="dup">{{ '{count} already saved (unticked)' | t: { count: duplicates() } }}</span> }
     </p>
     @if (p.errors.length) {
       <details class="errors">
-        <summary>{{ p.errors.length }} row(s) could not be read</summary>
-        <ul>@for (e of p.errors; track e) { <li>{{ e }}</li> }</ul>
+        <summary>{{ '{count} row(s) could not be read' | t: { count: p.errors.length } }}</summary>
+        <ul>@for (e of p.errors; track e) { <li>{{ rowError(e) }}</li> }</ul>
       </details>
     }
 
@@ -84,26 +84,26 @@
         <table>
           <thead>
             <tr>
-              <th><input type="checkbox" [checked]="allSelected()" (change)="toggleAll()" aria-label="Select all" /></th>
-              <th>Date</th><th>Description</th><th class="num">Amount</th><th>Category</th>
+              <th><input type="checkbox" [checked]="allSelected()" (change)="toggleAll()" [attr.aria-label]="'Select all' | t" /></th>
+              <th>{{ 'Date' | t }}</th><th>{{ 'Description' | t }}</th><th class="num">{{ 'Amount' | t }}</th><th>{{ 'Category' | t }}</th>
             </tr>
           </thead>
           <tbody>
             @for (row of rows(); track row.line) {
               <tr [class.off]="!row.selected">
-                <td><input type="checkbox" [checked]="row.selected" (change)="toggle(row)" [attr.aria-label]="'Import ' + row.description" /></td>
-                <td class="nowrap">{{ row.spent_on | date: 'd MMM y' }}</td>
+                <td><input type="checkbox" [checked]="row.selected" (change)="toggle(row)" [attr.aria-label]="'Import {name}' | t: { name: row.description }" /></td>
+                <td class="nowrap">{{ row.spent_on | day }}</td>
                 <td>
                   {{ row.description }}
-                  @if (row.duplicate) { <span class="badge dup">already saved</span> }
+                  @if (row.duplicate) { <span class="badge dup">{{ 'already saved' | t }}</span> }
                 </td>
                 <td class="num">{{ row.amount | money }}</td>
                 <td>
-                  <select [ngModel]="row.category" (ngModelChange)="setCategory(row, $event)" [attr.aria-label]="'Category for ' + row.description">
-                    @for (c of categories(); track c) { <option [value]="c">{{ c }}</option> }
+                  <select [ngModel]="row.category" (ngModelChange)="setCategory(row, $event)" [attr.aria-label]="'Category for {name}' | t: { name: row.description }">
+                    @for (c of categories(); track c) { <option [value]="c">{{ c | t }}</option> }
                   </select>
-                  <span class="source" [attr.data-source]="row.category_source" [title]="sourceText[row.category_source]">
-                    {{ sourceText[row.category_source] }}
+                  <span class="source" [attr.data-source]="row.category_source" [title]="sourceText[row.category_source] | t">
+                    {{ sourceText[row.category_source] | t }}
                   </span>
                 </td>
               </tr>
@@ -113,9 +113,9 @@
       </div>
       <div class="actions">
         @if (accounts.accounts().length) {
-          <label class="into">Add to account
-            <select [ngModel]="accountId()" (ngModelChange)="accountId.set($event)" aria-label="Add to account">
-              <option [ngValue]="null">No account</option>
+          <label class="into">{{ 'Add to account' | t }}
+            <select [ngModel]="accountId()" (ngModelChange)="accountId.set($event)" [attr.aria-label]="'Add to account' | t">
+              <option [ngValue]="null">{{ 'No account' | t }}</option>
               @for (account of accounts.accounts(); track account.id) {
                 <option [ngValue]="account.id">{{ account.name }}</option>
               }
@@ -123,7 +123,7 @@
           </label>
         }
         <button type="button" (click)="importSelected()" [disabled]="busy() || !selected().length">
-          Import {{ selected().length }} expense(s) · {{ selectedTotal() | money }}
+          {{ 'Import {count} expense(s) · {total}' | t: { count: selected().length, total: (selectedTotal() | money) } }}
         </button>
       </div>
     }

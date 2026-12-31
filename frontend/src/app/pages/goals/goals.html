@@ -1,34 +1,34 @@
-<app-page-header heading="Savings goals">
+<app-page-header [heading]="'Savings goals' | t">
   @if (goals().length) {
-    <span class="muted">Saved {{ totalSaved() | money }} of {{ totalTarget() | money }} in {{ goals().length }} {{ goals().length === 1 ? 'goal' : 'goals' }}</span>
+    <span class="muted">{{ 'Saved {saved} of {target} in {goals}' | t: { saved: (totalSaved() | money), target: (totalTarget() | money), goals: (goals().length | count: 'goal') } }}</span>
   }
 </app-page-header>
 
 <section class="card form-card">
-  <h3>{{ editing() ? 'Edit "' + editing()?.name + '"' : 'New goal' }}</h3>
+  <h3>{{ (editing() ? 'Edit "{name}"' : 'New goal') | t: { name: editing()?.name } }}</h3>
   <form [formGroup]="form" (ngSubmit)="save()">
-    <label class="wide">What are you saving for?
-      <input formControlName="name" placeholder="e.g. Trip to India" maxlength="60" />
+    <label class="wide">{{ 'What are you saving for?' | t }}
+      <input formControlName="name" [placeholder]="'e.g. Trip to India' | t" maxlength="60" />
     </label>
-    <label>Target amount
+    <label>{{ 'Target amount' | t }}
       <input type="number" formControlName="target_amount" min="1" step="1" />
     </label>
-    <label>By (optional)
+    <label>{{ 'By (optional)' | t }}
       <input type="date" formControlName="target_date" />
     </label>
     @if (!editing()) {
-      <label>Already saved
+      <label>{{ 'Already saved' | t }}
         <input type="number" formControlName="starting_amount" min="0" step="1" />
       </label>
     }
     <div class="buttons">
-      <button type="submit" [disabled]="saving()">{{ editing() ? 'Save changes' : 'Add goal' }}</button>
+      <button type="submit" [disabled]="saving()">{{ (editing() ? 'Save changes' : 'Add goal') | t }}</button>
       @if (editing()) {
-        <button type="button" class="secondary" (click)="cancelEdit()">Cancel</button>
+        <button type="button" class="secondary" (click)="cancelEdit()">{{ 'Cancel' | t }}</button>
       }
     </div>
     @if (form.touched && form.invalid) {
-      <p class="error wide">Enter a name and a target above 0.</p>
+      <p class="error wide">{{ 'Enter a name and a target above 0.' | t }}</p>
     }
   </form>
 </section>
@@ -45,68 +45,68 @@
     <section class="card goal" [attr.data-status]="goal.status">
       <header>
         <h3>{{ goal.name }}</h3>
-        <span class="chip" [attr.data-status]="goal.status">{{ statusText[goal.status] }}</span>
+        <span class="chip" [attr.data-status]="goal.status">{{ statusText[goal.status] | t }}</span>
       </header>
 
       <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"
-           [attr.aria-valuenow]="goal.percent" [attr.aria-label]="goal.name + ' progress'">
+           [attr.aria-valuenow]="goal.percent" [attr.aria-label]="'{name} progress' | t: { name: goal.name }">
         <div class="fill" [style.width.%]="goal.percent"></div>
       </div>
       <p class="numbers">
-        <strong>{{ goal.saved | money }}</strong> of {{ goal.target_amount | money }}
+        <strong>{{ goal.saved | money }}</strong> {{ 'of {amount}' | t: { amount: (goal.target_amount | money) } }}
         <span class="percent">{{ goal.percent }}%</span>
       </p>
 
       <p class="plan">
         @switch (goal.status) {
-          @case ('ACHIEVED') { Target reached. Well done! }
+          @case ('ACHIEVED') { {{ 'Target reached. Well done!' | t }} }
           @case ('OVERDUE') {
-            The date ({{ goal.target_date | date: 'd MMM y' }}) has passed · {{ goal.remaining | money }} to go
+            {{ 'The date ({date}) has passed · {amount} to go' | t: { date: (goal.target_date | day), amount: (goal.remaining | money) } }}
           }
           @default {
             @if (goal.target_date) {
-              By {{ goal.target_date | date: 'd MMM y' }} ·
-              save <strong>{{ goal.monthly_needed | money }}</strong> a month
-              ({{ goal.months_left }} month{{ goal.months_left === 1 ? '' : 's' }} left)
+              {{ 'By {date}' | t: { date: (goal.target_date | day) } }} ·
+              <strong>{{ 'save {amount} a month' | t: { amount: (goal.monthly_needed | money) } }}</strong>
+              {{ '({months} left)' | t: { months: (goal.months_left ?? 0 | count: 'month') } }}
             } @else {
-              {{ goal.remaining | money }} to go · no target date
+              {{ '{amount} to go · no target date' | t: { amount: (goal.remaining | money) } }}
             }
           }
         }
       </p>
 
       <div class="move">
-        <input #amount type="number" min="1" step="1" placeholder="Amount"
-               [attr.aria-label]="'Amount for ' + goal.name" />
-        <button type="button" (click)="move(goal, amount, 1)">Add</button>
+        <input #amount type="number" min="1" step="1" [placeholder]="'Amount' | t"
+               [attr.aria-label]="'Amount for {name}' | t: { name: goal.name }" />
+        <button type="button" (click)="move(goal, amount, 1)">{{ 'Add' | t }}</button>
         <button type="button" class="secondary" (click)="move(goal, amount, -1)"
-                [disabled]="goal.saved <= 0">Withdraw</button>
+                [disabled]="goal.saved <= 0">{{ 'Withdraw' | t }}</button>
       </div>
 
       <div class="links">
         <button type="button" class="link" (click)="showHistory(goal)">
-          {{ historyFor() === goal.id ? 'Hide history' : 'History' }}
+          {{ (historyFor() === goal.id ? 'Hide history' : 'History') | t }}
         </button>
-        <button type="button" class="link" (click)="edit(goal)">Edit</button>
-        <button type="button" class="link danger-link" (click)="remove(goal)">Delete</button>
+        <button type="button" class="link" (click)="edit(goal)">{{ 'Edit' | t }}</button>
+        <button type="button" class="link danger-link" (click)="remove(goal)">{{ 'Delete' | t }}</button>
       </div>
 
       @if (historyFor() === goal.id) {
         <ul class="history">
           @for (row of history(); track row.id) {
             <li>
-              <span>{{ row.made_on | date: 'd MMM y' }}</span>
-              <span [class.out]="row.amount < 0">{{ row.amount > 0 ? '+' : '−' }}{{ (row.amount < 0 ? -row.amount : row.amount) | money }}</span>
+              <span>{{ row.made_on | day }}</span>
+              <span dir="ltr" [class.out]="row.amount < 0">{{ row.amount > 0 ? '+' : '−' }}{{ (row.amount < 0 ? -row.amount : row.amount) | money }}</span>
             </li>
           } @empty {
-            <li class="muted">No money added yet.</li>
+            <li class="muted">{{ 'No money added yet.' | t }}</li>
           }
         </ul>
       }
     </section>
   } @empty {
     @if (!loading()) {
-      <p class="muted">No goals yet. Add your first one above — a trip, a car, an emergency fund…</p>
+      <p class="muted">{{ 'No goals yet. Add your first one above — a trip, a car, an emergency fund…' | t }}</p>
     }
   }
 </div>

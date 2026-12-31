@@ -97,6 +97,11 @@ export interface BudgetStatus {
   remaining: number | null;
   percent: number | null;
   level: BudgetLevel;
+  /** budget = monthly_amount + carried_over (unspent money from earlier months). */
+  monthly_amount: number | null;
+  carried_over: number;
+  /** Is carrying unspent money over turned on? */
+  carry_over: boolean;
 }
 
 export interface CategoryTotal {

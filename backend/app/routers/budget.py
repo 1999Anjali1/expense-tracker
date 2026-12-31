@@ -10,9 +10,13 @@ router = APIRouter(prefix="/api/budget", tags=["budget"])
 
 @router.get("", response_model=BudgetOut)
 def read_budget(user: CurrentUser, db: DbSession):
-    return BudgetOut(monthly_amount=budget_service.get_budget(db, user.id))
+    budget = budget_service.get_budget(db, user.id)
+    if budget is None:
+        return BudgetOut(monthly_amount=None)
+    return BudgetOut(monthly_amount=budget.monthly_amount, carry_over=budget.carry_from is not None)
 
 
 @router.put("", response_model=BudgetOut)
 def update_budget(data: BudgetIn, user: CurrentUser, db: DbSession):
-    return BudgetOut(monthly_amount=budget_service.set_budget(db, user.id, data.monthly_amount))
+    budget = budget_service.set_budget(db, user.id, data)
+    return BudgetOut(monthly_amount=budget.monthly_amount, carry_over=budget.carry_from is not None)

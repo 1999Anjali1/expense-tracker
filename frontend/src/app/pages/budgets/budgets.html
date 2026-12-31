@@ -44,12 +44,15 @@
             · <span class="over">{{ '{amount} over' | t: { amount: (-row.remaining | money) } }}</span>
           }
         }
+        @if (row.carried_over > 0) {
+          <span class="carried">{{ 'Includes {amount} left from earlier months' | t: { amount: (row.carried_over | money) } }}</span>
+        }
       </p>
 
       <div class="limit-form">
         <input #amount type="number" min="1" step="1" [placeholder]="'Monthly limit' | t"
                [attr.aria-label]="'Monthly limit for {category}' | t: { category: row.category | t }"
-               [value]="row.budget ?? ''" />
+               [value]="row.monthly_amount ?? ''" />
         <button type="button" (click)="save(row, amount)" [disabled]="saving() === row.category">
           {{ (row.budget === null ? 'Set limit' : 'Save') | t }}
         </button>
@@ -57,6 +60,12 @@
           <button type="button" class="secondary" (click)="remove(row)">{{ 'Remove' | t }}</button>
         }
       </div>
+      @if (row.monthly_amount !== null) {
+        <label class="carry">
+          <input type="checkbox" [checked]="row.carry_over" [disabled]="saving() === row.category" (change)="carryOver(row, $any($event.target).checked)" />
+          {{ 'Add unspent money to the next month' | t }}
+        </label>
+      }
     </section>
   } @empty {
     @if (!loading()) {

@@ -10,6 +10,9 @@ import { payoffChartConfig } from '../../core/charts';
 import { LoanService } from '../../core/loan.service';
 import { Loan, LoanPlan, PayoffStrategy, StrategyResult, LoanInput } from '../../core/models';
 import { MoneyPipe } from '../../core/money.pipe';
+import { I18nService, Lang } from '../../core/i18n/i18n.service';
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
+import { countText } from '../../core/i18n/count';
 import { PageHeader } from '../../shared/ui';
 
 const NAMES: Record<PayoffStrategy, string> = {
@@ -20,34 +23,31 @@ const NAMES: Record<PayoffStrategy, string> = {
 const COLORS: Record<PayoffStrategy, string> = { minimum: '#8395a7', avalanche: '#2e86de', snowball: '#10ac84' };
 
 /** "37 months" -> "3 years 1 month" */
-export function duration(months: number | null): string {
-  if (months === null) {
-    return 'never (the payments do not cover the interest)';
-  }
+export function duration(months: number, lang: Lang = 'en'): string {
   const years = Math.floor(months / 12);
   const rest = months % 12;
   const parts = [];
   if (years) {
-    parts.push(`${years} year${years === 1 ? '' : 's'}`);
+    parts.push(countText(years, 'year', lang));
   }
   if (rest || !years) {
-    parts.push(`${rest} month${rest === 1 ? '' : 's'}`);
+    parts.push(countText(rest, 'month', lang));
   }
-  return parts.join(' ');
+  return parts.join(lang === 'ar' ? ' و' : ' ');
 }
 
 @Component({
   selector: 'app-loans',
-  imports: [PageHeader, ChartView, FormsModule, MoneyPipe, ReactiveFormsModule],
+  imports: [TranslatePipe, PageHeader, ChartView, FormsModule, MoneyPipe, ReactiveFormsModule],
   templateUrl: './loans.html',
   styleUrl: './loans.css',
 })
 export class LoansPage implements OnInit {
+  protected readonly i18n = inject(I18nService);
   private readonly api = inject(LoanService);
   private readonly auth = inject(AuthService);
 
   protected readonly names = NAMES;
-  protected readonly duration = duration;
   protected readonly loans = signal<Loan[]>([]);
   protected readonly plan = signal<LoanPlan | null>(null);
   protected readonly extra = signal(0);
@@ -76,8 +76,9 @@ export class LoansPage implements OnInit {
     // With no extra money the three lines are the same: show one
     const shown = plan.extra > 0 ? plan.strategies : plan.strategies.slice(0, 1);
     return payoffChartConfig(
-      shown.map((s) => ({ label: NAMES[s.strategy], balances: s.balances, color: COLORS[s.strategy] })),
+      shown.map((s) => ({ label: this.i18n.t(NAMES[s.strategy]), balances: s.balances, color: COLORS[s.strategy] })),
       this.auth.currency(),
+      { t: (text) => this.i18n.t(text), locale: this.i18n.locale(), rtl: this.i18n.rtl() },
     );
   });
 
@@ -121,7 +122,7 @@ export class LoansPage implements OnInit {
     const request = editing ? this.api.update(editing.id, data) : this.api.create(data);
     request.subscribe({
       next: (loan) => {
-        this.message.set(`${editing ? 'Saved' : 'Added'} "${loan.name}".`);
+        this.message.set(this.i18n.t(editing ? 'Saved "{name}".' : 'Added "{name}".', { name: loan.name }));
         this.error.set('');
         this.cancel();
         this.load();
@@ -141,23 +142,29 @@ export class LoansPage implements OnInit {
   }
 
   remove(loan: Loan): void {
-    if (!confirm(`Delete "${loan.name}"?`)) {
+    if (!confirm(this.i18n.t('Delete "{name}"?', { name: loan.name }))) {
       return;
     }
     this.api.delete(loan.id).subscribe({
       next: () => {
-        this.message.set(`Deleted "${loan.name}".`);
+        this.message.set(this.i18n.t('Deleted "{name}".', { name: loan.name }));
         this.load();
       },
       error: (err) => this.error.set(errorMessage(err)),
     });
   }
 
+  duration(months: number | null): string {
+    return months === null
+      ? this.i18n.t('never (the payments do not cover the interest)')
+      : duration(months, this.i18n.lang());
+  }
+
   monthName(date: string | null): string {
     if (!date) {
-      return 'never';
+      return this.i18n.t('never');
     }
     const [year, month] = date.split('-').map(Number);
-    return new Date(year, month - 1, 1).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+    return new Date(year, month - 1, 1).toLocaleDateString(this.i18n.locale(), { month: 'long', year: 'numeric' });
   }
 }

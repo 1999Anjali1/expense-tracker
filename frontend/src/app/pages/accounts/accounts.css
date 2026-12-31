@@ -13,7 +13,7 @@
 .balance strong { font-size: 22px; color: var(--text); }
 .flow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0 0 8px; font-size: 12px; }
 .flow dt { color: var(--muted-text); }
-.flow dd { margin: 0; font-variant-numeric: tabular-nums; }
+.flow dd { white-space: nowrap;  margin: 0; font-variant-numeric: tabular-nums; }
 .in { color: var(--ok); }
 .out { color: var(--text-2); }
 .links { display: flex; gap: 12px; }

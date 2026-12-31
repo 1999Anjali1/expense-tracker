@@ -3,8 +3,8 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.models import CategoryBudget, Expense
-from app.schemas import CategoryBudgetStatus
-from app.services.budget_service import budget_status
+from app.schemas import BudgetIn, CategoryBudgetStatus
+from app.services.budget_service import apply, status_of
 from app.services.category_service import names_to_show
 from app.services.expense_service import month_range
 
@@ -19,13 +19,13 @@ def list_category_budgets(db: Session, user_id: int, month: str) -> list[Categor
     ).all()
     spent = {category: round(amount, 2) for category, amount in rows}
     limits = {
-        limit.category: limit.monthly_amount
+        limit.category: limit
         for limit in db.scalars(select(CategoryBudget).where(CategoryBudget.user_id == user_id))
     }
     return [
         CategoryBudgetStatus(
             category=category,
-            **budget_status(spent.get(category, 0), limits.get(category)).model_dump(),
+            **status_of(db, limits.get(category), spent.get(category, 0), month).model_dump(),
         )
         for category in names_to_show(db, user_id, spent, limits)
     ]
@@ -39,14 +39,14 @@ def get_category_budget(db: Session, user_id: int, category: str) -> CategoryBud
 
 
 def set_category_budget(db: Session, user_id: int, category: str,
-                        amount: float) -> CategoryBudget:
+                        data: BudgetIn) -> CategoryBudget:
     """Create the limit for this category, or change it if it already exists."""
     limit = get_category_budget(db, user_id, category)
     if limit is None:
-        limit = CategoryBudget(user_id=user_id, category=category, monthly_amount=amount)
+        limit = CategoryBudget(user_id=user_id, category=category,
+                               monthly_amount=data.monthly_amount, carry_base=0)
         db.add(limit)
-    else:
-        limit.monthly_amount = amount
+    apply(db, limit, data)
     db.commit()
     db.refresh(limit)
     return limit

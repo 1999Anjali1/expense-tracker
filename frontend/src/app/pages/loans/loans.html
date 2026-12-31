@@ -1,5 +1,5 @@
-<app-page-header heading="Loans & debt planner"
-                 text="Add what you still owe. See when you will be debt-free, and how much interest a little extra each month saves." />
+<app-page-header [heading]="'Loans & debt planner' | t"
+                 [text]="'Add what you still owe. See when you will be debt-free, and how much interest a little extra each month saves.' | t" />
 
 @if (message()) {
   <p class="ok-message" role="status">{{ message() }}</p>
@@ -10,34 +10,34 @@
 
 <div class="layout">
   <section class="card">
-    <h3>{{ editing() ? 'Edit "' + editing()?.name + '"' : 'Add a loan or debt' }}</h3>
+    <h3>{{ (editing() ? 'Edit "{name}"' : 'Add a loan or debt') | t: { name: editing()?.name } }}</h3>
     <form [formGroup]="form" (ngSubmit)="save()" class="stack">
-      <label>Name <input formControlName="name" placeholder="e.g. Car loan" maxlength="60" /></label>
-      <label>Still owed <input type="number" formControlName="balance" min="0.01" step="0.01" /></label>
-      <label>Interest rate (% a year) <input type="number" formControlName="annual_rate" min="0" max="100" step="0.01" /></label>
-      <label>Monthly payment <input type="number" formControlName="monthly_payment" min="0.01" step="0.01" /></label>
+      <label>{{ 'Name' | t }} <input formControlName="name" [placeholder]="'e.g. Car loan' | t" maxlength="60" /></label>
+      <label>{{ 'Still owed' | t }} <input type="number" formControlName="balance" min="0.01" step="0.01" /></label>
+      <label>{{ 'Interest rate (% a year)' | t }} <input type="number" formControlName="annual_rate" min="0" max="100" step="0.01" /></label>
+      <label>{{ 'Monthly payment' | t }} <input type="number" formControlName="monthly_payment" min="0.01" step="0.01" /></label>
       @if (form.touched && form.invalid) {
-        <p class="error">Fill in a name, and amounts above 0 (the rate can be 0).</p>
+        <p class="error">{{ 'Fill in a name, and amounts above 0 (the rate can be 0).' | t }}</p>
       }
       <div class="buttons">
-        <button type="submit">{{ editing() ? 'Save' : 'Add loan' }}</button>
+        <button type="submit">{{ (editing() ? 'Save' : 'Add loan') | t }}</button>
         @if (editing()) {
-          <button type="button" class="secondary" (click)="cancel()">Cancel</button>
+          <button type="button" class="secondary" (click)="cancel()">{{ 'Cancel' | t }}</button>
         }
       </div>
     </form>
   </section>
 
-  <section class="card" aria-label="Your loans">
-    <h3>Your loans</h3>
+  <section class="card" [attr.aria-label]="'Your loans' | t">
+    <h3>{{ 'Your loans' | t }}</h3>
     @if (loans().length === 0) {
-      <p class="muted">No loans yet. Add one to see your plan.</p>
+      <p class="muted">{{ 'No loans yet. Add one to see your plan.' | t }}</p>
     } @else {
       <!-- Wide on a phone: the table scrolls sideways, not the whole page -->
       <div class="max-w-full overflow-x-auto">
       <table>
         <thead>
-          <tr><th>Loan</th><th class="num">Still owed</th><th class="num">Rate</th><th class="num">Monthly</th><th>Paid off in</th><th></th></tr>
+          <tr><th>{{ 'Loan' | t }}</th><th class="num">{{ 'Still owed' | t }}</th><th class="num">{{ 'Rate' | t }}</th><th class="num">{{ 'Monthly' | t }}</th><th>{{ 'Paid off in' | t }}</th><th></th></tr>
         </thead>
         <tbody>
           @for (loan of loans(); track loan.id) {
@@ -50,12 +50,12 @@
                 @if (loan.covers_interest) {
                   {{ duration(loan.payoff_months) }}
                 } @else {
-                  ⚠ never: the payment is less than the interest
+                  {{ '⚠ never: the payment is less than the interest' | t }}
                 }
               </td>
               <td class="actions">
-                <button type="button" class="link" (click)="edit(loan)">Edit</button>
-                <button type="button" class="danger" (click)="remove(loan)">Delete</button>
+                <button type="button" class="link" (click)="edit(loan)">{{ 'Edit' | t }}</button>
+                <button type="button" class="danger" (click)="remove(loan)">{{ 'Delete' | t }}</button>
               </td>
             </tr>
           }
@@ -68,25 +68,25 @@
 
 @if (plan(); as plan) {
   @if (loans().length) {
-    <section class="card plan" aria-label="Payoff plan">
+    <section class="card plan" [attr.aria-label]="'Payoff plan' | t">
       <div class="plan-head">
-        <h3>Your plan</h3>
+        <h3>{{ 'Your plan' | t }}</h3>
         <label class="extra">
-          Extra money per month
-          <input type="number" min="0" step="50" [ngModel]="extra()" (ngModelChange)="setExtra($event)" aria-label="Extra money per month" />
+          {{ 'Extra money per month' | t }}
+          <input type="number" min="0" step="50" [ngModel]="extra()" (ngModelChange)="setExtra($event)" [attr.aria-label]="'Extra money per month' | t" />
         </label>
       </div>
-      <p class="muted">You owe {{ plan.total_owed | money }} and pay {{ plan.monthly_total | money }} a month in total.</p>
+      <p class="muted">{{ 'You owe {owed} and pay {monthly} a month in total.' | t: { owed: (plan.total_owed | money), monthly: (plan.monthly_total | money) } }}</p>
 
       @if (best(); as best) {
         <p class="headline">
           @if (best.months !== null) {
-            Debt-free in <strong>{{ monthName(best.debt_free_on) }}</strong> ({{ duration(best.months) }})
+            {{ 'Debt-free in' | t }} <strong>{{ monthName(best.debt_free_on) }}</strong> ({{ duration(best.months) }})
             @if (best.strategy !== 'minimum') {
-              with <strong>{{ names[best.strategy] }}</strong>, saving <strong>{{ best.interest_saved | money }}</strong> of interest.
+              {{ 'with' | t }} <strong>{{ names[best.strategy] | t }}</strong>{{ ', saving' | t }} <strong>{{ best.interest_saved | money }}</strong> {{ 'of interest.' | t }}
             }
           } @else {
-            ⚠ With these payments the debt is never paid off. Pay more each month.
+            {{ '⚠ With these payments the debt is never paid off. Pay more each month.' | t }}
           }
         </p>
       }
@@ -97,27 +97,27 @@
 
       <table class="compare">
         <thead>
-          <tr><th>Way to pay</th><th>Debt-free</th><th class="num">Interest</th><th class="num">Saved</th><th>Order</th></tr>
+          <tr><th>{{ 'Way to pay' | t }}</th><th>{{ 'Debt-free' | t }}</th><th class="num">{{ 'Interest' | t }}</th><th class="num">{{ 'Saved' | t }}</th><th>{{ 'Order' | t }}</th></tr>
         </thead>
         <tbody>
           @for (s of plan.strategies; track s.strategy) {
             <tr [class.best]="s.strategy === plan.recommended && plan.extra > 0">
-              <td>{{ names[s.strategy] }}</td>
-              <td>{{ s.months === null ? 'never' : monthName(s.debt_free_on) }}</td>
+              <td>{{ names[s.strategy] | t }}</td>
+              <td>{{ s.months === null ? ('never' | t) : monthName(s.debt_free_on) }}</td>
               <td class="num">{{ s.total_interest | money }}</td>
               <td class="num">{{ s.interest_saved ? (s.interest_saved | money) : '–' }}</td>
-              <td class="muted small">{{ s.order.join(' → ') }}</td>
+              <td class="muted small">@for (name of s.order; track $index) { {{ $first ? '' : i18n.arrow() }} <bdi>{{ name }}</bdi> }</td>
             </tr>
           }
         </tbody>
       </table>
       </div>
       @if (plan.extra === 0) {
-        <p class="muted small">Type an amount in "Extra money per month" to compare avalanche and snowball.</p>
+        <p class="muted small">{{ 'Type an amount in "Extra money per month" to compare avalanche and snowball.' | t }}</p>
       }
 
       @if (chart(); as config) {
-        <app-chart-view [config]="config" label="Debt left, month by month" />
+        <app-chart-view [config]="config" [label]="'Debt left, month by month' | t" />
       }
     </section>
   }

@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
@@ -8,6 +7,9 @@ import { ExpenseService } from '../../core/expense.service';
 import { HouseholdService } from '../../core/household.service';
 import { BuiltInCategory, Debt, Household, Settlement, SharedExpense } from '../../core/models';
 import { MoneyPipe } from '../../core/money.pipe';
+import { I18nService } from '../../core/i18n/i18n.service';
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
+import { DayPipe } from '../../core/day.pipe';
 import { PageHeader, TextField } from '../../shared/ui';
 
 function localDate(): string {
@@ -17,11 +19,12 @@ function localDate(): string {
 
 @Component({
   selector: 'app-household',
-  imports: [PageHeader, TextField, DatePipe, FormsModule, MoneyPipe],
+  imports: [TranslatePipe, DayPipe, PageHeader, TextField, FormsModule, MoneyPipe],
   templateUrl: './household.html',
   styleUrl: './household.css',
 })
 export class HouseholdPage implements OnInit {
+  protected readonly i18n = inject(I18nService);
   private readonly api = inject(HouseholdService);
   private readonly auth = inject(AuthService);
   private readonly expenseApi = inject(ExpenseService);
@@ -90,8 +93,8 @@ export class HouseholdPage implements OnInit {
 
   /** "You", the member's email, or "Former member" for someone who deleted their account. */
   name(userId: number | null): string {
-    if (userId === this.myId()) return 'You';
-    return this.household()?.members.find((m) => m.user_id === userId)?.email ?? 'Former member';
+    if (userId === this.myId()) return this.i18n.t('You');
+    return this.household()?.members.find((m) => m.user_id === userId)?.email ?? this.i18n.t('Former member');
   }
 
   private done(text: string): void {
@@ -108,23 +111,23 @@ export class HouseholdPage implements OnInit {
   // ----- create / rename / delete / leave -----
   create(): void {
     if (!this.newName().trim()) return;
-    this.api.create(this.newName()).subscribe({ next: () => this.done('Household created. Now invite someone.'), error: (e) => this.failed(e) });
+    this.api.create(this.newName()).subscribe({ next: () => this.done(this.i18n.t('Household created. Now invite someone.')), error: (e) => this.failed(e) });
   }
 
   rename(): void {
-    const name = prompt('New name for the household', this.household()?.name ?? '');
+    const name = prompt(this.i18n.t('New name for the household'), this.household()?.name ?? '');
     if (!name?.trim()) return;
-    this.api.rename(name).subscribe({ next: () => this.done('Renamed.'), error: (e) => this.failed(e) });
+    this.api.rename(name).subscribe({ next: () => this.done(this.i18n.t('Renamed.')), error: (e) => this.failed(e) });
   }
 
   deleteHousehold(): void {
-    if (!confirm('Delete the household with ALL its shared expenses and payments, for everyone?')) return;
-    this.api.delete().subscribe({ next: () => this.done('Household deleted.'), error: (e) => this.failed(e) });
+    if (!confirm(this.i18n.t('Delete the household with ALL its shared expenses and payments, for everyone?'))) return;
+    this.api.delete().subscribe({ next: () => this.done(this.i18n.t('Household deleted.')), error: (e) => this.failed(e) });
   }
 
   leave(): void {
-    if (!confirm('Leave this household?')) return;
-    this.api.leave().subscribe({ next: () => this.done('You left the household.'), error: (e) => this.failed(e) });
+    if (!confirm(this.i18n.t('Leave this household?'))) return;
+    this.api.leave().subscribe({ next: () => this.done(this.i18n.t('You left the household.')), error: (e) => this.failed(e) });
   }
 
   // ----- members and invites (owner) -----
@@ -136,9 +139,12 @@ export class HouseholdPage implements OnInit {
         this.inviteLink.set(invite.link ?? '');
         this.inviteEmail.set('');
         this.done(
-          invite.emailed
-            ? `Invite sent to ${invite.email}. You can also copy the link below.`
-            : `Invite ready for ${invite.email}. Copy the link below and send it to them.`,
+          this.i18n.t(
+            invite.emailed
+              ? 'Invite sent to {email}. You can also copy the link below.'
+              : 'Invite ready for {email}. Copy the link below and send it to them.',
+            { email: invite.email },
+          ),
         );
       },
       error: (e) => this.failed(e),
@@ -146,21 +152,21 @@ export class HouseholdPage implements OnInit {
   }
 
   copyLink(): void {
-    navigator.clipboard?.writeText(this.inviteLink()).then(() => this.message.set('Link copied.'));
+    navigator.clipboard?.writeText(this.inviteLink()).then(() => this.message.set(this.i18n.t('Link copied.')));
   }
 
   cancelInvite(id: number): void {
-    this.api.cancelInvite(id).subscribe({ next: () => this.done('Invite cancelled.'), error: (e) => this.failed(e) });
+    this.api.cancelInvite(id).subscribe({ next: () => this.done(this.i18n.t('Invite cancelled.')), error: (e) => this.failed(e) });
   }
 
   makeOwner(userId: number): void {
-    if (!confirm(`Make ${this.name(userId)} the owner? You will become a member.`)) return;
-    this.api.makeOwner(userId).subscribe({ next: () => this.done('Ownership handed over.'), error: (e) => this.failed(e) });
+    if (!confirm(this.i18n.t('Make {name} the owner? You will become a member.', { name: this.name(userId) }))) return;
+    this.api.makeOwner(userId).subscribe({ next: () => this.done(this.i18n.t('Ownership handed over.')), error: (e) => this.failed(e) });
   }
 
   remove(userId: number): void {
-    if (!confirm(`Remove ${this.name(userId)} from the household?`)) return;
-    this.api.removeMember(userId).subscribe({ next: () => this.done('Member removed.'), error: (e) => this.failed(e) });
+    if (!confirm(this.i18n.t('Remove {name} from the household?', { name: this.name(userId) }))) return;
+    this.api.removeMember(userId).subscribe({ next: () => this.done(this.i18n.t('Member removed.')), error: (e) => this.failed(e) });
   }
 
   // ----- shared expenses -----
@@ -174,7 +180,8 @@ export class HouseholdPage implements OnInit {
   addExpense(): void {
     const amount = this.amount() ?? 0;
     if (!(amount > 0) || !this.description().trim() || this.splitWith().size === 0) {
-      this.failed({ error: { detail: 'Enter an amount, a description and at least one person to split with.' } });
+      this.error.set(this.i18n.t('Enter an amount, a description and at least one person to split with.'));
+      this.message.set('');
       return;
     }
     this.api
@@ -186,7 +193,7 @@ export class HouseholdPage implements OnInit {
         paid_by_id: this.paidBy(),
         split_between: [...this.splitWith()],
       })
-      .subscribe({ next: () => this.done('Shared expense added.'), error: (e) => this.failed(e) });
+      .subscribe({ next: () => this.done(this.i18n.t('Shared expense added.')), error: (e) => this.failed(e) });
   }
 
   canChange(createdBy: number | null): boolean {
@@ -194,8 +201,8 @@ export class HouseholdPage implements OnInit {
   }
 
   deleteExpense(expense: SharedExpense): void {
-    if (!confirm(`Delete "${expense.description}"?`)) return;
-    this.api.deleteExpense(expense.id).subscribe({ next: () => this.done('Deleted.'), error: (e) => this.failed(e) });
+    if (!confirm(this.i18n.t('Delete "{name}"?', { name: expense.description }))) return;
+    this.api.deleteExpense(expense.id).subscribe({ next: () => this.done(this.i18n.t('Deleted.')), error: (e) => this.failed(e) });
   }
 
   changeMonth(month: string): void {
@@ -209,12 +216,12 @@ export class HouseholdPage implements OnInit {
 
   // ----- settling up -----
   payDebt(debt: Debt): void {
-    if (!confirm(`Record that you paid ${this.name(debt.to_user_id)} this amount?`)) return;
-    this.api.pay(debt.to_user_id, debt.amount).subscribe({ next: () => this.done('Payment recorded.'), error: (e) => this.failed(e) });
+    if (!confirm(this.i18n.t('Record that you paid {name} this amount?', { name: this.name(debt.to_user_id) }))) return;
+    this.api.pay(debt.to_user_id, debt.amount).subscribe({ next: () => this.done(this.i18n.t('Payment recorded.')), error: (e) => this.failed(e) });
   }
 
   deletePayment(payment: Settlement): void {
-    if (!confirm('Delete this payment?')) return;
-    this.api.deleteSettlement(payment.id).subscribe({ next: () => this.done('Payment deleted.'), error: (e) => this.failed(e) });
+    if (!confirm(this.i18n.t('Delete this payment?'))) return;
+    this.api.deleteSettlement(payment.id).subscribe({ next: () => this.done(this.i18n.t('Payment deleted.')), error: (e) => this.failed(e) });
   }
 }

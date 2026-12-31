@@ -154,7 +154,7 @@ export class DashboardPage implements OnInit {
     return items.length ? categoryChartConfig(items, this.auth.currency(), colorOf, this.chartLanguage()) : null;
   });
   protected readonly trendChart = computed(() =>
-    trendChartConfig(this.trend(), this.budget()?.budget ?? null, this.auth.currency(), this.chartLanguage()),
+    trendChartConfig(this.trend(), this.budget()?.monthly_amount ?? null, this.auth.currency(), this.chartLanguage()),
   );
 
   constructor() {
@@ -260,6 +260,19 @@ export class DashboardPage implements OnInit {
         this.refresh();
       },
       error: (err) => this.error.set(errorMessage(err)),
+    });
+  }
+
+  /** Turn "add unspent money to the next month" on or off; it starts with the current month. */
+  carryOver(on: boolean): void {
+    const amount = this.budget()?.monthly_amount;
+    if (!amount) return;
+    this.api.setBudget(amount, on).subscribe({
+      next: () => this.refresh(),
+      error: (err) => {
+        this.error.set(errorMessage(err));
+        this.refresh();
+      },
     });
   }
 }

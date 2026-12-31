@@ -7,6 +7,9 @@ import { CategoryService } from '../../core/category.service';
 import { CategoryInfo, TagSummary } from '../../core/models';
 import { MoneyPipe } from '../../core/money.pipe';
 import { TagService, parseTags } from '../../core/tag.service';
+import { I18nService } from '../../core/i18n/i18n.service';
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
+import { CountPipe } from '../../core/i18n/count';
 import { PageHeader } from '../../shared/ui';
 
 /** A few icons to pick with one click (any emoji can be typed too). */
@@ -16,11 +19,12 @@ const QUICK_COLORS = ['#8e44ad', '#16a085', '#d35400', '#c0392b', '#2c3e50', '#2
 
 @Component({
   selector: 'app-categories',
-  imports: [PageHeader, FormsModule, MoneyPipe, ReactiveFormsModule, RouterLink],
+  imports: [TranslatePipe, CountPipe, PageHeader, FormsModule, MoneyPipe, ReactiveFormsModule, RouterLink],
   templateUrl: './categories.html',
   styleUrl: './categories.css',
 })
 export class CategoriesPage implements OnInit {
+  protected readonly i18n = inject(I18nService);
   protected readonly api = inject(CategoryService);
   private readonly tagApi = inject(TagService);
 
@@ -77,19 +81,19 @@ export class CategoriesPage implements OnInit {
       next: (tags) => {
         this.tags.set(tags);
         this.renamingTag.set(null);
-        this.message.set(merging ? `#${tag.name} merged into #${name}.` : `#${tag.name} renamed to #${name}.`);
+        this.message.set(this.i18n.t(merging ? '#{from} merged into #{to}.' : '#{from} renamed to #{to}.', { from: tag.name, to: name }));
       },
       error: (err) => this.error.set(errorMessage(err)),
     });
   }
 
   removeTag(tag: TagSummary): void {
-    if (!confirm(`Take #${tag.name} off ${tag.count} expense(s)? The expenses stay.`)) {
+    if (!confirm(this.i18n.t('Take #{tag} off {count} expense(s)? The expenses stay.', { tag: tag.name, count: tag.count }))) {
       return;
     }
     this.tagApi.remove(tag.name).subscribe({
       next: () => {
-        this.message.set(`#${tag.name} removed.`);
+        this.message.set(this.i18n.t('#{tag} removed.', { tag: tag.name }));
         this.tags.update((tags) => tags.filter((t) => t.name !== tag.name));
       },
       error: (err) => this.error.set(errorMessage(err)),
@@ -114,9 +118,11 @@ export class CategoriesPage implements OnInit {
       next: (category) => {
         this.busy.set(false);
         if (editing && editing.name !== category.name) {
-          this.message.set(`Renamed to "${category.name}" — also on ${category.expense_count} expense(s).`);
+          this.message.set(
+            this.i18n.t('Renamed to "{name}" — also on {count} expense(s).', { name: category.name, count: category.expense_count }),
+          );
         } else {
-          this.message.set(editing ? `"${category.name}" saved.` : `Category "${category.name}" added.`);
+          this.message.set(this.i18n.t(editing ? '"{name}" saved.' : 'Category "{name}" added.', { name: category.name }));
         }
         this.cancelEdit();
         this.reload();
@@ -157,7 +163,7 @@ export class CategoriesPage implements OnInit {
     const { name, icon, color } = category;
     this.api.update(category.id, { name, icon, color, hidden: !category.hidden }).subscribe({
       next: () => {
-        this.message.set(category.hidden ? `"${name}" is shown again.` : `"${name}" is hidden from the lists.`);
+        this.message.set(this.i18n.t(category.hidden ? '"{name}" is shown again.' : '"{name}" is hidden from the lists.', { name }));
         this.reload();
       },
       error: (err) => this.error.set(errorMessage(err)),
@@ -181,9 +187,11 @@ export class CategoriesPage implements OnInit {
       next: () => {
         this.busy.set(false);
         this.message.set(
-          category.expense_count
-            ? `"${category.name}" deleted. ${category.expense_count} expense(s) moved to ${this.moveTo()}.`
-            : `"${category.name}" deleted.`,
+          this.i18n.t(category.expense_count ? '"{name}" deleted. {count} expense(s) moved to {to}.' : '"{name}" deleted.', {
+            name: category.name,
+            count: category.expense_count,
+            to: this.i18n.t(this.moveTo()),
+          }),
         );
         this.deleting.set(null);
         this.reload();

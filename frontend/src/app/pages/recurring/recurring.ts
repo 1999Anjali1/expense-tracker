@@ -8,6 +8,8 @@ import { MoneyPipe } from '../../core/money.pipe';
 import { ExpenseService } from '../../core/expense.service';
 import { Category, Recurring, RecurringInput, SubscriptionSuggestion } from '../../core/models';
 import { RecurringService, ordinal } from '../../core/recurring.service';
+import { I18nService } from '../../core/i18n/i18n.service';
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { PageHeader, ButtonDirective } from '../../shared/ui';
 import { DayPipe } from '../../core/day.pipe';
 
@@ -18,17 +20,17 @@ function today(): string {
 
 @Component({
   selector: 'app-recurring',
-  imports: [DayPipe, PageHeader, ButtonDirective, MoneyPipe, ReactiveFormsModule],
+  imports: [TranslatePipe, DayPipe, PageHeader, ButtonDirective, MoneyPipe, ReactiveFormsModule],
   templateUrl: './recurring.html',
   styleUrl: './recurring.css',
 })
 export class RecurringPage implements OnInit {
+  protected readonly i18n = inject(I18nService);
   private readonly day = new DayPipe();
   private readonly api = inject(RecurringService);
   protected readonly accounts = inject(AccountService);
   private readonly expenses = inject(ExpenseService);
 
-  protected readonly ordinal = ordinal;
   protected readonly cats = inject(CategoryService);
   protected readonly categories = this.cats.names;
   protected readonly items = signal<Recurring[]>([]);
@@ -109,11 +111,14 @@ export class RecurringPage implements OnInit {
       next: (saved) => {
         const added = !editing && saved.next_due !== data.spent_on;
         this.message.set(
-          editing
-            ? 'Changes saved.'
-            : added
-              ? 'Added. The expenses that were already due (up to today) were created.'
-              : `Added. The first expense will be created on ${this.day.transform(saved.next_due)}.`,
+          this.i18n.t(
+            editing
+              ? 'Changes saved.'
+              : added
+                ? 'Added. The expenses that were already due (up to today) were created.'
+                : 'Added. The first expense will be created on {date}.',
+            { date: this.day.transform(saved.next_due) },
+          ),
         );
         this.saving.set(false);
         this.cancelEdit();
@@ -138,7 +143,7 @@ export class RecurringPage implements OnInit {
     };
     this.api.update(item.id, data).subscribe({
       next: () => {
-        this.message.set(`${item.description} ${item.active ? 'paused' : 'resumed'}.`);
+        this.message.set(this.i18n.t(item.active ? '{name} paused.' : '{name} resumed.', { name: item.description }));
         this.load();
       },
       error: (err) => this.error.set(errorMessage(err)),
@@ -146,12 +151,12 @@ export class RecurringPage implements OnInit {
   }
 
   remove(item: Recurring): void {
-    if (!confirm(`Stop "${item.description}"? Expenses already added are kept.`)) {
+    if (!confirm(this.i18n.t('Stop "{name}"? Expenses already added are kept.', { name: item.description }))) {
       return;
     }
     this.api.delete(item.id).subscribe({
       next: () => {
-        this.message.set('Recurring expense deleted.');
+        this.message.set(this.i18n.t('Recurring expense deleted.'));
         this.load();
       },
       error: (err) => this.error.set(errorMessage(err)),
@@ -161,18 +166,25 @@ export class RecurringPage implements OnInit {
   runNow(): void {
     this.api.runNow().subscribe({
       next: ({ created }) => {
-        this.message.set(created ? `${created} expense(s) added.` : 'Nothing is due yet.');
+        this.message.set(this.i18n.t(created ? '{count} expense(s) added.' : 'Nothing is due yet.', { count: created }));
         this.load();
       },
       error: (err) => this.error.set(errorMessage(err)),
     });
   }
 
+  /** "5th" in English; in Arabic the plain number ("يوم 5"). */
+  dayText(day: number): string {
+    return this.i18n.lang() === 'ar' ? String(day) : ordinal(day);
+  }
+
   // ----- Subscription finder -----
   acceptSuggestion(suggestion: SubscriptionSuggestion): void {
     this.api.acceptSuggestion(suggestion.key).subscribe({
       next: (item) => {
-        this.message.set(`"${item.description}" is now a recurring expense, from ${item.next_due}.`);
+        this.message.set(
+          this.i18n.t('"{name}" is now a recurring expense, from {date}.', { name: item.description, date: this.day.transform(item.next_due) }),
+        );
         this.load();
       },
       error: (err) => this.error.set(errorMessage(err)),
@@ -183,7 +195,7 @@ export class RecurringPage implements OnInit {
     this.api.dismissSuggestion(suggestion.key).subscribe({
       next: () => {
         this.suggestions.update((list) => list.filter((s) => s.key !== suggestion.key));
-        this.message.set(`OK, "${suggestion.description}" won't be suggested again.`);
+        this.message.set(this.i18n.t('OK, "{name}" will not be suggested again.', { name: suggestion.description }));
       },
       error: (err) => this.error.set(errorMessage(err)),
     });

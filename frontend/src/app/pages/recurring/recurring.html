@@ -1,13 +1,13 @@
-<app-page-header heading="Recurring expenses" text="Rent, subscriptions and other monthly payments. The app adds each one on its day.">
-  <button appButton variant="secondary" type="button" (click)="runNow()">Check for due expenses</button>
+<app-page-header [heading]="'Recurring expenses' | t" [text]="'Rent, subscriptions and other monthly payments. The app adds each one on its day.' | t">
+  <button appButton variant="secondary" type="button" (click)="runNow()">{{ 'Check for due expenses' | t }}</button>
 </app-page-header>
 
 @if (suggestions().length) {
-  <section class="card finder" aria-label="Repeating payments found">
-    <h3>Repeating payments found in your expenses</h3>
+  <section class="card finder" [attr.aria-label]="'Repeating payments found' | t">
+    <h3>{{ 'Repeating payments found in your expenses' | t }}</h3>
     <p class="muted">
-      These came back every month: {{ suggestedMonthly() | money }} a month, {{ suggestedMonthly() * 12 | money }} a year.
-      Make them recurring so they are added for you (and you get reminders), or say they are not subscriptions.
+      {{ 'These came back every month: {monthly} a month, {yearly} a year.' | t: { monthly: (suggestedMonthly() | money), yearly: (suggestedMonthly() * 12 | money) } }}
+      {{ 'Make them recurring so they are added for you (and you get reminders), or say they are not subscriptions.' | t }}
     </p>
     <ul>
       @for (s of suggestions(); track s.key) {
@@ -15,16 +15,18 @@
           <div class="what">
             <strong>{{ s.description }}</strong>
             <span class="muted">
-              {{ s.category }} · {{ s.amount_varies ? 'about ' : '' }}{{ s.amount | money }} on the {{ ordinal(s.day_of_month) }} ·
-              paid {{ s.times }} times ({{ s.first_date | day }} to {{ s.last_date | day }}) · {{ s.yearly_cost | money }} a year
+              {{ s.category | t }} ·
+              {{ (s.amount_varies ? 'about {amount} on the {day}' : '{amount} on the {day}') | t: { amount: (s.amount | money), day: dayText(s.day_of_month) } }} ·
+              {{ 'paid {count} times ({first} to {last})' | t: { count: s.times, first: (s.first_date | day), last: (s.last_date | day) } }} ·
+              {{ '{amount} a year' | t: { amount: (s.yearly_cost | money) } }}
             </span>
           </div>
           <div class="finder-buttons">
-            <button type="button" (click)="acceptSuggestion(s)" [attr.aria-label]="'Make ' + s.description + ' recurring'">
-              Make it recurring
+            <button type="button" (click)="acceptSuggestion(s)" [attr.aria-label]="'Make {name} recurring' | t: { name: s.description }">
+              {{ 'Make it recurring' | t }}
             </button>
             <button type="button" class="secondary" (click)="dismissSuggestion(s)"
-                    [attr.aria-label]="s.description + ' is not a subscription'">Not a subscription</button>
+                    [attr.aria-label]="'{name} is not a subscription' | t: { name: s.description }">{{ 'Not a subscription' | t }}</button>
           </div>
         </li>
       }
@@ -34,40 +36,40 @@
 
 <div class="grid">
   <section class="card">
-    <h3>Every month</h3>
+    <h3>{{ 'Every month' | t }}</h3>
     <div class="big">{{ monthlyTotal() | money }}</div>
-    <p class="muted">{{ activeCount() }} active of {{ items().length }}</p>
+    <p class="muted">{{ '{active} active of {total}' | t: { active: activeCount(), total: items().length } }}</p>
   </section>
 
   <section class="card">
-    <h3>{{ editing() ? 'Edit "' + editing()?.description + '"' : 'Add a recurring expense' }}</h3>
+    <h3>{{ (editing() ? 'Edit "{name}"' : 'Add a recurring expense') | t: { name: editing()?.description } }}</h3>
     <form [formGroup]="form" (ngSubmit)="save()">
-      <input type="number" formControlName="amount" min="0.01" step="0.01" placeholder="Amount" aria-label="Amount" />
-      <select formControlName="category" aria-label="Category">
+      <input type="number" formControlName="amount" min="0.01" step="0.01" [placeholder]="'Amount' | t" [attr.aria-label]="'Amount' | t" />
+      <select formControlName="category" [attr.aria-label]="'Category' | t">
         @for (category of categories(); track category) {
-          <option [value]="category">{{ category }}</option>
+          <option [value]="category">{{ category | t }}</option>
         }
       </select>
-      <input class="full" formControlName="description" placeholder="Description, e.g. Rent" maxlength="100" />
+      <input class="full" formControlName="description" [placeholder]="'Description, e.g. Rent' | t" maxlength="100" />
       <label class="date">
-        {{ editing() ? 'Next date' : 'First date' }}
+        {{ (editing() ? 'Next date' : 'First date') | t }}
         <input type="date" formControlName="spent_on" />
       </label>
       <label class="date">
-        Paid from
-        <select formControlName="account_id" aria-label="Account">
-          <option [ngValue]="null">No account</option>
+        {{ 'Paid from' | t }}
+        <select formControlName="account_id" [attr.aria-label]="'Account' | t">
+          <option [ngValue]="null">{{ 'No account' | t }}</option>
           @for (account of accounts.accounts(); track account.id) {
             <option [ngValue]="account.id">{{ account.name }}</option>
           }
         </select>
       </label>
-      <button type="submit" [disabled]="saving()">{{ editing() ? 'Save changes' : 'Add' }}</button>
+      <button type="submit" [disabled]="saving()">{{ (editing() ? 'Save changes' : 'Add') | t }}</button>
       @if (editing()) {
-        <button type="button" class="secondary full" (click)="cancelEdit()">Cancel editing</button>
+        <button type="button" class="secondary full" (click)="cancelEdit()">{{ 'Cancel editing' | t }}</button>
       }
       @if (form.touched && form.invalid) {
-        <p class="error full">Enter an amount above 0 and a description.</p>
+        <p class="error full">{{ 'Enter an amount above 0 and a description.' | t }}</p>
       }
     </form>
   </section>
@@ -84,31 +86,31 @@
   <table>
     <thead>
       <tr>
-        <th>Description</th><th>Category</th><th class="num">Amount</th>
-        <th>Repeats</th><th>Account</th><th>Next</th><th>Status</th><th></th>
+        <th>{{ 'Description' | t }}</th><th>{{ 'Category' | t }}</th><th class="num">{{ 'Amount' | t }}</th>
+        <th>{{ 'Repeats' | t }}</th><th>{{ 'Account' | t }}</th><th>{{ 'Next' | t }}</th><th>{{ 'Status' | t }}</th><th></th>
       </tr>
     </thead>
     <tbody>
       @for (item of items(); track item.id) {
         <tr [class.paused]="!item.active" [class.editing]="editing()?.id === item.id">
           <td>{{ item.description }}</td>
-          <td><span class="chip">{{ cats.iconOf(item.category) }} {{ item.category }}</span></td>
+          <td><span class="chip">{{ cats.iconOf(item.category) }} {{ item.category | t }}</span></td>
           <td class="num">{{ item.amount | money }}</td>
-          <td>Monthly on the {{ ordinal(item.day_of_month) }}</td>
+          <td>{{ 'Monthly on the {day}' | t: { day: dayText(item.day_of_month) } }}</td>
           <td>{{ accounts.nameOf(item.account_id) || '—' }}</td>
           <td>{{ item.active ? (item.next_due | day) : '—' }}</td>
           <td>
-            <span class="status" [class.on]="item.active">{{ item.active ? 'Active' : 'Paused' }}</span>
+            <span class="status" [class.on]="item.active">{{ (item.active ? 'Active' : 'Paused') | t }}</span>
           </td>
           <td class="actions">
-            <button type="button" class="link" (click)="edit(item)">Edit</button>
-            <button type="button" class="link" (click)="toggle(item)">{{ item.active ? 'Pause' : 'Resume' }}</button>
-            <button type="button" class="danger" (click)="remove(item)">Delete</button>
+            <button type="button" class="link" (click)="edit(item)">{{ 'Edit' | t }}</button>
+            <button type="button" class="link" (click)="toggle(item)">{{ (item.active ? 'Pause' : 'Resume') | t }}</button>
+            <button type="button" class="danger" (click)="remove(item)">{{ 'Delete' | t }}</button>
           </td>
         </tr>
       } @empty {
         @if (!loading()) {
-          <tr><td colspan="8" class="muted empty">Nothing yet. Add your rent or a subscription above.</td></tr>
+          <tr><td colspan="8" class="muted empty">{{ 'Nothing yet. Add your rent or a subscription above.' | t }}</td></tr>
         }
       }
     </tbody>

@@ -27,7 +27,7 @@ def test_set_limit_then_see_spending_and_level(client):
     add(client, 999, "Food", "2026-11-30")          # another month: not counted
 
     response = client.put("/api/category-budgets/Food", json={"monthly_amount": 800})
-    assert response.json() == {"category": "Food", "monthly_amount": 800}
+    assert response.json() == {"category": "Food", "monthly_amount": 800, "carry_over": False}
 
     food = row_for(client, "Food")
     assert (food["budget"], food["spent"], food["remaining"]) == (800, 450, 350)

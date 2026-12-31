@@ -91,7 +91,7 @@
   @if (tfSetup(); as setup) {
     <ol class="steps">
       <li>{{ 'Open your authenticator app and scan this QR code.' | t }}
-        <img [src]="setup.qr_png" alt="QR code for the authenticator app" class="qr" width="200" height="200" />
+        <img [src]="setup.qr_png" [alt]="'QR code for the authenticator app' | t" class="qr" width="200" height="200" />
         <span class="muted small">{{ 'Can\'t scan it? Type this key instead:' | t }} <code class="key">{{ setup.secret }}</code></span>
       </li>
       <li>{{ 'Type the 6-digit code the app shows:' | t }}

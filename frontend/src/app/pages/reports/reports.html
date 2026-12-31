@@ -1,4 +1,4 @@
-<app-page-header heading="Reports" />
+<app-page-header [heading]="'Reports' | t" />
 
 @if (error()) {
   <p class="error banner">{{ error() }}</p>
@@ -7,9 +7,9 @@
 <!-- 1. The whole year -->
 <section class="card">
   <div class="card-head">
-    <h3>Year overview</h3>
+    <h3>{{ 'Year overview' | t }}</h3>
     <label>
-      Year
+      {{ 'Year' | t }}
       <select [ngModel]="year()" (ngModelChange)="changeYear($event)">
         @for (y of years; track y) {
           <option [ngValue]="y">{{ y }}</option>
@@ -20,31 +20,31 @@
 
   @if (report(); as r) {
     <div class="tiles">
-      <div class="tile"><span>Income</span><strong class="in">{{ r.total_income | money }}</strong></div>
-      <div class="tile"><span>Spent</span><strong>{{ r.total_spent | money }}</strong></div>
+      <div class="tile"><span>{{ 'Income' | t }}</span><strong class="in">{{ r.total_income | money }}</strong></div>
+      <div class="tile"><span>{{ 'Spent' | t }}</span><strong>{{ r.total_spent | money }}</strong></div>
       <div class="tile">
-        <span>Saved</span>
+        <span>{{ 'Saved' | t }}</span>
         <strong [class.neg]="r.total_savings < 0" [class.in]="r.total_savings >= 0">
           {{ r.total_savings | money }}
         </strong>
         @if (r.savings_rate !== null) {
-          <small>{{ r.savings_rate }}% of income</small>
+          <small>{{ '{rate}% of income' | t: { rate: r.savings_rate } }}</small>
         }
       </div>
     </div>
 
     @if (yearChart(); as chart) {
-      <app-chart-view [config]="chart" [label]="'Spent and income per month in ' + r.year" />
+      <app-chart-view [config]="chart" [label]="'Spent and income per month in {year}' | t: { year: r.year }" />
     }
 
     <div class="split">
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Month</th><th class="num">Income</th><th class="num">Spent</th><th class="num">Saved</th></tr></thead>
+          <thead><tr><th>{{ 'Month' | t }}</th><th class="num">{{ 'Income' | t }}</th><th class="num">{{ 'Spent' | t }}</th><th class="num">{{ 'Saved' | t }}</th></tr></thead>
           <tbody>
             @for (m of r.months; track m.month) {
               <tr [class.empty-row]="!m.spent && !m.income">
-                <td>{{ shortMonth(m.month) }}</td>
+                <td>{{ monthText(m.month) }}</td>
                 <td class="num">{{ m.income | money: false }}</td>
                 <td class="num">{{ m.spent | money: false }}</td>
                 <td class="num" [class.neg]="m.savings < 0">{{ m.savings | money: false }}</td>
@@ -53,7 +53,7 @@
           </tbody>
           <tfoot>
             <tr>
-              <td>Total</td>
+              <td>{{ 'Total' | t }}</td>
               <td class="num">{{ r.total_income | money: false }}</td>
               <td class="num">{{ r.total_spent | money: false }}</td>
               <td class="num" [class.neg]="r.total_savings < 0">{{ r.total_savings | money: false }}</td>
@@ -63,15 +63,15 @@
       </div>
 
       <div>
-        <h4>Where the money went in {{ r.year }}</h4>
+        <h4>{{ 'Where the money went in {year}' | t: { year: r.year } }}</h4>
         @for (c of r.by_category; track c.category) {
           <div class="cat-row">
-            <span>{{ c.category }}</span>
+            <span>{{ c.category | t }}</span>
             <span class="bar"><span [style.width.%]="c.percent"></span></span>
             <span class="num">{{ c.percent }}%</span>
           </div>
         } @empty {
-          <p class="muted">No expenses in {{ r.year }}.</p>
+          <p class="muted">{{ 'No expenses in {year}.' | t: { year: r.year } }}</p>
         }
       </div>
     </div>
@@ -81,38 +81,38 @@
 <!-- 2. This month vs last month -->
 <section class="card">
   <div class="card-head">
-    <h3>Month vs previous month</h3>
+    <h3>{{ 'Month vs previous month' | t }}</h3>
     <label>
-      Month
+      {{ 'Month' | t }}
       <input type="month" [ngModel]="month()" (ngModelChange)="changeMonth($event)" />
     </label>
   </div>
 
   @if (comparison(); as c) {
     <p class="compare-total">
-      Spent <strong>{{ c.total_this_month | money }}</strong> in {{ shortMonth(c.month) }}
-      vs {{ c.total_last_month | money }} in {{ shortMonth(c.previous_month) }}
-      <span class="change" [class.up]="c.change > 0" [class.down]="c.change < 0">{{ changeLabel(c.change_percent) }}</span>
+      {{ 'Spent' | t }} <strong>{{ c.total_this_month | money }}</strong> {{ 'in {month}' | t: { month: monthText(c.month) } }}
+      {{ 'vs {amount} in {month}' | t: { amount: (c.total_last_month | money), month: monthText(c.previous_month) } }}
+      <span class="change" [class.up]="c.change > 0" [class.down]="c.change < 0">{{ changeLabel(c.change_percent) | t }}</span>
     </p>
     <div class="table-wrap">
       <table>
         <thead>
           <tr>
-            <th>Category</th><th class="num">{{ shortMonth(c.previous_month) }}</th>
-            <th class="num">{{ shortMonth(c.month) }}</th><th class="num">Change</th><th class="num"></th>
+            <th>{{ 'Category' | t }}</th><th class="num">{{ monthText(c.previous_month) }}</th>
+            <th class="num">{{ monthText(c.month) }}</th><th class="num">{{ 'Change' | t }}</th><th class="num"></th>
           </tr>
         </thead>
         <tbody>
           @for (row of c.categories; track row.category) {
             <tr [class.empty-row]="!row.this_month && !row.last_month">
-              <td>{{ row.category }}</td>
+              <td>{{ row.category | t }}</td>
               <td class="num">{{ row.last_month | money: false }}</td>
               <td class="num">{{ row.this_month | money: false }}</td>
               <td class="num">{{ row.change > 0 ? '+' : '' }}{{ row.change | money: false }}</td>
               <td class="num">
                 @if (row.this_month || row.last_month) {
                   <span class="change" [class.up]="row.change > 0" [class.down]="row.change < 0">
-                    {{ changeLabel(row.change_percent) }}
+                    {{ changeLabel(row.change_percent) | t }}
                   </span>
                 }
               </td>
@@ -121,19 +121,19 @@
         </tbody>
       </table>
     </div>
-    <p class="muted">▲ red = spent more, ▼ green = spent less.</p>
+    <p class="muted">{{ '▲ red = spent more, ▼ green = spent less.' | t }}</p>
   }
 </section>
 
 <!-- 3. CSV export -->
 <section class="card">
-  <h3>Export expenses (CSV)</h3>
-  <p class="muted">Download your expenses between two dates. The file opens in Excel, Numbers or Google Sheets.</p>
+  <h3>{{ 'Export expenses (CSV)' | t }}</h3>
+  <p class="muted">{{ 'Download your expenses between two dates. The file opens in Excel, Numbers or Google Sheets.' | t }}</p>
   <div class="export">
-    <label>From <input type="date" [ngModel]="dateFrom()" (ngModelChange)="dateFrom.set($event)" /></label>
-    <label>To <input type="date" [ngModel]="dateTo()" (ngModelChange)="dateTo.set($event)" /></label>
+    <label>{{ 'From' | t }} <input type="date" [ngModel]="dateFrom()" (ngModelChange)="dateFrom.set($event)" /></label>
+    <label>{{ 'To' | t }} <input type="date" [ngModel]="dateTo()" (ngModelChange)="dateTo.set($event)" /></label>
     <button type="button" (click)="download()" [disabled]="exporting()">
-      {{ exporting() ? 'Preparing…' : '⬇ Download CSV' }}
+      {{ (exporting() ? 'Preparing…' : '⬇ Download CSV') | t }}
     </button>
   </div>
   @if (exportMessage()) {

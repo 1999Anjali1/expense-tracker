@@ -41,6 +41,8 @@
           <div class="text-sm text-muted">
             @if ((budget()?.spent ?? 0) > (budget()?.budget ?? 0)) {
               {{ '{amount} over budget' | t: { amount: ((budget()?.spent ?? 0) - (budget()?.budget ?? 0) | money) } }}
+            } @else if (pace().daysLeft === 1) {
+              {{ 'Today is the last day of the month' | t }}
             } @else if (pace().daysLeft > 0) {
               {{ '≈ {amount} per day · {days} days left' | t: { amount: (pace().perDay ?? 0 | money), days: pace().daysLeft } }}
             } @else {
@@ -51,6 +53,9 @@
           <div class="text-sm font-semibold text-muted">{{ 'Spent this month' | t }}</div>
           <div class="my-1 text-4xl font-extrabold tracking-tight whitespace-nowrap tabular-nums max-sm:text-[26px]">{{ budget()?.spent ?? 0 | money }}</div>
           <div class="text-sm text-muted">{{ 'Set a monthly budget to see what is left each day.' | t }}</div>
+        }
+        @if ((budget()?.carried_over ?? 0) > 0) {
+          <div class="mt-1 text-[13px] font-semibold text-ok">{{ 'Includes {amount} left from earlier months' | t: { amount: (budget()?.carried_over | money) } }}</div>
         }
         <div class="mt-3 flex flex-wrap items-center gap-2">
           <app-badge [tone]="levelTone()">{{ levelText() | t }}</app-badge>
@@ -92,6 +97,12 @@
                       [aria-label]="'Set monthly budget' | t" [placeholder]="'Set monthly budget' | t" />
       <button appButton type="submit">{{ 'Save budget' | t }}</button>
     </form>
+    @if (budget()?.monthly_amount) {
+      <label class="mt-3 flex cursor-pointer items-center gap-2 text-[13px] text-ink-2">
+        <input type="checkbox" class="m-0 size-4 flex-none" [checked]="budget()?.carry_over" (change)="carryOver($any($event.target).checked)" />
+        {{ 'Add unspent money to the next month' | t }}
+      </label>
+    }
   </section>
 
   <!-- Money in, money out, money left -->

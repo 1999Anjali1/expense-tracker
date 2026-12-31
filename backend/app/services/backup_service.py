@@ -48,7 +48,7 @@ def _rows(db: Session, table, user_id: int, order) -> list:
 
 def export(db: Session, user: User) -> dict:
     uid = user.id
-    budget = db.scalar(select(Budget.monthly_amount).where(Budget.user_id == uid))
+    budget = db.scalar(select(Budget).where(Budget.user_id == uid))
     goals = []
     for goal in _rows(db, SavingsGoal, uid, SavingsGoal.id):
         contributions = db.scalars(select(GoalContribution).where(
@@ -83,8 +83,11 @@ def export(db: Session, user: User) -> dict:
                        "day_of_month": r.day_of_month, "next_due": r.next_due,
                        "active": r.active, "account_id": r.account_id}
                       for r in _rows(db, RecurringExpense, uid, RecurringExpense.id)],
-        "monthly_budget": budget,
-        "category_budgets": [{"category": b.category, "monthly_amount": b.monthly_amount}
+        "monthly_budget": budget.monthly_amount if budget else None,
+        "monthly_budget_carry_from": budget.carry_from if budget else None,
+        "monthly_budget_carry_base": budget.carry_base if budget else 0,
+        "category_budgets": [{"category": b.category, "monthly_amount": b.monthly_amount,
+                              "carry_from": b.carry_from, "carry_base": b.carry_base}
                              for b in _rows(db, CategoryBudget, uid, CategoryBudget.id)],
         "goals": goals,
         "loans": [{"name": loan.name, "balance": loan.balance, "annual_rate": loan.annual_rate,
@@ -147,10 +150,13 @@ def restore(db: Session, user: User, backup: BackupFile) -> RestoreResult:
                                     next_due=r.next_due, active=r.active,
                                     account_id=account_id(r.account_id)))
         if backup.monthly_budget is not None:
-            db.add(Budget(user_id=uid, monthly_amount=backup.monthly_budget))
+            db.add(Budget(user_id=uid, monthly_amount=backup.monthly_budget,
+                          carry_from=backup.monthly_budget_carry_from,
+                          carry_base=backup.monthly_budget_carry_base))
         for b in backup.category_budgets:
             db.add(CategoryBudget(user_id=uid, category=b.category,
-                                  monthly_amount=b.monthly_amount))
+                                  monthly_amount=b.monthly_amount,
+                                  carry_from=b.carry_from, carry_base=b.carry_base))
         for g in backup.goals:
             goal = SavingsGoal(user_id=uid, name=g.name, target_amount=g.target_amount,
                                target_date=g.target_date)

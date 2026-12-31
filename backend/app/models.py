@@ -198,6 +198,11 @@ class Budget(Base):
         ForeignKey("users.id", ondelete="CASCADE"), unique=True
     )
     monthly_amount: Mapped[float] = mapped_column(Numeric(18, 2, asdecimal=False))
+    # Unspent money goes to the next month, starting with this month ("2026-12"); None = off.
+    # carry_base: what was carried into that first month (see budget_service).
+    carry_from: Mapped[str | None] = mapped_column(String(7))
+    carry_base: Mapped[float] = mapped_column(Numeric(18, 2, asdecimal=False), default=0,
+                                              server_default="0")
 
 
 class Income(Base):
@@ -227,6 +232,10 @@ class CategoryBudget(Base):
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     category: Mapped[str] = mapped_column(String(20))
     monthly_amount: Mapped[float] = mapped_column(Numeric(18, 2, asdecimal=False))
+    # Unspent money goes to the next month: the same two columns as in Budget
+    carry_from: Mapped[str | None] = mapped_column(String(7))
+    carry_base: Mapped[float] = mapped_column(Numeric(18, 2, asdecimal=False), default=0,
+                                              server_default="0")
 
 
 class Loan(Base):

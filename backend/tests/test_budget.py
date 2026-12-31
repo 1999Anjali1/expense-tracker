@@ -6,13 +6,13 @@ from app.services.budget_service import budget_status
 
 
 def test_budget_is_empty_at_first(client):
-    assert client.get("/api/budget").json() == {"monthly_amount": None}
+    assert client.get("/api/budget").json() == {"monthly_amount": None, "carry_over": False}
 
 
 def test_set_and_change_budget(client):
     assert client.put("/api/budget", json={"monthly_amount": 2500}).json()["monthly_amount"] == 2500
     client.put("/api/budget", json={"monthly_amount": 3000})
-    assert client.get("/api/budget").json() == {"monthly_amount": 3000}
+    assert client.get("/api/budget").json() == {"monthly_amount": 3000, "carry_over": False}
 
 
 def test_invalid_budget_is_rejected(client):

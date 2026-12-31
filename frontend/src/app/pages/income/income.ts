@@ -6,6 +6,8 @@ import { errorMessage } from '../../core/api-error';
 import { MoneyPipe } from '../../core/money.pipe';
 import { IncomeService } from '../../core/income.service';
 import { Income, IncomeSource, IncomeInput } from '../../core/models';
+import { I18nService } from '../../core/i18n/i18n.service';
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { PageHeader, TextField } from '../../shared/ui';
 import { DayPipe } from '../../core/day.pipe';
 
@@ -21,11 +23,12 @@ function today(): string {
 
 @Component({
   selector: 'app-income',
-  imports: [DayPipe, PageHeader, TextField, MoneyPipe, FormsModule, ReactiveFormsModule],
+  imports: [TranslatePipe, DayPipe, PageHeader, TextField, MoneyPipe, FormsModule, ReactiveFormsModule],
   templateUrl: './income.html',
   styleUrl: './income.css',
 })
 export class IncomePage implements OnInit {
+  protected readonly i18n = inject(I18nService);
   private readonly api = inject(IncomeService);
   protected readonly accounts = inject(AccountService);
 
@@ -112,7 +115,7 @@ export class IncomePage implements OnInit {
     this.saving.set(true);
     request.subscribe({
       next: (saved) => {
-        this.message.set(`${editing ? 'Updated' : 'Added'} income #${saved.id}.`);
+        this.message.set(this.i18n.t(editing ? 'Updated income #{id}.' : 'Added income #{id}.', { id: saved.id }));
         this.saving.set(false);
         this.cancelEdit();
         this.load();
@@ -125,12 +128,12 @@ export class IncomePage implements OnInit {
   }
 
   remove(item: Income): void {
-    if (!confirm(`Delete this ${item.source.toLowerCase()} income?`)) {
+    if (!confirm(this.i18n.t('Delete this income ({source})?', { source: this.i18n.t(item.source) }))) {
       return;
     }
     this.api.delete(item.id).subscribe({
       next: () => {
-        this.message.set('Income deleted.');
+        this.message.set(this.i18n.t('Income deleted.'));
         this.load();
       },
       error: (err) => this.error.set(errorMessage(err)),

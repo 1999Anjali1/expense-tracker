@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
@@ -6,6 +5,9 @@ import { ACCOUNT_ICONS, AccountService } from '../../core/account.service';
 import { errorMessage } from '../../core/api-error';
 import { Account, AccountKind, Transfer } from '../../core/models';
 import { MoneyPipe } from '../../core/money.pipe';
+import { I18nService } from '../../core/i18n/i18n.service';
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
+import { DayPipe } from '../../core/day.pipe';
 import { PageHeader } from '../../shared/ui';
 
 function today(): string {
@@ -15,11 +17,12 @@ function today(): string {
 
 @Component({
   selector: 'app-accounts',
-  imports: [PageHeader, DatePipe, MoneyPipe, ReactiveFormsModule],
+  imports: [TranslatePipe, DayPipe, PageHeader, MoneyPipe, ReactiveFormsModule],
   templateUrl: './accounts.html',
   styleUrl: './accounts.css',
 })
 export class AccountsPage implements OnInit {
+  protected readonly i18n = inject(I18nService);
   protected readonly api = inject(AccountService);
   private readonly fb = inject(FormBuilder).nonNullable;
 
@@ -65,7 +68,7 @@ export class AccountsPage implements OnInit {
     this.message.set('');
     request.subscribe({
       next: (account) => {
-        this.message.set(editing ? `"${account.name}" saved.` : `Account "${account.name}" added.`);
+        this.message.set(this.i18n.t(editing ? '"{name}" saved.' : 'Account "{name}" added.', { name: account.name }));
         this.cancelEdit();
         this.reload();
       },
@@ -87,12 +90,12 @@ export class AccountsPage implements OnInit {
 
   remove(account: Account): void {
     const note = account.transactions
-      ? ` Its ${account.transactions} transaction(s) stay, just without an account; transfers to or from it are deleted.`
+      ? ' ' + this.i18n.t('Its {count} transaction(s) stay, just without an account; transfers to or from it are deleted.', { count: account.transactions })
       : '';
-    if (!confirm(`Delete "${account.name}"?${note}`)) return;
+    if (!confirm(this.i18n.t('Delete "{name}"?', { name: account.name }) + note)) return;
     this.api.delete(account.id).subscribe({
       next: () => {
-        this.message.set(`"${account.name}" deleted.`);
+        this.message.set(this.i18n.t('"{name}" deleted.', { name: account.name }));
         this.reload();
       },
       error: (err) => this.error.set(errorMessage(err)),
@@ -104,14 +107,17 @@ export class AccountsPage implements OnInit {
     const value = this.transferForm.getRawValue();
     if (this.transferForm.invalid || !value.from_account_id || !value.to_account_id) {
       this.transferForm.markAllAsTouched();
-      this.error.set('Choose both accounts and an amount above 0.');
+      this.error.set(this.i18n.t('Choose both accounts and an amount above 0.'));
       return;
     }
     this.error.set('');
     this.api.transfer({ ...value, amount: value.amount ?? 0, from_account_id: +value.from_account_id, to_account_id: +value.to_account_id }).subscribe({
       next: (transfer) => {
         this.message.set(
-          `Moved to ${this.api.nameOf(transfer.to_account_id)} from ${this.api.nameOf(transfer.from_account_id)}.`,
+          this.i18n.t('Moved to {to} from {from}.', {
+            to: this.api.nameOf(transfer.to_account_id),
+            from: this.api.nameOf(transfer.from_account_id),
+          }),
         );
         this.transferForm.reset({ from_account_id: 0, to_account_id: 0, amount: null, made_on: today(), note: '' });
         this.reload();
@@ -121,7 +127,7 @@ export class AccountsPage implements OnInit {
   }
 
   removeTransfer(transfer: Transfer): void {
-    if (!confirm('Delete this transfer?')) return;
+    if (!confirm(this.i18n.t('Delete this transfer?'))) return;
     this.api.deleteTransfer(transfer.id).subscribe({
       next: () => this.reload(),
       error: (err) => this.error.set(errorMessage(err)),

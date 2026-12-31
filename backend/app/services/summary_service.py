@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.models import Expense, Income
 from app.schemas import CategoryTotal, ExpenseRead, MonthTotal, Summary, TrendMonth
-from app.services.budget_service import budget_status, get_budget
+from app.services.budget_service import get_budget, status_of
 from app.services.expense_service import month_range
 from app.services.income_service import total_income
 
@@ -93,5 +93,5 @@ def build_summary(db: Session, user_id: int, month: str) -> Summary:
         by_category=by_category,
         monthly_totals=monthly_totals(db, user_id),
         top_expenses=[ExpenseRead.model_validate(e) for e in top_expenses(db, user_id)],
-        budget=budget_status(total, get_budget(db, user_id)),
+        budget=status_of(db, get_budget(db, user_id), total, month),
     )

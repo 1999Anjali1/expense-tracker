@@ -35,7 +35,7 @@ Writing down every expense is work, so most people stop after a week. This app d
 
 **Seeing where it goes**
 - What is left this month and per day, compared with an even pace
-- Budgets for each category, a calendar, yearly and monthly reports, tags and search
+- Budgets for each category that can add unspent money to the next month, a calendar, yearly and monthly reports, tags and search
 
 **Planning**
 - Finds subscriptions, adds recurring expenses and can remind by email
@@ -44,7 +44,7 @@ Writing down every expense is work, so most people stop after a week. This app d
 
 **Everywhere**
 - Works on a phone, installs like an app, and opens without internet. Expenses added offline are sent later
-- Light and dark. The main pages are also in Arabic
+- Light and dark. Every page is also in Arabic, right to left
 
 ![Dashboard, calendar and quick add on a phone](docs/screenshots/phone.png)
 
@@ -129,5 +129,4 @@ More screens: [expenses](docs/screenshots/expenses.png), [bank SMS](docs/screens
 
 ## What I would do next
 
-- Arabic for the remaining pages (income, accounts, loans, goals and others)
-- Budgets that carry unspent money over to the next month
+- A version in the Google Play Store (the privacy and account deletion pages are ready)

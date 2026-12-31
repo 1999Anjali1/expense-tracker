@@ -250,10 +250,15 @@ class TagRename(BaseModel):
 # ---------- Budget ----------
 class BudgetIn(BaseModel):
     monthly_amount: float = Field(gt=0, le=MAX_MONEY)
+    # Add what is left at the end of a month to the next one; left out = stays as it is
+    carry_over: bool | None = None
+    # The user's current month (their clock can be hours ahead of the server's)
+    month: str | None = Field(default=None, pattern=r"^20\d{2}-(0[1-9]|1[0-2])$")
 
 
 class BudgetOut(BaseModel):
     monthly_amount: float | None   # None = no budget set yet
+    carry_over: bool = False
 
 
 class BudgetLevel(StrEnum):
@@ -269,16 +274,21 @@ class BudgetStatus(BaseModel):
     remaining: float | None
     percent: float | None
     level: BudgetLevel
+    # budget = monthly_amount + carried_over
+    monthly_amount: float | None = None
+    carried_over: float = 0        # unspent money from earlier months
+    carry_over: bool = False       # is carrying over turned on?
 
 
 # ---------- Budget per category ----------
-class CategoryBudgetIn(BaseModel):
-    monthly_amount: float = Field(gt=0, le=MAX_MONEY)
+class CategoryBudgetIn(BudgetIn):
+    pass
 
 
 class CategoryBudgetOut(BaseModel):
     category: CategoryName
     monthly_amount: float
+    carry_over: bool = False
 
 
 class CategoryBudgetStatus(BudgetStatus):
@@ -923,8 +933,14 @@ class BackupRecurring(BaseModel):
     active: bool = True
 
 
-class BackupCategoryBudget(CategoryBudgetIn):
+BackupMonth = Annotated[str, Field(pattern=r"^20\d{2}-(0[1-9]|1[0-2])$")]
+
+
+class BackupCategoryBudget(BaseModel):
     category: CategoryName
+    monthly_amount: float = Field(gt=0, le=MAX_MONEY)
+    carry_from: BackupMonth | None = None
+    carry_base: float = Field(default=0, ge=0, le=MAX_MONEY)
 
 
 class BackupContribution(ContributionIn):
@@ -952,6 +968,8 @@ class BackupFile(BaseModel):
     income: list[BackupIncome] = Field(default_factory=list, max_length=20_000)
     recurring: list[BackupRecurring] = Field(default_factory=list, max_length=200)
     monthly_budget: float | None = Field(default=None, gt=0, le=MAX_MONEY)
+    monthly_budget_carry_from: BackupMonth | None = None
+    monthly_budget_carry_base: float = Field(default=0, ge=0, le=MAX_MONEY)
     category_budgets: list[BackupCategoryBudget] = Field(default_factory=list, max_length=60)
     goals: list[BackupGoal] = Field(default_factory=list, max_length=50)
     loans: list[BackupLoan] = Field(default_factory=list, max_length=20)
